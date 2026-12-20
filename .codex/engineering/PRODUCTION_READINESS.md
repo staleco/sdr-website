@@ -11,9 +11,9 @@ deferred phases.
 - **Foundation & monorepo:** pinned `pnpm` (`packageManager` in [package.json](../../package.json)),
   lockfile integrity, Turborepo task graph (`turbo.json`), clean Biome check (`pnpm lint`), strict
   TypeScript (`pnpm typecheck`), and clean production builds (`pnpm build`).
-- **UI & design system:** `packages/design-system` tokens drive styling via CSS Modules across
-  `apps/marketing` and `apps/accounts`; semantic HTML, keyboard navigation, and loading/empty/error
-  states are verified.
+- **UI & design system:** `packages/style` tokens and `packages/components` primitives drive
+  styling via CSS Modules across `apps/marketing` and `apps/accounts`; semantic HTML, keyboard
+  navigation, and loading/empty/error states are verified.
 - **Routing & data layer:** TanStack Router typed routes/search params and TanStack Query key
   factories/invalidation work cleanly without unnecessary request waterfalls; `apps/marketing`
   remains static and free of Clerk/BFF code.

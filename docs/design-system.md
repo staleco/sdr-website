@@ -1,23 +1,37 @@
 # SDR Website Design System
 
-Shared tokens and UI primitives live in [`packages/design-system`](../packages/design-system).
+Shared tokens and brand assets live in [`packages/style`](../packages/style), and shared React +
+CSS Module UI primitives live in [`packages/components`](../packages/components), synced to the
+SDR Figma `Style` system (`lkrXhGd7s2xpvh8q2GUkc3`, node `2:2`).
 
-## Token conventions
+## Color palette & themes
 
-- All CSS custom properties use the `--sdr-*` prefix in `packages/design-system/src/tokens.css`:
-  - Colors: `--sdr-color-bg`, `--sdr-color-surface`, `--sdr-color-surface-elevated`,
-    `--sdr-color-border`, `--sdr-color-text`, `--sdr-color-text-muted`, `--sdr-color-accent`,
-    `--sdr-color-accent-hover`, `--sdr-color-accent-contrast`, `--sdr-color-danger`,
-    `--sdr-color-success`
-  - Typography: `--sdr-font-sans`, `--sdr-font-mono`, `--sdr-text-sm` through `--sdr-text-2xl`
-  - Spacing: `--sdr-space-1` through `--sdr-space-12`
-  - Radii & layering: `--sdr-radius-sm` through `--sdr-radius-lg`, `--sdr-z-base`, `--sdr-z-overlay`
-- Apps import `@staleco/sdr-design-system/tokens.css` and `@staleco/sdr-design-system/base.css`
-  once at their entrypoints (`src/main.tsx`) and consume tokens inside colocated `*.module.css`
-  files.
+All tokens live in [`packages/style/src/tokens.css`](../packages/style/src/tokens.css):
 
-## Sync status
+- **Locked brand fills:**
+  - Celadon Mint (Primary / Data Structures): `--sdr-mint` (`#8CD4B0`)
+  - Pink Mist (Algorithms / Notes Mode): `--sdr-pink` (`#E3A0C3`)
+  - Harvest Gold (Systems Architecture / Cautions): `--sdr-gold` (`#CC953E`)
+- **Obsidian Dark (`:root`, default):**
+  - Canvas `#181818`, Surface `#242424`, Border `#414141`, Primary Ink `#ECECEC`, Secondary/Meta `#B8B8B8`
+- **Archival Paper Light (`[data-theme="light"]`):**
+  - Canvas `#F4F2ED`, Paper Surface `#ECEAE4`, Elevated Card `#FFFFFF`, Border `#D5D2CA`, Inks
+    `#181818` / `#414141` / `#6B6B6B`
+  - Accessible deep inks on paper: Deep Mint `#1F6B4B`, Deep Rose `#8F3A67`, Deep Ochre `#8A5C14`
 
-Phase 1 ships with clean dark-mode baseline values. Replace palette values in
-`packages/design-system/src/tokens.css` with the authoritative brand palette from the `SDR`
-repository's `docs/design-system.md` during Phase 2.
+## Typography trio
+
+Loaded via OFL Google Fonts in both app HTML entrypoints:
+
+- **Primary display & UI (`--sdr-font-sans`):** `Schibsted Grotesk` (400–800)
+- **Technical & metadata (`--sdr-font-mono`):** `Geist Mono` (400–600)
+- **Hero & Notes Mode accent (`--sdr-font-accent`):** `Caveat` (400, 700)
+
+## Brand mark & primitives
+
+- **Locked brand mark (`06 · Reference Index Grid`):** bundled locally in
+  `packages/style/src/assets/brand-mark.svg` (exported as `@staleco/sdr-style/brand-mark.svg`) and
+  copied to `/favicon.svg` in both apps.
+- **Exported primitives (`@staleco/sdr-components`):** `BrandMark`, `Button`, `LinkButton`, `Card`
+  (supports 3px `mint` / `pink` / `gold` semantic top bevel strips), `Pill`, `ThemeToggle`, and
+  `useTheme`.

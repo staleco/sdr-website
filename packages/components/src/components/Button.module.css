@@ -5,12 +5,14 @@
   gap: var(--sdr-space-2);
   padding: var(--sdr-space-2) var(--sdr-space-4);
   border: 1px solid transparent;
-  border-radius: var(--sdr-radius-md);
+  border-radius: var(--sdr-radius-pill);
   font-family: var(--sdr-font-sans);
   font-size: var(--sdr-text-sm);
   font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 
 .button:disabled {
@@ -28,11 +30,21 @@
 }
 
 .secondary {
-  background-color: var(--sdr-color-surface-elevated);
+  background-color: transparent;
   border-color: var(--sdr-color-border);
   color: var(--sdr-color-text);
 }
 
 .secondary:hover:not(:disabled) {
-  border-color: var(--sdr-color-accent);
+  background-color: var(--sdr-color-surface);
+  border-color: var(--sdr-color-accent-ink);
+}
+
+.paper {
+  background-color: var(--sdr-gunmetal-deep);
+  color: var(--sdr-silver-light);
+}
+
+.paper:hover:not(:disabled) {
+  background-color: var(--sdr-gunmetal);
 }

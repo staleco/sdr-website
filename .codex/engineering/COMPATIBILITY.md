@@ -30,6 +30,6 @@ DTO, token name, or URL.
 
 - Keep public `apps/marketing` paths and primary `apps/accounts` deep links (e.g., `/sign-in`,
   `/keys`, `/usage`) stable, or add explicit client/Worker redirects when renaming routes.
-- Treat exported CSS custom property names in `packages/design-system` (e.g., `--sdr-*`) as a
-  shared contract across workspaces; update all consumers in the same change when deprecating or
-  renaming a token.
+- Treat exported CSS custom property names in `packages/style` (e.g., `--sdr-*`) and component
+  props in `packages/components` as a shared contract across workspaces; update all consumers in
+  the same change when deprecating or renaming a token or prop.

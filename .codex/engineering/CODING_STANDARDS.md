@@ -7,10 +7,11 @@ Use this checklist for implementation, refactors, and code review.
 
 ## Before editing
 
-Trace the caller, owning workspace (`apps/marketing`, `apps/accounts`, `packages/design-system`,
-`packages/api-client`), and affected contract. Search for existing components, hooks, tokens, BFF
-routes, schemas, and tests before adding new ones. Check installed versions in root and workspace
-`package.json` files before using an API, and justify any new dependency before adding it.
+Trace the caller, owning workspace (`apps/marketing`, `apps/accounts`, `packages/style`,
+`packages/components`, `packages/api-client`), and affected contract. Search for existing
+components, hooks, tokens, BFF routes, schemas, and tests before adding new ones. Check installed
+versions in root and workspace `package.json` files before using an API, and justify any new
+dependency before adding it.
 
 ## Keep code reviewable
 
@@ -50,9 +51,11 @@ messages, HTTP responses, or logs.
 ## Mandatory refactoring pass
 
 1. Replace hardcoded colors, spacing, query keys, or route paths with design tokens
-   (`packages/design-system`), query key factories, or typed TanStack Router links.
+   (`packages/style`), shared primitives (`packages/components`), query key factories, or typed
+   TanStack Router links.
 2. Check workspace dependency direction: `apps/*` may depend on `packages/*`, never the reverse;
-   `packages/design-system` must stay independent of Clerk and `packages/api-client`.
+   `packages/style` must stay free of React, Clerk, and `packages/api-client`;
+   `packages/components` may depend on `packages/style` only (never Clerk or `packages/api-client`).
 3. Consolidate duplicate BFF validation, error mapping, or UI primitives. Remove unused imports,
    dead branches, commented-out code, debug output, and bare TODOs.
 4. Re-read the change as a reviewer. Check for `VITE_*` secret leaks, missing auth guards,

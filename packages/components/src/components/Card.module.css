@@ -1,0 +1,22 @@
+.card {
+  background-color: var(--sdr-color-surface);
+  border: 1px solid var(--sdr-color-border);
+  border-radius: var(--sdr-radius-md);
+  padding: var(--sdr-space-6);
+}
+
+.elevated {
+  background-color: var(--sdr-color-surface-elevated);
+}
+
+.bevel-mint {
+  border-top: 3px solid var(--sdr-mint);
+}
+
+.bevel-pink {
+  border-top: 3px solid var(--sdr-pink);
+}
+
+.bevel-gold {
+  border-top: 3px solid var(--sdr-gold);
+}

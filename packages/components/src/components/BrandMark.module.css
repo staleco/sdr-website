@@ -1,0 +1,25 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sdr-space-2);
+  text-decoration: none;
+}
+
+.icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.wordmark {
+  font-family: var(--sdr-font-sans);
+  font-weight: 700;
+  font-size: var(--sdr-text-md);
+  letter-spacing: 0.04em;
+  color: var(--sdr-color-text);
+}
+
+.tag {
+  font-family: var(--sdr-font-mono);
+  font-size: var(--sdr-text-xs);
+  color: var(--sdr-color-text-muted);
+}

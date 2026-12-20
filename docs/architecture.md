@@ -15,8 +15,11 @@ the SDR dataset, `/api/v1/*` API, MCP server, and Go CLI remain in the `SDR` rep
   Workers Static Assets. It has zero Clerk SDK or BFF dependencies.
 - **`apps/accounts`:** Authenticated React + Vite + TanStack Router + TanStack Query + Clerk SPA
   bundled with a thin Web-standard Hono BFF Worker (`/api/*`) via `@cloudflare/vite-plugin`.
-- **`packages/design-system`:** Owns SDR CSS custom-property tokens (`--sdr-*`) and CSS Module
-  primitives shared by both apps. Independent of Clerk and `packages/api-client`.
+- **`packages/style`:** Framework-agnostic SDR CSS custom-property tokens (`--sdr-*`), base
+  styles, locked brand mark SVG, and pure DOM theme helpers. Zero React, Clerk, or API dependencies.
+- **`packages/components`:** Shared React + CSS Module UI primitives (`BrandMark`, `Button`,
+  `LinkButton`, `Card`, `Pill`, `ThemeToggle`, `useTheme`) built on `packages/style`. Independent
+  of Clerk and `packages/api-client`.
 - **`packages/api-client`:** Shared DTOs, `ApiError`, and `createApiClient()` targeting
   same-origin `/api/*` endpoints.
 

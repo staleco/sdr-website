@@ -1,5 +1,5 @@
-import "@staleco/sdr-design-system/tokens.css";
-import "@staleco/sdr-design-system/base.css";
+import "@staleco/sdr-style/tokens.css";
+import "@staleco/sdr-style/base.css";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

@@ -4,6 +4,11 @@
   box-sizing: border-box;
 }
 
+html {
+  background-color: var(--sdr-color-bg);
+  color: var(--sdr-color-text);
+}
+
 body {
   margin: 0;
   background-color: var(--sdr-color-bg);
@@ -15,11 +20,22 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--sdr-color-accent);
+  outline: 2px solid var(--sdr-color-accent-ink);
   outline-offset: 2px;
 }
 
 code,
-pre {
+pre,
+kbd {
   font-family: var(--sdr-font-mono);
+}
+
+a {
+  color: inherit;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--sdr-color-border);
+  margin: 0;
 }

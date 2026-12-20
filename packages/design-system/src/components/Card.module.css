@@ -1,6 +1,0 @@
-.card {
-  background-color: var(--sdr-color-surface);
-  border: 1px solid var(--sdr-color-border);
-  border-radius: var(--sdr-radius-lg);
-  padding: var(--sdr-space-6);
-}

@@ -1,4 +1,4 @@
-import { Button, Card } from "@staleco/sdr-design-system";
+import { Button, Card } from "@staleco/sdr-components";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { apiClient } from "../lib/api";

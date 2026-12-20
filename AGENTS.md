@@ -7,9 +7,9 @@ root package name `@staleco/sdr-web` is independent of repository ownership. Use
 
 ## Start here
 
-The current stage is **Phase 1 scaffolded (unreleased, v0.0.0)**: a `pnpm` + Turborepo monorepo
-using TypeScript, React, Vite, TanStack Router, TanStack Query, CSS Modules with SDR design
-tokens, Clerk, Biome, and Cloudflare Workers:
+The current stage is **Phase 2 implemented (unreleased, v0.0.0)**: a `pnpm` + Turborepo monorepo
+using TypeScript, React, Vite, TanStack Router, TanStack Query, CSS Modules with Figma-synced SDR
+design tokens (Obsidian Dark & Archival Paper Light), Clerk, Biome, and Cloudflare Workers:
 
 - `apps/marketing` — public static marketing site (React + Vite + TanStack Router + CSS Modules; no
   Clerk auth or BFF).
@@ -17,8 +17,9 @@ tokens, Clerk, Biome, and Cloudflare Workers:
   Query + Clerk + CSS Modules) plus a thin Web-standard Hono BFF Worker (`/api/*`) served via
   `@cloudflare/vite-plugin` that verifies Clerk sessions and calls the authenticated SDR backend
   Worker over a Cloudflare Service Binding.
-- `packages/design-system` — shared SDR design tokens (CSS custom properties) and CSS Module UI
-  primitives.
+- `packages/style` — framework-agnostic SDR design tokens (CSS custom properties), base styles,
+  brand mark SVG, and pure DOM theme helpers.
+- `packages/components` — shared React + CSS Module UI primitives built on `packages/style`.
 - `packages/api-client` — typed client and shared schemas for same-origin `/api/*` BFF calls.
 
 Verify the actual stage against existing files (and once scaffolded, [README](README.md),
@@ -45,8 +46,8 @@ Once scaffolded, product and architectural decisions live in root and `docs/` fi
   Binding design, and Cloudflare Workers deployment notes.
 - [BFF API Reference](docs/bff-api.md) specifies the implemented same-origin `/api/*` HTTP
   contract, Clerk session requirements, and error shapes.
-- [Design System](docs/design-system.md) documents SDR brand tokens and CSS custom property
-  conventions mirrored in `packages/design-system`.
+- [Design System](docs/design-system.md) documents SDR brand tokens, CSS custom property
+  conventions in `packages/style`, and UI primitives in `packages/components`.
 - [Roadmap](docs/roadmap.md) owns phased sequencing across marketing, accounts, API key workflows,
   telemetry, and future capabilities.
 - [README](README.md), [package.json](package.json), `apps/`, and `packages/` establish what
@@ -122,7 +123,9 @@ copyable code block, with no commit command:
 - Treat `release` as a protected scope reserved for release commits
   ([`.github/workflows/release.yml`](.github/workflows/release.yml)); never use `release` as the
   scope in a draft commit message.
-- Follow with concise bullet points, not paragraphs.
+- Follow with high-level, outcome-focused bullet points summarizing behavior and intent rather than
+  enumerating file paths, not paragraphs.
+- Keep each bullet point on a single line with no continuation indents.
 - Never create the commit. If Git metadata is unavailable, disclose the missing evidence instead of
   inventing a diff.
 
@@ -186,8 +189,8 @@ shortcuts. Do not leave a TODO in place of a design.
 - Route all browser data requests in `apps/accounts` through `packages/api-client` targeting
   same-origin `/api/*` BFF endpoints; never call internal SDR Worker provisioning endpoints
   directly from browser code.
-- Keep styling token-driven via `packages/design-system` CSS custom properties and CSS Modules; do
-  not scatter hardcoded brand colors or spacing literals across apps.
+- Keep styling token-driven via `packages/style` CSS custom properties and `packages/components`
+  CSS Module primitives; do not scatter hardcoded brand colors or spacing literals across apps.
 
 ### Security and auth contracts
 

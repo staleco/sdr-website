@@ -1,4 +1,4 @@
-import { Card } from "@staleco/sdr-design-system";
+import { Card } from "@staleco/sdr-components";
 import { createFileRoute } from "@tanstack/react-router";
 import styles from "./index.module.css";
 

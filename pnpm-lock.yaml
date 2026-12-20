@@ -187,9 +187,12 @@ importers:
       '@staleco/sdr-api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
-      '@staleco/sdr-design-system':
+      '@staleco/sdr-components':
         specifier: workspace:*
-        version: link:../../packages/design-system
+        version: link:../../packages/components
+      '@staleco/sdr-style':
+        specifier: workspace:*
+        version: link:../../packages/style
       '@tanstack/react-query':
         specifier: ^5.71.0
         version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
@@ -236,9 +239,12 @@ importers:
 
   apps/marketing:
     dependencies:
-      '@staleco/sdr-design-system':
+      '@staleco/sdr-components':
         specifier: workspace:*
-        version: link:../../packages/design-system
+        version: link:../../packages/components
+      '@staleco/sdr-style':
+        specifier: workspace:*
+        version: link:../../packages/style
       '@tanstack/react-router':
         specifier: ^1.114.0
         version: 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -289,7 +295,11 @@ importers:
         specifier: ^3.1.0
         version: 3.2.7(@types/node@26.6.12)(jiti@2.7.0)(jsdom@26.1.0(supports-color@10.2.2))(supports-color@10.2.2)
 
-  packages/design-system:
+  packages/components:
+    dependencies:
+      '@staleco/sdr-style':
+        specifier: workspace:*
+        version: link:../style
     devDependencies:
       '@testing-library/jest-dom':
         specifier: ^6.6.3
@@ -318,6 +328,12 @@ importers:
       vitest:
         specifier: ^3.1.0
         version: 3.2.7(@types/node@26.6.12)(jiti@2.7.0)(jsdom@26.1.0(supports-color@10.2.2))(supports-color@10.2.2)
+
+  packages/style:
+    devDependencies:
+      typescript:
+        specifier: ^5.8.0
+        version: 5.9.3
 
 packages:
 

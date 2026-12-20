@@ -1,16 +1,17 @@
 {
-  "name": "@staleco/sdr-design-system",
+  "name": "@staleco/sdr-components",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./tokens.css": "./src/tokens.css",
-    "./base.css": "./src/base.css"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "@staleco/sdr-style": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.0.0"

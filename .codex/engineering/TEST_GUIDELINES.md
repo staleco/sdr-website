@@ -17,8 +17,9 @@ calls.
   Library with a fresh `QueryClient` (`retry: false`) and mocked Clerk/API client boundaries.
   Cover loading/empty/error states, Clerk route guards (`beforeLoad` redirects), API key
   create/revoke cache invalidation, one-time key reveal behavior, and keyboard/label accessibility.
-- **Design system (`packages/design-system`):** test interactive primitive behavior (keyboard
-  navigation, ARIA attributes, variant rendering) rather than brittle CSS class name snapshots.
+- **Shared UI components (`packages/components`):** test interactive primitive behavior (keyboard
+  navigation, ARIA attributes, variant rendering, theme toggling) rather than brittle CSS class
+  name snapshots.
 
 ## Keep fixtures independent
 

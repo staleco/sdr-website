@@ -10,7 +10,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@staleco/sdr-design-system": "workspace:*",
+    "@staleco/sdr-components": "workspace:*",
+    "@staleco/sdr-style": "workspace:*",
     "@tanstack/react-router": "^1.114.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

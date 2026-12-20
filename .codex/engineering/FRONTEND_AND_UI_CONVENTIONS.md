@@ -2,7 +2,8 @@
 
 Use alongside [Coding standards](CODING_STANDARDS.md) and
 [API & data conventions](API_AND_DATA_CONVENTIONS.md) whenever building or updating pages, routes,
-components, or styles in `apps/marketing`, `apps/accounts`, or `packages/design-system`.
+components, or styles in `apps/marketing`, `apps/accounts`, `packages/style`, or
+`packages/components`.
 
 ## Workspace boundaries
 
@@ -12,9 +13,12 @@ components, or styles in `apps/marketing`, `apps/accounts`, or `packages/design-
 - **`apps/accounts`:** Authenticated user accounts portal built with React, Vite, TanStack Router,
   TanStack Query, Clerk (`@clerk/clerk-react`), and CSS Modules. Protect authenticated routes with
   Clerk auth guards and keep sign-in/sign-up flows cleanly separated.
-- **`packages/design-system`:** Owns SDR's CSS custom-property tokens (colors, typography, spacing,
-  radii, z-index) and reusable CSS Module UI primitives shared by both apps. Keep domain-specific
-  account logic out of `packages/design-system`.
+- **`packages/style`:** Owns framework-agnostic SDR CSS custom-property tokens (colors,
+  typography, spacing, radii, z-index), base styles, brand mark SVG, and pure DOM theme helpers.
+  Keep React and domain logic out of `packages/style`.
+- **`packages/components`:** Owns reusable React + CSS Module UI primitives (`BrandMark`,
+  `Button`, `LinkButton`, `Card`, `Pill`, `ThemeToggle`, `useTheme`) shared by both apps. Keep
+  domain-specific account logic out of `packages/components`.
 
 ## TanStack Router conventions
 
@@ -30,11 +34,11 @@ components, or styles in `apps/marketing`, `apps/accounts`, or `packages/design-
 ## CSS Modules and SDR design tokens
 
 - Style components with colocated `*.module.css` files referencing SDR CSS custom properties from
-  `packages/design-system` (e.g., `var(--sdr-color-surface)`, `var(--sdr-space-4)`).
+  `packages/style` (e.g., `var(--sdr-color-surface)`, `var(--sdr-space-4)`).
 - Do not hardcode raw brand hex colors, magic z-index values, or one-off font stacks inside app
-  stylesheets when a design token exists or should be added to `packages/design-system`.
+  stylesheets when a design token exists or should be added to `packages/style`.
 - Keep CSS selectors flat and scoped to the module; avoid global element resets or leaking styles
-  outside the design-system base layer.
+  outside the `packages/style` base layer.
 
 ## Component ergonomics and accessibility
 

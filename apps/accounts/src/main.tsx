@@ -1,5 +1,5 @@
-import "@staleco/sdr-design-system/tokens.css";
-import "@staleco/sdr-design-system/base.css";
+import "@staleco/sdr-style/tokens.css";
+import "@staleco/sdr-style/base.css";
 import { ClerkProvider } from "@clerk/clerk-react";
 import { ApiError } from "@staleco/sdr-api-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

@@ -3,17 +3,21 @@
 ## Phase 1 — Monorepo Scaffold (Implemented)
 
 - `pnpm` + Turborepo monorepo with root Biome and strict TypeScript config.
-- `packages/design-system` baseline `--sdr-*` tokens and `Button`/`Card` CSS Module primitives.
+- Shared `--sdr-*` style foundations (`packages/style`) and CSS Module UI primitives
+  (`packages/components`), initially scaffolded together and refactored into separate packages.
 - `packages/api-client` typed same-origin `/api/*` client and `ApiError`.
 - `apps/marketing` static React + Vite + TanStack Router shell with `wrangler.jsonc`.
 - `apps/accounts` React + Vite + TanStack Router + TanStack Query + Clerk shell and thin
   Web-standard Hono BFF Worker (`GET /api/health`, Clerk-guarded `GET /api/me`).
 
-## Phase 2 — Design System Sync & Marketing Site (Planned)
+## Phase 2 — Design System Sync & Marketing Site (Implemented)
 
-- Sync exact SDR brand palette and typography tokens from the `SDR` repo's `docs/design-system.md`.
-- Build core `apps/marketing` pages (landing, capabilities, pricing/access overview, CLI/MCP
-  highlights) and link cleanly to `apps/accounts`.
+- Synced exact SDR Obsidian Dark and Archival Paper Light tokens, Typography Trio
+  (`Schibsted Grotesk`, `Geist Mono`, `Caveat`), locked `Reference Index Grid` brand mark/favicon,
+  and shared primitives (`BrandMark`, `Button`, `LinkButton`, `Card` bevels, `Pill`, `ThemeToggle`)
+  from the SDR Figma `Style` system (`2:2`).
+- Built multi-page `apps/marketing` (`/`, `/capabilities`, `/access`) with shared Studio chrome,
+  Signal-A asymmetric hairline bands, and `VITE_ACCOUNTS_URL` links to `apps/accounts`.
 
 ## Phase 3 — Clerk Auth & Account Profile (Planned)
 

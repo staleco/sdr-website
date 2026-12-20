@@ -1,0 +1,41 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sdr-space-2);
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--sdr-radius-pill);
+  border: 1px solid transparent;
+  font-family: var(--sdr-font-mono);
+  font-size: var(--sdr-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.mint {
+  background-color: var(--sdr-mint);
+  color: var(--sdr-gunmetal-deep);
+}
+
+.pink {
+  background-color: var(--sdr-pink);
+  color: var(--sdr-gunmetal-deep);
+}
+
+.gold {
+  background-color: var(--sdr-gold);
+  color: var(--sdr-gunmetal-deep);
+}
+
+.neutral {
+  background-color: var(--sdr-color-surface-elevated);
+  border-color: var(--sdr-color-border);
+  color: var(--sdr-color-text-secondary);
+}
+
+.outline {
+  background-color: transparent;
+  border-color: var(--sdr-color-border);
+  color: var(--sdr-color-text);
+}

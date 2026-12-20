@@ -1,0 +1,62 @@
+.headerBand {
+  padding: var(--sdr-space-12) var(--sdr-space-6);
+}
+
+.headerInner {
+  max-width: var(--sdr-container-max);
+  margin: 0 auto;
+  display: grid;
+  gap: var(--sdr-space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sdr-text-2xl);
+  line-height: 1.15;
+}
+
+.lead {
+  margin: 0;
+  max-width: 44rem;
+  color: var(--sdr-color-text-secondary);
+}
+
+.stepGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--sdr-space-4);
+}
+
+.stepNumber {
+  margin: 0 0 var(--sdr-space-2);
+  font-family: var(--sdr-font-mono);
+  font-size: var(--sdr-text-xs);
+  color: var(--sdr-color-accent-ink);
+}
+
+.cardTitle {
+  margin: 0 0 var(--sdr-space-2);
+  font-size: var(--sdr-text-lg);
+}
+
+.body {
+  margin: 0;
+  font-size: var(--sdr-text-sm);
+  color: var(--sdr-color-text-muted);
+}
+
+.list {
+  margin: 0;
+  padding-left: var(--sdr-space-5);
+  display: grid;
+  gap: var(--sdr-space-3);
+  color: var(--sdr-color-text-secondary);
+  font-size: var(--sdr-text-sm);
+}
+
+.ctaRow {
+  margin-top: var(--sdr-space-6);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sdr-space-3);
+}

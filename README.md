@@ -11,7 +11,8 @@ the separate `SDR` repository.
 | ---------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------- |
 | [`apps/marketing`](apps/marketing)             | `@staleco/sdr-marketing`      | Public static marketing site (React, Vite, TanStack Router, CSS Modules)     |
 | [`apps/accounts`](apps/accounts)               | `@staleco/sdr-accounts`       | Authenticated accounts portal + thin Web-standard Hono BFF Worker (`/api/*`) |
-| [`packages/design-system`](packages/design-system) | `@staleco/sdr-design-system` | SDR CSS custom-property tokens and shared CSS Module UI primitives           |
+| [`packages/style`](packages/style)                 | `@staleco/sdr-style`         | SDR CSS custom-property tokens, base styles, brand mark, and theme helpers   |
+| [`packages/components`](packages/components)       | `@staleco/sdr-components`    | Shared React + CSS Module UI primitives built on `@staleco/sdr-style`        |
 | [`packages/api-client`](packages/api-client)   | `@staleco/sdr-api-client`     | Typed HTTP client and shared DTOs for same-origin `/api/*` BFF calls         |
 
 ## Requirements
