@@ -1,6 +1,6 @@
 # 0001: Adopt `pnpm` + Turborepo Monorepo Separating Marketing and Accounts Apps
 
-- **Status:** Accepted
+- **Status:** Accepted (Amended by [ADR-0007](0007-split-accounts-dashboard-and-admin-apps.md))
 - **Date:** 2026-12-20
 
 ## Context

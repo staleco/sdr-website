@@ -1,31 +1,62 @@
 # Deployment Guide (Cloudflare Workers)
 
-Both apps deploy to **Cloudflare Workers** using Workers Static Assets (no Pages presets).
+All four apps deploy to **Cloudflare Workers** using Workers Static Assets (no Pages presets).
 
-## `apps/marketing`
+## `apps/marketing` (`sdr-marketing`, `<domain>`)
 
 - Config: [`apps/marketing/wrangler.jsonc`](../../apps/marketing/wrangler.jsonc)
 - Serves static Vite output (`./dist`) with SPA fallback (`not_found_handling: "single-page-application"`).
+- Public build-time variable: `VITE_ACCOUNTS_URL` (defaults to `http://localhost:5174`).
 - Requires no Clerk keys or Worker secrets.
 
-## `apps/accounts`
+## `apps/accounts` (`sdr-accounts`, `accounts.<domain>`)
 
 - Config: [`apps/accounts/wrangler.jsonc`](../../apps/accounts/wrangler.jsonc)
+- Serves static Vite output (`./dist`) with SPA fallback (`not_found_handling: "single-page-application"`).
+- Dedicated Clerk Sign-In / Sign-Up SPA (no BFF Worker or `SDR_API` Service Binding).
+- Public build-time variables:
+  - `VITE_CLERK_PUBLISHABLE_KEY`
+  - `VITE_DASHBOARD_URL` (default post-auth destination and allowlisted redirect origin)
+  - `VITE_ADMIN_URL` (optional additional allowlisted redirect origin for internal admins)
+- **Clerk DNS note:** Clerk's hosted Account Portal defaults to `accounts.<domain>`. Disable Clerk's
+  hosted Account Portal when deploying `apps/accounts` to `accounts.<domain>` (or deploy to
+  `auth.<domain>`).
+
+## `apps/dashboard` (`sdr-dashboard`, `dashboard.<domain>`)
+
+- Config: [`apps/dashboard/wrangler.jsonc`](../../apps/dashboard/wrangler.jsonc)
 - Built with `@cloudflare/vite-plugin`, serving the React SPA alongside the thin Hono BFF Worker
   with `run_worker_first: ["/api/*"]`.
-
-### Required environment variables and bindings
-
-- **Public build-time variable (browser):**
-  - `VITE_CLERK_PUBLISHABLE_KEY` — safe to bundle; set in local `.env.local` or build environment.
+- **Public build-time variables (browser):**
+  - `VITE_CLERK_PUBLISHABLE_KEY`
+  - `VITE_ACCOUNTS_URL` (unauthenticated sign-in redirect target)
 - **Worker secrets (never prefix with `VITE_`):**
   - `CLERK_SECRET_KEY` — set locally in `.dev.vars` and in production via `wrangler secret put`.
   - `CLERK_PUBLISHABLE_KEY` — optional Worker-side companion to `CLERK_SECRET_KEY`.
-- **Service Binding (Phase 4):**
-  - Uncomment `services` in `apps/accounts/wrangler.jsonc` to bind `SDR_API` to the deployed `sdr`
-    Cloudflare Worker before enabling live key-management and telemetry endpoints.
+- **Service Binding (Phase 3–4):**
+  - Uncomment `services` in `apps/dashboard/wrangler.jsonc` to bind `SDR_API` to the deployed `sdr`
+    Cloudflare Worker before enabling live account, key-management, and telemetry endpoints.
+
+## `apps/admin` (`sdr-admin`, `admin.<domain>`)
+
+- Config: [`apps/admin/wrangler.jsonc`](../../apps/admin/wrangler.jsonc)
+- Built with `@cloudflare/vite-plugin`, serving the isolated admin SPA alongside the Admin Hono BFF
+  Worker with `run_worker_first: ["/api/*"]`.
+- **Defense in depth:** Protect `admin.<domain>` with **Cloudflare Access (Zero Trust)** at the edge
+  in addition to server-side Clerk session and admin privilege checks in the BFF.
+- **Public build-time variables (browser):**
+  - `VITE_CLERK_PUBLISHABLE_KEY`
+  - `VITE_ACCOUNTS_URL`
+- **Worker secrets (never prefix with `VITE_`):**
+  - `CLERK_SECRET_KEY`
+  - `CLERK_PUBLISHABLE_KEY` (optional)
+  - `ADMIN_USER_IDS` — comma-separated allowlist of authorized Clerk admin user IDs.
+- **Service Binding:**
+  - Uncomment `services` in `apps/admin/wrangler.jsonc` to bind `SDR_API` for privileged admin
+    operations (waitlist approvals, status updates, tier/limit changes).
 
 ## Rollback
 
 Deployments are developer-owned (`wrangler deploy`). Roll back faulty releases with
-`wrangler rollback` for the affected Worker (`sdr-marketing` or `sdr-accounts`).
+`wrangler rollback` for the affected Worker (`sdr-marketing`, `sdr-accounts`, `sdr-dashboard`, or
+`sdr-admin`).

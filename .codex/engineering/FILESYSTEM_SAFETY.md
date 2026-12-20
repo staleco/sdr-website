@@ -1,8 +1,9 @@
 # Reviewing filesystem safety in SDR Website
 
-Neither the browser apps (`apps/marketing`, `apps/accounts`) nor the `apps/accounts` BFF Worker
-perform **runtime filesystem I/O**. Keep all Worker and app runtime code strictly Web-standard and
-stateless so deployments stay portable and safe on Cloudflare Workers.
+Neither the browser apps (`apps/marketing`, `apps/accounts`, `apps/dashboard`, `apps/admin`) nor
+the `apps/dashboard` / `apps/admin` BFF Workers perform **runtime filesystem I/O**. Keep all Worker
+and app runtime code strictly Web-standard and stateless so deployments stay portable and safe on
+Cloudflare Workers.
 
 Apply these rules whenever build tooling, code generation, scripts, or tests touch disk (such as
 TanStack Router `routeTree.gen.ts` generation, design-token export scripts, Vite builds, or test
@@ -10,8 +11,8 @@ fixtures).
 
 ## Keep runtime and build tooling separate
 
-- Do not introduce `node:fs` or other Node-only imports inside `apps/accounts` BFF Worker runtime
-  code, React components, or `packages/api-client`.
+- Do not introduce `node:fs` or other Node-only imports inside `apps/dashboard` or `apps/admin`
+  BFF Worker runtime code, React components, or `packages/api-client`.
 - Isolate any disk operations inside build configs (`vite.config.ts`), workspace scripts
   (`scripts/`), or test setup files, and document exact target paths.
 

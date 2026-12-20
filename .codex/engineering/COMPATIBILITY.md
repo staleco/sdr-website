@@ -8,8 +8,8 @@ DTO, token name, or URL.
 ## Protect SPA ↔ BFF (`packages/api-client`) contracts
 
 1. **Prefer additive evolution:** Adding optional fields to account, API-key, or telemetry DTOs
-   must not break existing `apps/accounts` queries or cached client builds during a Cloudflare
-   Workers rollout.
+   must not break existing `apps/dashboard` or `apps/admin` queries or cached client builds during
+   a Cloudflare Workers rollout.
 2. **Keep error envelopes predictable:** Preserve `{ error: { code, message } }` shapes and HTTP
    status semantics (`400`, `401`, `403`, `404`, `429`, `502`, `503`) so TanStack Query retry and
    UI error handlers behave consistently.
@@ -28,8 +28,9 @@ DTO, token name, or URL.
 
 ## Protect public URLs and design tokens
 
-- Keep public `apps/marketing` paths and primary `apps/accounts` deep links (e.g., `/sign-in`,
-  `/keys`, `/usage`) stable, or add explicit client/Worker redirects when renaming routes.
+- Keep public `apps/marketing` paths, `apps/accounts` auth routes (`/sign-in`, `/sign-up`), and
+  primary `apps/dashboard` deep links (`/keys`, `/usage`, `/settings`) stable, or add explicit
+  client/Worker redirects when renaming routes.
 - Treat exported CSS custom property names in `packages/style` (e.g., `--sdr-*`) and component
   props in `packages/components` as a shared contract across workspaces; update all consumers in
   the same change when deprecating or renaming a token or prop.

@@ -15,15 +15,17 @@ authoritative page. For changes that affect placement or ownership, check
 - Use synthetic keys (`pk_test_example`, `sdr_dev_key_1`) and repo-relative paths. Never include
   real Clerk credentials, SDR API keys, private user data, or personal workstation paths.
 - Explain why architectural constraints exist (for example, keeping `apps/marketing` free of Clerk
-  auth, keeping the `apps/accounts` BFF Worker Web-standard, or routing browser requests through
-  same-origin `/api/*`). Preserve rationale and deliberately deferred decisions during edits.
+  auth, keeping `apps/dashboard` and `apps/admin` BFF Workers Web-standard, or routing browser
+  requests through same-origin `/api/*`). Preserve rationale and deliberately deferred decisions
+  during edits.
 - Use repository-relative links. Avoid links tied to a particular workstation or external repo
   layout.
 
 ## Match the document type
 
 - Keep `docs/` concise, scannable Markdown readable without an agent or custom renderer.
-- For `apps/accounts` BFF `/api/*` routes use [API documentation style](API_DOCUMENTATION_STYLE.md).
+- For `apps/dashboard` and `apps/admin` BFF `/api/*` routes use
+  [API documentation style](API_DOCUMENTATION_STYLE.md).
 - For architecture and deployment documents use
   [architecture guidance](../engineering/ARCHITECTURE_DOCUMENTATION.md).
 - Review affected links, examples, and headings before handoff.

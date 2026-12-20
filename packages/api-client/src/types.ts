@@ -11,13 +11,20 @@ export interface ApiErrorEnvelope {
   error: ApiErrorDetail;
 }
 
+export type BffServiceName = "sdr-dashboard-bff" | "sdr-admin-bff";
+
 export interface HealthResponse {
   status: "ok";
-  service: "sdr-accounts-bff";
+  service: BffServiceName;
 }
 
 export interface AccountSessionResponse {
   userId: string;
+}
+
+export interface AdminSessionResponse {
+  userId: string;
+  role: "admin";
 }
 
 export interface ApiKeySummary {

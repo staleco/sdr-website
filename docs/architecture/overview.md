@@ -6,33 +6,43 @@ SDR Website (`@staleco/sdr-web`) is a `pnpm` + Turborepo monorepo built with Typ
 Vite, TanStack Router, TanStack Query, CSS Modules, Clerk, Biome, and Cloudflare Workers.
 
 The core SDR API is authenticated (every caller requires an SDR account and API key). SDR Website
-handles public discovery (`apps/marketing`) and account/key management (`apps/accounts`), while
-the SDR dataset, `/api/v1/*` API, MCP server, and Go CLI remain in the `SDR` repository.
+handles public discovery (`apps/marketing`), dedicated Clerk sign-in/sign-up (`apps/accounts`),
+authenticated user key and usage management (`apps/dashboard`), and isolated internal operations
+(`apps/admin`), while the SDR dataset, `/api/v1/*` API, MCP server, and Go CLI remain in the `SDR`
+repository.
 
 ## Workspace boundaries
 
 - **`apps/marketing`:** Public static React + Vite + TanStack Router SPA deployed on Cloudflare
-  Workers Static Assets. It has zero Clerk SDK or BFF dependencies.
-- **`apps/accounts`:** Authenticated React + Vite + TanStack Router + TanStack Query + Clerk SPA
-  bundled with a thin Web-standard Hono BFF Worker (`/api/*`) via `@cloudflare/vite-plugin`.
+  Workers Static Assets (`<domain>`). Zero Clerk SDK or BFF dependencies.
+- **`apps/accounts`:** Dedicated static Clerk Auth SPA (`accounts.<domain>`) hosting custom-styled
+  Sign-In, Sign-Up, and allowlisted post-login redirects. Uses `@clerk/clerk-react` with zero BFF
+  Worker or `SDR_API` dependencies.
+- **`apps/dashboard`:** Authenticated React + Vite + TanStack Router + TanStack Query + Clerk SPA
+  (`dashboard.<domain>`) covering Overview, API Keys, Usage, and Settings, bundled with a thin
+  Web-standard Hono BFF Worker (`/api/*`) via `@cloudflare/vite-plugin`.
+- **`apps/admin`:** Isolated internal admin SPA (`admin.<domain>`) bundled with an Admin Hono BFF
+  Worker (`/api/admin/*`) enforcing both Clerk session verification and server-side admin
+  authorization, intended to sit behind Cloudflare Access at the edge.
 - **`packages/style`:** Framework-agnostic SDR CSS custom-property tokens (`--sdr-*`), base
   styles, locked brand mark SVG, and pure DOM theme helpers. Zero React, Clerk, or API dependencies.
 - **`packages/components`:** Shared React + CSS Module UI primitives (`BrandMark`, `Button`,
   `LinkButton`, `Card`, `Pill`, `ThemeToggle`, `useTheme`) built on `packages/style`. Independent
   of Clerk and `packages/api-client`.
-- **`packages/api-client`:** Shared DTOs, `ApiError`, and `createApiClient()` targeting
-  same-origin `/api/*` endpoints.
+- **`packages/api-client`:** Shared DTOs, `ApiError`, `createApiClient()` (for `apps/dashboard`),
+  and `createAdminApiClient()` (for `apps/admin`) targeting same-origin `/api/*` endpoints.
 
 ## BFF & Cloudflare Service Binding design
 
-1. Browser requests in `apps/accounts` call same-origin `/api/*` via `packages/api-client` (no
-   cross-origin CORS or browser-held admin credentials).
-2. The `apps/accounts` Hono BFF Worker runs strictly on Web-standard APIs (no Node-only runtime
-   imports or filesystem I/O) and verifies Clerk sessions server-side via `@clerk/backend`.
-3. Missing or invalid Clerk sessions fail closed with `401`.
-4. Once connected to the `SDR` Worker, authenticated account, API-key, and telemetry operations
-   are forwarded from the BFF to `env.SDR_API.fetch(...)` over a private Cloudflare Service
-   Binding.
+1. Browser requests in `apps/dashboard` and `apps/admin` call same-origin `/api/*` via
+   `packages/api-client` (no cross-origin CORS or browser-held admin credentials).
+2. Both Hono BFF Workers run strictly on Web-standard APIs (no Node-only runtime imports or
+   filesystem I/O) and verify Clerk sessions server-side via `@clerk/backend`.
+3. Missing or invalid Clerk sessions fail closed with `401`. In `apps/admin`, authenticated users
+   lacking verified server-side admin privilege additionally fail closed with `403`.
+4. Once connected to the `SDR` Worker, authenticated account, API-key, telemetry, and admin
+   operations are forwarded from each BFF to `env.SDR_API.fetch(...)` over a private Cloudflare
+   Service Binding.
 
 ## Architecture Decision Records
 

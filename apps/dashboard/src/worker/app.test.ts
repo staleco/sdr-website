@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createBffApp } from "./app";
 
-describe("accounts BFF app", () => {
+describe("dashboard BFF app", () => {
   it("serves public health status on GET /api/health", async () => {
     const app = createBffApp({
       verifySession: async () => null,
@@ -11,7 +11,7 @@ describe("accounts BFF app", () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
-      data: { status: "ok", service: "sdr-accounts-bff" },
+      data: { status: "ok", service: "sdr-dashboard-bff" },
     });
   });
 

@@ -7,10 +7,10 @@ increments, not a release history.
 
 ## For an approved release preparation
 
-1. Establish scope from actual git changes across `apps/marketing`, `apps/accounts`, and
-   `packages/*`. Identify any BFF `/api/*` contract changes, required `SDR` backend Worker
-   deployments, Clerk configuration updates, or Cloudflare binding changes. Justify the SemVer
-   bump; do not bump the version during ordinary feature work.
+1. Establish scope from actual git changes across `apps/marketing`, `apps/accounts`,
+   `apps/dashboard`, `apps/admin`, and `packages/*`. Identify any BFF `/api/*` contract changes,
+   required `SDR` backend Worker deployments, Clerk configuration updates, or Cloudflare binding
+   changes. Justify the SemVer bump; do not bump the version during ordinary feature work.
 2. Keep version strings consistent across the root [package.json](../../package.json) and any
    workspace packages or release metadata that expose a release version.
 3. Review [README.md](../../README.md),

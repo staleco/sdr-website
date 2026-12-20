@@ -7,11 +7,11 @@ Use this checklist for implementation, refactors, and code review.
 
 ## Before editing
 
-Trace the caller, owning workspace (`apps/marketing`, `apps/accounts`, `packages/style`,
-`packages/components`, `packages/api-client`), and affected contract. Search for existing
-components, hooks, tokens, BFF routes, schemas, and tests before adding new ones. Check installed
-versions in root and workspace `package.json` files before using an API, and justify any new
-dependency before adding it.
+Trace the caller, owning workspace (`apps/marketing`, `apps/accounts`, `apps/dashboard`,
+`apps/admin`, `packages/style`, `packages/components`, `packages/api-client`), and affected
+contract. Search for existing components, hooks, tokens, BFF routes, schemas, and tests before
+adding new ones. Check installed versions in root and workspace `package.json` files before using
+an API, and justify any new dependency before adding it.
 
 ## Keep code reviewable
 
@@ -31,9 +31,10 @@ catch-all utility file.
 
 - Use strict TypeScript, ESM, `import type` for type-only imports, and Biome (`biome.json` at the
   monorepo root) for formatting and linting across all workspaces.
-- Keep `apps/accounts` BFF Worker modules strictly Web-standard (standard `Request`/`Response`,
-  Hono, `@clerk/backend`, Cloudflare Service Bindings) with zero Node-only imports so the Worker
-  runs identically in local `@cloudflare/vite-plugin` dev and Cloudflare Workers production.
+- Keep `apps/dashboard` and `apps/admin` BFF Worker modules strictly Web-standard (standard
+  `Request`/`Response`, Hono, `@clerk/backend`, Cloudflare Service Bindings) with zero Node-only
+  imports so each Worker runs identically in local `@cloudflare/vite-plugin` dev and Cloudflare
+  Workers production.
 - Keep `apps/marketing` free of Clerk SDKs and BFF dependencies.
 - Validate untrusted inputs (URL search params, form payloads, BFF request bodies, headers, and
   env bindings) at the boundary. Avoid `any`, unchecked casts, and non-null assertions.

@@ -1,29 +1,14 @@
 import "@staleco/sdr-style/tokens.css";
 import "@staleco/sdr-style/base.css";
 import { ClerkProvider } from "@clerk/clerk-react";
-import { ApiError } from "@staleco/sdr-api-client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { resolveDashboardUrl } from "./lib/redirect";
 import { routeTree } from "./routeTree.gen";
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry(failureCount, error) {
-        if (error instanceof ApiError && [401, 403, 404].includes(error.status)) {
-          return false;
-        }
-        return failureCount < 2;
-      },
-    },
-  },
-});
 
 const router = createRouter({
   routeTree,
-  context: { queryClient },
 });
 
 declare module "@tanstack/react-router" {
@@ -33,12 +18,9 @@ declare module "@tanstack/react-router" {
 }
 
 const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+const dashboardUrl = resolveDashboardUrl(import.meta.env.VITE_DASHBOARD_URL as string | undefined);
 
-const appTree = (
-  <QueryClientProvider client={queryClient}>
-    <RouterProvider router={router} />
-  </QueryClientProvider>
-);
+const appTree = <RouterProvider router={router} />;
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {
@@ -48,7 +30,15 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     {publishableKey ? (
-      <ClerkProvider publishableKey={publishableKey}>{appTree}</ClerkProvider>
+      <ClerkProvider
+        publishableKey={publishableKey}
+        signInUrl="/sign-in"
+        signUpUrl="/sign-up"
+        signInFallbackRedirectUrl={dashboardUrl}
+        signUpFallbackRedirectUrl={dashboardUrl}
+      >
+        {appTree}
+      </ClerkProvider>
     ) : (
       appTree
     )}

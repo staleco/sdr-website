@@ -5,7 +5,7 @@ Documentation index for **SDR Website** (`@staleco/sdr-web`).
 ## Architecture (`docs/architecture/`)
 
 - [Architecture Overview](architecture/overview.md) — monorepo workspace boundaries, BFF + Cloudflare Service Binding design
-- [BFF API Reference](architecture/bff-api.md) — `apps/accounts` same-origin `/api/*` contract, Clerk session rules, error envelopes
+- [BFF API Reference](architecture/bff-api.md) — `apps/dashboard` and `apps/admin` same-origin `/api/*` contracts, Clerk session rules, error envelopes
 - [Design System](architecture/design-system.md) — Figma-synced Obsidian Dark & Archival Paper Light tokens, typography trio, and UI primitives
 
 ## Decisions (`docs/decisions/`)

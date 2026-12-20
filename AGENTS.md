@@ -13,14 +13,18 @@ design tokens (Obsidian Dark & Archival Paper Light), Clerk, Biome, and Cloudfla
 
 - `apps/marketing` — public static marketing site (React + Vite + TanStack Router + CSS Modules; no
   Clerk auth or BFF).
-- `apps/accounts` — authenticated user accounts portal (React + Vite + TanStack Router + TanStack
-  Query + Clerk + CSS Modules) plus a thin Web-standard Hono BFF Worker (`/api/*`) served via
-  `@cloudflare/vite-plugin` that verifies Clerk sessions and calls the authenticated SDR backend
-  Worker over a Cloudflare Service Binding.
+- `apps/accounts` — dedicated Clerk Auth static SPA (`accounts.*`) hosting Sign-In, Sign-Up, and
+  allowlisted post-login redirects (no BFF Worker).
+- `apps/dashboard` — authenticated user dashboard portal (`dashboard.*`: Overview, API Keys, Usage,
+  Settings; React + Vite + TanStack Router + TanStack Query + Clerk + CSS Modules) plus a thin
+  Web-standard Hono BFF Worker (`/api/*`) served via `@cloudflare/vite-plugin` that verifies Clerk
+  sessions and calls the authenticated SDR backend Worker over a Cloudflare Service Binding.
+- `apps/admin` — isolated internal admin portal (`admin.*`) plus an Admin Hono BFF Worker
+  (`/api/admin/*`) enforcing both Clerk session verification and server-side admin privilege checks.
 - `packages/style` — framework-agnostic SDR design tokens (CSS custom properties), base styles,
   brand mark SVG, and pure DOM theme helpers.
 - `packages/components` — shared React + CSS Module UI primitives built on `packages/style`.
-- `packages/api-client` — typed client and shared schemas for same-origin `/api/*` BFF calls.
+- `packages/api-client` — typed clients and shared schemas for same-origin `/api/*` BFF calls.
 
 Verify the actual stage against existing files (and once scaffolded, [README](README.md),
 [roadmap](docs/roadmap.md), and [package.json](package.json)) before starting work. A roadmap or
@@ -181,23 +185,26 @@ shortcuts. Do not leave a TODO in place of a design.
 
 ### Workspace and runtime boundaries
 
-- Keep `apps/marketing` public, static, and decoupled from Clerk authentication and the accounts
-  BFF Worker.
-- Keep the `apps/accounts` BFF Worker strictly Web-standard (no Node-only imports or runtime
-  filesystem I/O) so it runs identically in local `@cloudflare/vite-plugin` dev and Cloudflare
-  Workers production.
-- Route all browser data requests in `apps/accounts` through `packages/api-client` targeting
-  same-origin `/api/*` BFF endpoints; never call internal SDR Worker provisioning endpoints
-  directly from browser code.
+- Keep `apps/marketing` public, static, and decoupled from Clerk authentication and BFF Workers.
+- Keep `apps/accounts` focused on Clerk authentication UI and allowlisted post-login redirects with
+  no BFF Worker or `SDR_API` Service Binding.
+- Keep the `apps/dashboard` and `apps/admin` BFF Workers strictly Web-standard (no Node-only imports
+  or runtime filesystem I/O) so they run identically in local `@cloudflare/vite-plugin` dev and
+  Cloudflare Workers production.
+- Route all browser data requests in `apps/dashboard` and `apps/admin` through `packages/api-client`
+  targeting same-origin `/api/*` BFF endpoints; never call internal SDR Worker provisioning
+  endpoints directly from browser code.
 - Keep styling token-driven via `packages/style` CSS custom properties and `packages/components`
   CSS Module primitives; do not scatter hardcoded brand colors or spacing literals across apps.
 
 ### Security and auth contracts
 
-- Verify Clerk sessions server-side in the `apps/accounts` BFF Worker on every protected `/api/*`
-  route and fail closed (`401`) on missing, expired, or invalid sessions.
-- Never prefix secrets (`CLERK_SECRET_KEY`, internal SDR service tokens, admin credentials) with
-  `VITE_` or bundle them into client code. Treat all `VITE_*` variables as public.
+- Verify Clerk sessions server-side in the `apps/dashboard` and `apps/admin` BFF Workers on every
+  protected `/api/*` route and fail closed (`401`) on missing, expired, or invalid sessions.
+- Enforce server-side admin authorization on every `/api/admin/*` route in `apps/admin` and fail
+  closed (`403`) for authenticated non-admin users. Never ship admin routes inside `apps/dashboard`.
+- Never prefix secrets (`CLERK_SECRET_KEY`, `ADMIN_USER_IDS`, internal SDR service tokens, admin
+  credentials) with `VITE_` or bundle them into client code. Treat all `VITE_*` variables as public.
 - Never persist plaintext user SDR API keys in `localStorage`, `sessionStorage`, cookies, or logs;
   display a newly minted key once in memory and treat it as opaque afterward.
 - Use only synthetic keys and examples in docs, fixtures, and tests. Never store real user

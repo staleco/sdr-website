@@ -13,18 +13,19 @@ deferred phases.
   lockfile integrity, Turborepo task graph (`turbo.json`), clean Biome check (`pnpm lint`), strict
   TypeScript (`pnpm typecheck`), and clean production builds (`pnpm build`).
 - **UI & design system:** `packages/style` tokens and `packages/components` primitives drive
-  styling via CSS Modules across `apps/marketing` and `apps/accounts`; semantic HTML, keyboard
-  navigation, and loading/empty/error states are verified.
+  styling via CSS Modules across `apps/marketing`, `apps/accounts`, `apps/dashboard`, and
+  `apps/admin`; semantic HTML, keyboard navigation, and loading/empty/error states are verified.
 - **Routing & data layer:** TanStack Router typed routes/search params and TanStack Query key
   factories/invalidation work cleanly without unnecessary request waterfalls; `apps/marketing`
   remains static and free of Clerk/BFF code.
-- **BFF & Worker portability:** `apps/accounts` `/api/*` routes match
-  [BFF API Reference](../../docs/architecture/bff-api.md), BFF modules remain strictly Web-standard (no
-  Node-only runtime imports), and upstream SDR Service Binding failures map cleanly to non-leaky
-  status codes.
-- **Security & auth:** Clerk session checks fail closed (`401`) in the BFF, zero secrets exist in
-  `VITE_*` variables or browser storage, newly created SDR API keys are shown once in memory only,
-  and redirects are restricted to same-origin paths.
+- **BFF & Worker portability:** `apps/dashboard` `/api/*` and `apps/admin` `/api/admin/*` routes
+  match [BFF API Reference](../../docs/architecture/bff-api.md), BFF modules remain strictly
+  Web-standard (no Node-only runtime imports), and upstream SDR Service Binding failures map cleanly
+  to non-leaky status codes.
+- **Security & auth:** Clerk session checks fail closed (`401`) in BFFs (`403` for non-admins in
+  `apps/admin`), zero secrets exist in `VITE_*` variables or browser storage, newly created SDR API
+  keys are shown once in memory only, and post-login redirects are restricted to allowlisted SDR
+  origins or same-origin paths.
 - **Release & deployment:** check [versioning guidance](RELEASE_VERSIONING.md) and verify
   Cloudflare Workers config (`wrangler.jsonc`), Clerk production keys, and `SDR_API` Service
   Bindings before shipping publicly.

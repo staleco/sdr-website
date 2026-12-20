@@ -7,8 +7,11 @@
   (`packages/components`), initially scaffolded together and refactored into separate packages.
 - `packages/api-client` typed same-origin `/api/*` client and `ApiError`.
 - `apps/marketing` static React + Vite + TanStack Router shell with `wrangler.jsonc`.
-- `apps/accounts` React + Vite + TanStack Router + TanStack Query + Clerk shell and thin
+- `apps/accounts` dedicated Clerk Auth SPA (`accounts.<domain>`) with origin-allowlisted post-login redirects.
+- `apps/dashboard` React + Vite + TanStack Router + TanStack Query + Clerk portal and thin
   Web-standard Hono BFF Worker (`GET /api/health`, Clerk-guarded `GET /api/me`).
+- `apps/admin` isolated internal admin portal and thin Web-standard Hono Admin BFF Worker
+  (`GET /api/health`, Clerk + admin-guarded `GET /api/admin/me`).
 
 ## Phase 2 — Design System Sync & Marketing Site (Implemented)
 
@@ -21,9 +24,10 @@
 
 ## Phase 3 — Clerk Auth & Account Profile (Planned)
 
-- Complete Clerk sign-in/sign-up UI, TanStack Router `beforeLoad` auth guards, and verified
-  same-origin redirect handling.
-- Wire `/api/me` and account provisioning through the `SDR_API` Cloudflare Service Binding.
+- Complete Clerk sign-in/sign-up UI in `apps/accounts`, TanStack Router `beforeLoad` auth guards in
+  `apps/dashboard`, and verified allowlisted cross-subdomain redirect handling.
+- Wire `/api/me` and account provisioning in `apps/dashboard` and initial waitlist/account status
+  operations in `apps/admin` through the `SDR_API` Cloudflare Service Binding.
 
 ## Phase 4 — SDR API Keys & Usage Telemetry (Planned)
 

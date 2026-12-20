@@ -1,5 +1,6 @@
 import type {
   AccountSessionResponse,
+  AdminSessionResponse,
   ApiDataEnvelope,
   ApiErrorEnvelope,
   HealthResponse,
@@ -35,11 +36,11 @@ function isErrorEnvelope(value: unknown): value is ApiErrorEnvelope {
   );
 }
 
-export function createApiClient(options: ApiClientOptions = {}) {
+function createRequester(options: ApiClientOptions = {}) {
   const baseUrl = (options.baseUrl ?? "").replace(/\/$/, "");
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
 
-  async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  return async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const response = await fetchImpl(`${baseUrl}${path}`, {
       ...init,
       credentials: "same-origin",
@@ -63,7 +64,11 @@ export function createApiClient(options: ApiClientOptions = {}) {
     }
 
     return (payload as ApiDataEnvelope<T>).data;
-  }
+  };
+}
+
+export function createApiClient(options: ApiClientOptions = {}) {
+  const request = createRequester(options);
 
   return {
     getHealth: () => request<HealthResponse>("/api/health"),
@@ -71,4 +76,14 @@ export function createApiClient(options: ApiClientOptions = {}) {
   };
 }
 
+export function createAdminApiClient(options: ApiClientOptions = {}) {
+  const request = createRequester(options);
+
+  return {
+    getHealth: () => request<HealthResponse>("/api/health"),
+    getAdminMe: () => request<AdminSessionResponse>("/api/admin/me"),
+  };
+}
+
 export type SdrApiClient = ReturnType<typeof createApiClient>;
+export type SdrAdminApiClient = ReturnType<typeof createAdminApiClient>;

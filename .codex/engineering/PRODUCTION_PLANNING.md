@@ -6,11 +6,11 @@ making changes.
 
 1. State the user outcome and current repo state. Distinguish what exists today, what is approved,
    and what remains planned. Preserve roadmap phase order unless a change is explicitly approved.
-2. Locate the owning workspaces (`apps/marketing`, `apps/accounts`, `packages/style`,
-   `packages/components`, `packages/api-client`) and existing components, hooks, tokens, BFF
-   handlers, and tests to reuse. Surface any conflict with accepted design choices (monorepo
-   boundaries, static marketing site, Clerk + thin Hono BFF + Service Binding, CSS Modules + design
-   tokens) before changing them.
+2. Locate the owning workspaces (`apps/marketing`, `apps/accounts`, `apps/dashboard`, `apps/admin`,
+   `packages/style`, `packages/components`, `packages/api-client`) and existing components, hooks,
+   tokens, BFF handlers, and tests to reuse. Surface any conflict with accepted design choices
+   (monorepo boundaries, static marketing site, auth-only `apps/accounts`, Clerk + thin Hono BFF +
+   Service Binding, CSS Modules + design tokens) before changing them.
 3. Break work into independently reviewable slices. List affected workspaces/files, route or BFF
    DTO changes, any prerequisite endpoints in the `SDR` backend repo, positive and negative test
    cases (including Clerk auth denial and error states), and acceptance evidence.

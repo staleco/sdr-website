@@ -9,9 +9,10 @@ record product design decisions in SDR Website's `docs/`.
 ## Choose the right record
 
 - **Architecture overview ([docs/architecture/overview.md](../../docs/architecture/overview.md)):** explain the
-  monorepo goal, workspace boundaries (`apps/marketing`, `apps/accounts`, `packages/style`,
-  `packages/components`, `packages/api-client`), Clerk + thin Hono BFF + Cloudflare Service Binding
-  design, and why reference content/CLI/MCP remain in the `SDR` repo.
+  monorepo goal, workspace boundaries (`apps/marketing`, `apps/accounts`, `apps/dashboard`,
+  `apps/admin`, `packages/style`, `packages/components`, `packages/api-client`), Clerk + thin Hono
+  BFF + Cloudflare Service Binding design, and why reference content/CLI/MCP remain in the `SDR`
+  repo.
 - **Architecture Decision Records ([docs/decisions/README.md](../../docs/decisions/README.md)):**
   record durable architectural choices, alternatives considered, and consequences; supersede rather
   than silently rewriting past rationale.
@@ -30,12 +31,13 @@ record product design decisions in SDR Website's `docs/`.
 ## Check boundaries
 
 Document which workspace owns each concern (`apps/marketing` for static public pages,
-`apps/accounts` for the Clerk SPA + thin Hono BFF Worker, `packages/style` for framework-agnostic
-tokens/base styles/brand assets, `packages/components` for React + CSS Module primitives, and
-`packages/api-client` for typed `/api/*` calls). Note forbidden imports and dependencies (no
-`node:*` runtime imports or filesystem I/O in the BFF Worker; no React/Clerk/BFF imports in
-`packages/style`; no Clerk/BFF imports in `apps/marketing` or `packages/components`; no `apps/*`
-imports from `packages/*`).
+`apps/accounts` for the dedicated Clerk Auth static SPA, `apps/dashboard` for the user portal +
+thin Hono BFF Worker, `apps/admin` for the isolated internal admin portal + Admin BFF Worker,
+`packages/style` for framework-agnostic tokens/base styles/brand assets, `packages/components` for
+React + CSS Module primitives, and `packages/api-client` for typed `/api/*` calls). Note forbidden
+imports and dependencies (no `node:*` runtime imports or filesystem I/O in BFF Workers; no
+React/Clerk/BFF imports in `packages/style`; no Clerk/BFF imports in `apps/marketing` or
+`packages/components`; no BFF imports in `apps/accounts`; no `apps/*` imports from `packages/*`).
 
 ## For infrastructure or contract migrations
 

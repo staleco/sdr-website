@@ -16,7 +16,7 @@ export function createBffApp(deps: BffDependencies) {
 
   app.get("/api/health", (c) => {
     const body: ApiDataEnvelope<HealthResponse> = {
-      data: { status: "ok", service: "sdr-accounts-bff" },
+      data: { status: "ok", service: "sdr-dashboard-bff" },
     };
     return c.json(body, 200);
   });

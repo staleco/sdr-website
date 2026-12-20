@@ -1,38 +1,31 @@
-import { Button, Card } from "@staleco/sdr-components";
-import { useQuery } from "@tanstack/react-query";
+import { Card, LinkButton } from "@staleco/sdr-components";
 import { createFileRoute } from "@tanstack/react-router";
-import { apiClient } from "../lib/api";
-import { bffKeys } from "../lib/query-keys";
+import { resolveDashboardUrl } from "../lib/redirect";
 import styles from "./index.module.css";
 
 export const Route = createFileRoute("/")({
-  component: AccountsOverviewPage,
+  component: AccountsIndexPage,
 });
 
-function AccountsOverviewPage() {
-  const healthQuery = useQuery({
-    queryKey: bffKeys.health(),
-    queryFn: () => apiClient.getHealth(),
-  });
+function AccountsIndexPage() {
+  const dashboardUrl = resolveDashboardUrl(
+    import.meta.env.VITE_DASHBOARD_URL as string | undefined,
+  );
 
   return (
     <Card>
-      <h1 className={styles.heading}>Account Overview</h1>
+      <h1 className={styles.heading}>SDR Authentication</h1>
       <p className={styles.muted}>
-        Manage your SDR API keys, scopes, and usage telemetry from this portal.
+        Sign in or create your Stale Co. SDR account, then continue to the SDR Dashboard.
       </p>
       <div className={styles.statusRow}>
-        <span className={styles.muted}>
-          BFF status:{" "}
-          {healthQuery.isPending
-            ? "checking..."
-            : healthQuery.isError
-              ? "unavailable"
-              : healthQuery.data.status}
-        </span>
-        <Button variant="secondary" onClick={() => healthQuery.refetch()}>
-          Refresh
-        </Button>
+        <LinkButton href="/sign-in">Sign In</LinkButton>
+        <LinkButton href="/sign-up" variant="secondary">
+          Sign Up
+        </LinkButton>
+        <LinkButton href={dashboardUrl} variant="paper">
+          Go to Dashboard
+        </LinkButton>
       </div>
     </Card>
   );

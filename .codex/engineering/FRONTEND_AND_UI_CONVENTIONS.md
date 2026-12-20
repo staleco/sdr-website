@@ -2,17 +2,21 @@
 
 Use alongside [Coding standards](CODING_STANDARDS.md) and
 [API & data conventions](API_AND_DATA_CONVENTIONS.md) whenever building or updating pages, routes,
-components, or styles in `apps/marketing`, `apps/accounts`, `packages/style`, or
-`packages/components`.
+components, or styles in `apps/marketing`, `apps/accounts`, `apps/dashboard`, `apps/admin`,
+`packages/style`, or `packages/components`.
 
 ## Workspace boundaries
 
 - **`apps/marketing`:** Public, static, SEO-friendly landing and product pages built with React,
   Vite, TanStack Router, and CSS Modules. Keep Clerk SDKs, account state, and BFF `/api/*` calls
   out of `apps/marketing`.
-- **`apps/accounts`:** Authenticated user accounts portal built with React, Vite, TanStack Router,
-  TanStack Query, Clerk (`@clerk/clerk-react`), and CSS Modules. Protect authenticated routes with
-  Clerk auth guards and keep sign-in/sign-up flows cleanly separated.
+- **`apps/accounts`:** Dedicated static Clerk Auth SPA (`accounts.*`) hosting custom-styled
+  Sign-In, Sign-Up, and allowlisted post-login redirects (`@clerk/clerk-react`, no BFF Worker).
+- **`apps/dashboard`:** Authenticated user portal (`dashboard.*`: Overview, API Keys, Usage,
+  Settings) built with React, Vite, TanStack Router, TanStack Query, Clerk (`@clerk/clerk-react`),
+  and CSS Modules. Protect authenticated routes with Clerk auth guards.
+- **`apps/admin`:** Isolated internal operations portal (`admin.*`) built on the same stack with
+  admin-only routes and BFF guards. Never mount admin routes inside `apps/dashboard`.
 - **`packages/style`:** Owns framework-agnostic SDR CSS custom-property tokens (colors,
   typography, spacing, radii, z-index), base styles, brand mark SVG, and pure DOM theme helpers.
   Keep React and domain logic out of `packages/style`.
@@ -28,7 +32,8 @@ components, or styles in `apps/marketing`, `apps/accounts`, `packages/style`, or
   redirect targets are strongly typed and safe.
 - Pass Clerk auth state and the TanStack `QueryClient` through router context so `beforeLoad`
   guards enforce authentication and loaders can prefetch with `ensureQueryData`.
-- Keep auth redirects strictly same-origin relative paths; never redirect to arbitrary external
+- Keep auth redirects strictly allowlisted to configured SDR origins (`VITE_DASHBOARD_URL`,
+  optional `VITE_ADMIN_URL`) or same-origin relative paths; never redirect to arbitrary external
   URLs from untrusted query params.
 
 ## CSS Modules and SDR design tokens

@@ -2,10 +2,10 @@
 
 Use alongside [BFF API Reference](../../docs/architecture/bff-api.md),
 [Architecture](../../docs/architecture/overview.md), and
-[Security boundaries](SECURITY_BOUNDARIES.md) whenever adding or modifying `apps/accounts` BFF
-routes, `packages/api-client` methods, or TanStack Query hooks.
+[Security boundaries](SECURITY_BOUNDARIES.md) whenever adding or modifying `apps/dashboard` or
+`apps/admin` BFF routes, `packages/api-client` methods, or TanStack Query hooks.
 
-## BFF route and response conventions (`apps/accounts`)
+## BFF route and response conventions (`apps/dashboard` & `apps/admin`)
 
 - Mount BFF endpoints under same-origin `/api/*` using a thin Hono app paired with Vite via
   `@cloudflare/vite-plugin`.
@@ -21,10 +21,11 @@ routes, `packages/api-client` methods, or TanStack Query hooks.
 
 ## `packages/api-client` conventions
 
-- Funnel all `apps/accounts` browser fetches through `packages/api-client` targeting same-origin
-  `/api/*` paths—never call raw `fetch` to SDR backend URLs from React components.
+- Funnel all `apps/dashboard` and `apps/admin` browser fetches through `packages/api-client`
+  targeting same-origin `/api/*` paths—never call raw `fetch` to SDR backend URLs from React
+  components.
 - Share typed request/response DTOs and error types between `packages/api-client` and the
-  `apps/accounts` BFF so contract mismatches fail at compile time.
+  `apps/dashboard` / `apps/admin` BFFs so contract mismatches fail at compile time.
 - Parse and normalize non-2xx responses into a typed `ApiError` with status code and machine-
   readable error code so UI components and TanStack Query retry logic behave predictably.
 

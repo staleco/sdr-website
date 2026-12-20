@@ -5,9 +5,11 @@
 
 ## Context
 
-`apps/accounts` is the authenticated user portal for **SDR (System Design Record)**, backed by
-Clerk sessions and a thin Web-standard Hono BFF Worker communicating with the private `SDR`
-backend Worker over a Cloudflare Service Binding (`SDR_API`) per [ADR-0002](0002-thin-bff-worker-and-service-binding.md).
+`apps/dashboard` is the authenticated user portal for **SDR (System Design Record)**, backed by
+Clerk sessions (established via `apps/accounts`) and a thin Web-standard Hono BFF Worker
+communicating with the private `SDR` backend Worker over a Cloudflare Service Binding (`SDR_API`)
+per [ADR-0002](0002-thin-bff-worker-and-service-binding.md) and
+[ADR-0007](0007-split-accounts-dashboard-and-admin-apps.md).
 
 Before designing the `Website - Dashboard` and `Website - Settings` interfaces or implementing
 Phase 3–4 endpoints (`/api/me`, `/api/keys`, `/api/usage`), we need a clear technical boundary for:
@@ -20,7 +22,7 @@ Phase 3–4 endpoints (`/api/me`, `/api/keys`, `/api/usage`), we need a clear te
 
 ## Decision
 
-Scope the v1 `apps/accounts` portal around four operational Dashboard modules, a separate Settings
+Scope the v1 `apps/dashboard` portal around four operational Dashboard modules, a separate Settings
 surface, resource-oriented BFF endpoints, and fail-closed waitlist gating backed by `SDR_API`.
 
 ### 1. Account Provisioning and Waitlist Gating (`GET /api/me`)
@@ -104,7 +106,7 @@ refetching usage telemetry and isolates one-time secrets from cached queries.
   - Clerk profile, email/OAuth/MFA, active sessions, Light/Dark theme preference (`packages/style`),
     and account deletion.
 - **Explicitly out of scope for v1** (tracked by release gate in [Features](../FEATURES.md)):
-  - **User-authored private SDR documents** — v1 `apps/accounts` manages access and telemetry for
+  - **User-authored private SDR documents** — v1 `apps/dashboard` manages access and telemetry for
     Stale Co.'s curated SDR catalog; authoring custom SDRs is deferred to a future ADR/phase.
   - **Billing & subscriptions (Stripe)** — deferred until paid tiers are defined beyond the planned
     free tier.
@@ -123,7 +125,7 @@ refetching usage telemetry and isolates one-time secrets from cached queries.
   still works.
 - **Fine-grained per-topic scopes (`systems:read`, `dsa:read`, `algorithms:read`) and full request
   logs in v1:** Premature complexity before tier boundaries and real query patterns are validated.
-- **Include user-authored SDR document CRUD in v1 Dashboard:** Expands `apps/accounts` into a
+- **Include user-authored SDR document CRUD in v1 Dashboard:** Expands `apps/dashboard` into a
   document editor/storage product before core account, key, and MCP access workflows ship.
 
 ## Consequences

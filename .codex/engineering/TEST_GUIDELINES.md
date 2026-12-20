@@ -6,17 +6,18 @@ calls.
 
 ## Pick cases by risk
 
-- **BFF routes & auth (`apps/accounts`):** exercise Hono directly via
+- **BFF routes & auth (`apps/dashboard`, `apps/admin`):** exercise Hono directly via
   `createBffApp(deps).request(...)` with stubbed Clerk session verification and a mocked SDR
-  Service Binding (`fetch` stub). Cover unauthenticated denial (`401`), invalid request validation
-  (`400`), happy-path forwarding, upstream `404`/`429`/`5xx` mapping, and ensuring secrets/stack
-  traces never leak into responses.
+  Service Binding (`fetch` stub). Cover unauthenticated denial (`401`), non-admin denial (`403` in
+  `apps/admin`), invalid request validation (`400`), happy-path forwarding, upstream
+  `404`/`429`/`5xx` mapping, and ensuring secrets/stack traces never leak into responses.
 - **Typed API client (`packages/api-client`):** test request serialization, response parsing, and
   `ApiError` handling against mocked `fetch` responses without hitting real servers.
-- **Routes, hooks, and UI (`apps/accounts`, `apps/marketing`):** use Vitest + React Testing
-  Library with a fresh `QueryClient` (`retry: false`) and mocked Clerk/API client boundaries.
-  Cover loading/empty/error states, Clerk route guards (`beforeLoad` redirects), API key
-  create/revoke cache invalidation, one-time key reveal behavior, and keyboard/label accessibility.
+- **Routes, hooks, and UI (`apps/marketing`, `apps/accounts`, `apps/dashboard`, `apps/admin`):**
+  use Vitest + React Testing Library with a fresh `QueryClient` (`retry: false`) and mocked
+  Clerk/API client boundaries. Cover loading/empty/error states, Clerk route guards (`beforeLoad`
+  redirects), redirect allowlists, API key create/revoke cache invalidation, one-time key reveal
+  behavior, and keyboard/label accessibility.
 - **Shared UI components (`packages/components`):** test interactive primitive behavior (keyboard
   navigation, ARIA attributes, variant rendering, theme toggling) rather than brittle CSS class
   name snapshots.
