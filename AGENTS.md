@@ -27,7 +27,7 @@ design tokens (Obsidian Dark & Archival Paper Light), Clerk, Biome, and Cloudfla
 - `packages/api-client` — typed clients and shared schemas for same-origin `/api/*` BFF calls.
 
 Verify the actual stage against existing files (and once scaffolded, [README](README.md),
-[roadmap](docs/roadmap.md), and [package.json](package.json)) before starting work. A roadmap or
+[roadmap](apps/docs/roadmap.md), and [package.json](package.json)) before starting work. A roadmap or
 architecture target is not permission to begin its implementation.
 
 1. Identify the stage, requested work, and affected workspaces/boundaries.
@@ -44,21 +44,21 @@ only the relevant guidance and combine routes for work that crosses boundaries.
 
 ## Sources of truth
 
-Once scaffolded, product and architectural decisions live in root and `docs/` files:
+Once scaffolded, product and architectural decisions live in root and `apps/docs/` files:
 
-- [Architecture](docs/architecture/overview.md) describes monorepo workspace boundaries, BFF + Service
+- [Architecture](apps/docs/architecture/overview.md) describes monorepo workspace boundaries, BFF + Service
   Binding design, and Cloudflare Workers deployment notes.
-- [BFF API Reference](docs/architecture/bff-api.md) specifies the implemented same-origin `/api/*` HTTP
+- [BFF API Reference](apps/docs/architecture/bff-api.md) specifies the implemented same-origin `/api/*` HTTP
   contract, Clerk session requirements, and error shapes.
-- [Design System](docs/architecture/design-system.md) documents SDR brand tokens, CSS custom property
+- [Design System](apps/docs/architecture/design-system.md) documents SDR brand tokens, CSS custom property
   conventions in `packages/style`, and UI primitives in `packages/components`.
-- [Roadmap](docs/roadmap.md) owns phased sequencing across marketing, accounts, API key workflows,
+- [Roadmap](apps/docs/roadmap.md) owns phased sequencing across marketing, accounts, API key workflows,
   telemetry, and future capabilities.
 - [README](README.md), [package.json](package.json), `apps/`, and `packages/` establish what
   actually works today.
 - This file governs agent operations, approvals, and command permissions. `.codex/` contains
-  focused instructions for applying those rules. Keep product decisions in `docs/`, not in agent
-  files.
+  focused instructions for applying those rules. Keep product decisions in `apps/docs/`, not in
+  agent files.
 
 If a request conflicts with an accepted design decision, identify the conflict, affected callers,
 and trade-off before changing the contract. Do not silently rewrite rationale or treat

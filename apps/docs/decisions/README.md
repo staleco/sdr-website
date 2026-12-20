@@ -20,6 +20,6 @@ This directory records the durable architectural decisions made for **SDR Websit
 1. Copy [`0000-template.md`](0000-template.md) to `NNNN-short-kebab-title.md` using the next
    sequential four-digit number.
 2. Document the context, decision, concrete alternatives considered, and trade-offs.
-3. Add the new entry to the index table above and link related guides in [`docs/`](../README.md).
+3. Add the new entry to the index table above and link related guides in [`apps/docs/`](../README.md).
 4. Never silently rewrite historical rationale; when reversing an accepted decision, write a new
    ADR and mark the earlier record `Superseded by NNNN`.

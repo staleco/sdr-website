@@ -162,4 +162,4 @@ refetching usage telemetry and isolates one-time secrets from cached queries.
 - [BFF API Reference](../architecture/bff-api.md)
 - [Features Matrix](../FEATURES.md)
 - [Roadmap](../roadmap.md)
-- [Security Boundaries](../../.codex/engineering/SECURITY_BOUNDARIES.md)
+- [Security Boundaries](../../../.codex/engineering/SECURITY_BOUNDARIES.md)

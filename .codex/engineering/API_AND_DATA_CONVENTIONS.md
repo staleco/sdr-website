@@ -1,7 +1,7 @@
 # Working on SDR Website BFF API and data flow
 
-Use alongside [BFF API Reference](../../docs/architecture/bff-api.md),
-[Architecture](../../docs/architecture/overview.md), and
+Use alongside [BFF API Reference](../../apps/docs/architecture/bff-api.md),
+[Architecture](../../apps/docs/architecture/overview.md), and
 [Security boundaries](SECURITY_BOUNDARIES.md) whenever adding or modifying `apps/dashboard` or
 `apps/admin` BFF routes, `packages/api-client` methods, or TanStack Query hooks.
 

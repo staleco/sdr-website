@@ -59,4 +59,4 @@ the same origin (`/api/*`) via `@cloudflare/vite-plugin`:
 
 - [Architecture](../architecture/overview.md)
 - [BFF API Reference](../architecture/bff-api.md)
-- [Security Boundaries](../../.codex/engineering/SECURITY_BOUNDARIES.md)
+- [Security Boundaries](../../../.codex/engineering/SECURITY_BOUNDARIES.md)

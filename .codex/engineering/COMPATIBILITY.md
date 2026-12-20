@@ -1,7 +1,7 @@
 # Reviewing compatibility and migration in SDR Website
 
-Start with [BFF API Reference](../../docs/architecture/bff-api.md),
-[Architecture](../../docs/architecture/overview.md), and [Roadmap](../../docs/roadmap.md). Identify what
+Start with [BFF API Reference](../../apps/docs/architecture/bff-api.md),
+[Architecture](../../apps/docs/architecture/overview.md), and [Roadmap](../../apps/docs/roadmap.md). Identify what
 apps, bookmarks, and upstream `SDR` Worker endpoints rely on a contract before modifying any route,
 DTO, token name, or URL.
 

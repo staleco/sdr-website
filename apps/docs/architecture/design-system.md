@@ -1,12 +1,12 @@
 # SDR Website Design System
 
-Shared tokens and brand assets live in [`packages/style`](../../packages/style), and shared React +
-CSS Module UI primitives live in [`packages/components`](../../packages/components), synced to the
+Shared tokens and brand assets live in [`packages/style`](../../../packages/style), and shared React +
+CSS Module UI primitives live in [`packages/components`](../../../packages/components), synced to the
 SDR Figma `Style` system (`lkrXhGd7s2xpvh8q2GUkc3`, node `2:2`).
 
 ## Color palette & themes
 
-All tokens live in [`packages/style/src/tokens.css`](../../packages/style/src/tokens.css):
+All tokens live in [`packages/style/src/tokens.css`](../../../packages/style/src/tokens.css):
 
 - **Locked brand fills:**
   - Celadon Mint (Primary / Data Structures): `--sdr-mint` (`#8CD4B0`)

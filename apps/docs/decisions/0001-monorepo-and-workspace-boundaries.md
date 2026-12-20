@@ -59,5 +59,5 @@ merging them into this checkout.
 ## References
 
 - [Architecture](../architecture/overview.md)
-- [README](../../README.md)
+- [README](../../../README.md)
 - [Roadmap](../roadmap.md)
