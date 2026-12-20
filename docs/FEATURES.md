@@ -1,0 +1,60 @@
+# SDR Website Feature Matrix (Release-Gated)
+
+This document tracks features across **SDR Website** (`apps/marketing` and `apps/accounts`) gated
+by target release. Implementation sequencing lives in [Roadmap](roadmap.md); durable technical
+decisions live in [ADRs](decisions/README.md).
+
+## Release Gates
+
+| Release | Milestone | Target Scope |
+| ------- | --------- | ------------ |
+| `v0.1`  | Public Marketing & Waitlist | Static marketing site (`apps/marketing`), Figma-synced Website design tokens, waitlist intake |
+| `v0.2`  | Accounts Auth & Access Gating | Clerk auth in `apps/accounts`, `GET /api/me` backed by `SDR_API`, waitlist/inactive/suspended gates |
+| `v0.3`  | API Keys & Usage Telemetry | Scoped key minting/revocation (`/api/keys`), one-time reveal, aggregated telemetry (`/api/usage`) |
+| `v1.0`  | Production Hardening | End-to-end verification, security headers, custom domains, Cloudflare Workers rollout |
+| `Post-v1` | Future Capabilities | Deferred features requiring separate ADRs before implementation |
+
+---
+
+## `v0.1` — Public Marketing & Waitlist (`apps/marketing`)
+
+- [x] Static React + Vite + TanStack Router marketing shell decoupled from Clerk and BFF
+- [x] Obsidian Dark & Archival Paper Light token system (`packages/style`) and primitives (`packages/components`)
+- [ ] Redesigned Signal-A × Format × Illoca homepage (`Website - Home` Figma sync) with Light/Dark parity
+- [ ] Early-access waitlist capture flow (invite-only status + planned free-tier messaging)
+- [ ] Public capabilities & documentation handoff links (`Docs ↗`, `Sign In` via `VITE_ACCOUNTS_URL`)
+
+## `v0.2` — Accounts Auth, Profile & Access Gating (`apps/accounts`)
+
+- [x] Thin Web-standard Hono BFF Worker (`GET /api/health`, Clerk-guarded `GET /api/me`)
+- [ ] Clerk sign-in / sign-up views and TanStack Router `beforeLoad` route guards
+- [ ] `GET /api/me` integration with `SDR_API` over Cloudflare Service Binding (`userId`, `status`, `tier`, `limits`)
+- [ ] Fail-closed non-active account gates on Dashboard (`waitlisted`, `inactive`, `suspended`)
+- [ ] Settings route (`/settings`): Clerk profile, email/OAuth/MFA, active sessions, Light/Dark theme preference, account deletion
+
+## `v0.3` — SDR API Keys & Usage Telemetry (`apps/accounts`, Proposed in [ADR-0006](decisions/0006-accounts-dashboard-scope-and-modules.md))
+
+- [ ] **Access & Quota Strip:** tier badge, daily request quota headroom (`used`, `limit`, `resetsAt`), active key count
+- [ ] **API Key Inventory (`GET /api/keys`):** list masked key metadata (`name`, `prefix` e.g. `sdr_live_...`, `scopes`, `createdAt`, `lastUsedAt`, `expiresAt`)
+- [ ] **Mint Scoped Key (`POST /api/keys`):**
+  - Single-surface v1 scopes: `cli:read`, `api:read`, `mcp:connect`
+  - Expiration options: `30d` (default), `90d`, `180d`, `366d`, `never`
+  - One-time in-memory secret reveal via TanStack Query mutation state only (never persisted to query cache, `localStorage`, `sessionStorage`, cookies, or logs)
+- [ ] **Revoke Key (`DELETE /api/keys/:id`):** immediate revocation with `["keys"]` query invalidation
+- [ ] **Usage Telemetry (`GET /api/usage?window=24h|7d|30d`):** aggregated request volume chart + `cli` / `mcp` / `http` surface and per-key breakdown
+- [ ] **In-Flow Quick Connect:** copyable Go CLI login and MCP server (`POST /mcp`) configuration snippets with placeholder tokens
+
+## `v1.0` — Production Hardening
+
+- [ ] End-to-end tests covering auth guards, waitlist gating, key creation/reveal/revocation, and usage views
+- [ ] Security header audit, CSP review, and BFF fail-closed verification
+- [ ] Production custom domains (`apps/marketing` and `apps/accounts`), Clerk production keys, and `SDR_API` Service Binding verification per [Deployment Guide](setup/deployment.md)
+
+## `Post-v1` — Explicitly Deferred (Future ADRs Required)
+
+- [ ] **SDR Skill for AI Agents** — distributable agent skill (installation guide, quickstart, and skill bundle/CLI handoff) that teaches coding agents how to query and apply System Design Records consistently alongside the MCP server
+- [ ] **Per-request query logs** — searchable individual API/MCP request history, latency traces, and payload inspection
+- [ ] **User-authored System Design Records** — creating, versioning, and storing private user-owned SDR documents inside `apps/accounts`
+- [ ] **Paid tiers & billing** — Stripe checkout, invoicing, and self-serve quota upgrades beyond the planned free tier
+- [ ] **Teams & organization RBAC** — multi-member workspaces, shared API keys, and role-based permissions
+- [ ] **In-portal reference reading** — browsing SDR catalog content remains in the Docs site, Go CLI, and MCP clients per [ADR-0001](decisions/0001-monorepo-and-workspace-boundaries.md)

@@ -1,0 +1,17 @@
+[tool.commitizen]
+name = "cz_conventional_commits"
+version_provider = "npm"
+version_scheme = "semver2"
+major_version_zero = true
+tag_format = "v$version"
+update_changelog_on_bump = true
+changelog_file = "CHANGELOG.md"
+bump_message = "chore(release): bump version $current_version -> $new_version"
+version_files = [
+  "package.json:version",
+  "apps/accounts/package.json:version",
+  "apps/marketing/package.json:version",
+  "packages/api-client/package.json:version",
+  "packages/components/package.json:version",
+  "packages/style/package.json:version",
+]

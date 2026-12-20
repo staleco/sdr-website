@@ -31,15 +31,28 @@
   --sdr-rose-ink: #8f3a67;
   --sdr-ochre-ink: #8a5c14;
 
+  /* Raw editorial & mosaic surfaces */
+  --sdr-obsidian-plate: #222222;
+  --sdr-paper-card: #fdf8f0;
+  --sdr-folder-tab: #d8c8ae;
+  --sdr-folder-tab-dark: #2c2a26;
+
   /* Semantic tokens — Obsidian Dark (default) */
   --sdr-color-bg: var(--sdr-gunmetal-deep);
   --sdr-color-surface: var(--sdr-gunmetal-surface);
   --sdr-color-surface-elevated: var(--sdr-gunmetal-elevated);
   --sdr-color-border: var(--sdr-gunmetal);
+  --sdr-color-hairline: rgba(236, 236, 236, 0.85);
+  --sdr-color-hairline-subtle: rgba(236, 236, 236, 0.22);
   --sdr-color-grid-line: rgba(65, 65, 65, 0.35);
+  --sdr-color-mm-grid: rgba(236, 236, 236, 0.06);
+  --sdr-color-studio-beam: rgba(255, 255, 255, 0.045);
+  --sdr-color-folder-tab: var(--sdr-folder-tab-dark);
   --sdr-color-text: var(--sdr-silver-light);
   --sdr-color-text-secondary: var(--sdr-silver);
   --sdr-color-text-muted: var(--sdr-silver);
+  --sdr-color-button-bg: var(--sdr-paper-canvas);
+  --sdr-color-button-text: var(--sdr-gunmetal-deep);
 
   --sdr-color-accent: var(--sdr-mint);
   --sdr-color-accent-hover: #9ee0bf;
@@ -50,9 +63,10 @@
   --sdr-color-danger: #f06565;
   --sdr-color-success: var(--sdr-mint);
 
-  /* Typography trio (Google Fonts, OFL) */
+  /* Typography system (Google Fonts, OFL) */
   --sdr-font-sans: "Schibsted Grotesk", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
+  --sdr-font-serif: "Cormorant", Georgia, "Times New Roman", serif;
   --sdr-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --sdr-font-accent: "Caveat", cursive;
 
@@ -95,10 +109,17 @@
   --sdr-color-surface: var(--sdr-paper-surface);
   --sdr-color-surface-elevated: var(--sdr-paper-white);
   --sdr-color-border: var(--sdr-paper-border);
+  --sdr-color-hairline: var(--sdr-gunmetal-deep);
+  --sdr-color-hairline-subtle: rgba(24, 24, 24, 0.25);
   --sdr-color-grid-line: rgba(213, 210, 202, 0.7);
+  --sdr-color-mm-grid: rgba(24, 24, 24, 0.065);
+  --sdr-color-studio-beam: rgba(255, 255, 255, 0.42);
+  --sdr-color-folder-tab: var(--sdr-folder-tab);
   --sdr-color-text: var(--sdr-gunmetal-deep);
   --sdr-color-text-secondary: var(--sdr-gunmetal);
   --sdr-color-text-muted: var(--sdr-paper-ink-muted);
+  --sdr-color-button-bg: var(--sdr-gunmetal-deep);
+  --sdr-color-button-text: var(--sdr-paper-canvas);
 
   --sdr-color-accent: var(--sdr-mint);
   --sdr-color-accent-hover: #7bc7a1;

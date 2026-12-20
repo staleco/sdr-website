@@ -12,6 +12,7 @@ This directory records the durable architectural decisions made for **SDR Websit
 | [0003](0003-frontend-stack-tanstack-biome.md)                     | Standardize both apps on React, Vite, TanStack Router, CSS Modules, and Biome          | Accepted | 2026-12-20 |
 | [0004](0004-split-style-and-components-packages.md)               | Split framework-agnostic style foundations (`packages/style`) from React primitives    | Accepted | 2026-12-20 |
 | [0005](0005-cloudflare-workers-static-assets-deployment.md)       | Deploy both apps on Cloudflare Workers Static Assets                                   | Accepted | 2026-12-20 |
+| [0006](0006-accounts-dashboard-scope-and-modules.md)              | Define `apps/accounts` dashboard scope, modules, and BFF data boundaries               | Proposed | 2026-12-20 |
 
 ## Adding or superseding a decision
 

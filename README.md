@@ -34,6 +34,20 @@ pnpm dev            # Run marketing (5173) and accounts + BFF Worker (5174) loca
 Copy [`.env.example`](.env.example) to local ignored env files (`.env.local` for browser `VITE_*`
 vars, `.dev.vars` for Worker secrets) before testing live Clerk authentication.
 
+## Commits & Versioning (Commitizen Python)
+
+Conventional Commits and synchronized monorepo versioning are configured for Python Commitizen in
+[`.cz.toml`](.cz.toml) using root [`package.json`](package.json) as the version provider across
+all workspace manifests:
+
+```bash
+uvx --from commitizen cz commit                              # Interactive Conventional Commit
+uvx --from commitizen cz check --rev-range origin/main..HEAD # Validate commit messages
+uvx --from commitizen cz bump --dry-run                      # Preview SemVer bump & changelog
+```
+
+Using `uvx --from commitizen cz` avoids collisions with any global Node `cz` binary on `PATH`.
+
 ## Documentation
 
 - [Documentation Index](docs/README.md)
@@ -42,4 +56,5 @@ vars, `.dev.vars` for Worker secrets) before testing live Clerk authentication.
 - [BFF API Reference](docs/architecture/bff-api.md)
 - [Design System](docs/architecture/design-system.md)
 - [Deployment Guide](docs/setup/deployment.md)
+- [Features Matrix](docs/FEATURES.md)
 - [Roadmap](docs/roadmap.md)

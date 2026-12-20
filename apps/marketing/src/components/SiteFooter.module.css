@@ -1,40 +1,334 @@
 .footer {
-  border-top: 1px solid var(--sdr-color-border);
-  padding: var(--sdr-space-8) var(--sdr-space-6);
-  background-color: var(--sdr-color-bg);
+  background: var(--sdr-color-bg);
+  color: var(--sdr-color-text);
+  padding-top: 3rem;
 }
 
-.inner {
-  max-width: var(--sdr-container-max);
+.microBar {
+  max-width: 120rem;
   margin: 0 auto;
+  padding: 0 2.5rem 0.875rem;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sdr-space-4);
-}
-
-.meta {
-  display: flex;
-  align-items: center;
-  gap: var(--sdr-space-3);
+  gap: 1rem;
   font-family: var(--sdr-font-mono);
-  font-size: var(--sdr-text-xs);
-  color: var(--sdr-color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 300;
 }
 
-.links {
+.microRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.microLink:hover {
+  color: var(--sdr-color-accent-ink);
+}
+
+.ruleWrap {
+  max-width: 120rem;
+  margin: 0 auto;
+  padding: 0 2.5rem;
+}
+
+.solidRule {
+  height: 1px;
+  width: 100%;
+  background: var(--sdr-color-hairline);
+}
+
+.dashedSubRule {
+  height: 4px;
+  width: 100%;
+  border-bottom: 1px dashed var(--sdr-color-hairline-subtle);
+}
+
+.columns {
+  max-width: 120rem;
+  margin: 0 auto;
+  padding: 1.5rem 2.5rem 2rem;
+  display: grid;
+  grid-template-columns: minmax(8rem, 13rem) minmax(18rem, 27rem) minmax(20rem, 1fr);
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.brandCol {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--sdr-space-5);
-  font-size: var(--sdr-text-sm);
+  align-items: flex-start;
+}
+
+.wordmark {
+  font-family: var(--sdr-font-sans);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.navSummaryCol {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.5rem;
+  font-family: var(--sdr-font-mono);
+  font-size: 0.75rem;
+  font-weight: 300;
+}
+
+.navGrid {
+  display: flex;
+  gap: 3rem;
+}
+
+.navGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.375rem;
+  min-width: 6.5rem;
+}
+
+.navLink:hover {
+  color: var(--sdr-color-accent-ink);
+}
+
+.summaryCopy {
+  margin: 0;
+  max-width: 25.5rem;
+  line-height: 1.45;
+  text-indent: 2.5rem;
   color: var(--sdr-color-text-secondary);
 }
 
-.link {
-  text-decoration: none;
+.waitlistCol {
+  display: flex;
+  flex-direction: column;
 }
 
-.link:hover {
+.waitlistForm {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: 100%;
+}
+
+.waitlistHeading {
+  margin: 0;
+  font-family: var(--sdr-font-sans);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.inputRow {
+  border-bottom: 1px solid var(--sdr-color-hairline);
+}
+
+.emailInput {
+  width: 100%;
+  border: 0;
+  padding: 0.625rem 0 0.75rem;
+  background: transparent;
   color: var(--sdr-color-text);
+  font-family: var(--sdr-font-mono);
+  font-size: 0.8125rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}
+
+.emailInput::placeholder {
+  color: var(--sdr-color-text-muted);
+}
+
+.emailInput:focus-visible {
+  outline: 2px solid var(--sdr-color-accent);
+  outline-offset: 2px;
+}
+
+.waitlistNote {
+  margin: 0;
+  font-family: var(--sdr-font-mono);
+  font-size: 0.75rem;
+  font-weight: 300;
+  line-height: 1.45;
+  text-align: right;
+  color: var(--sdr-color-text-secondary);
+}
+
+.submitRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.submitButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.3125rem 1.125rem 0.3125rem 0.3125rem;
+  border: 0;
+  border-radius: 3px;
+  background: var(--sdr-color-button-bg);
+  color: var(--sdr-color-button-text);
+  font-family: var(--sdr-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+
+.submitButton:hover {
+  opacity: 0.9;
+}
+
+.submitButton:focus-visible {
+  outline: 2px solid var(--sdr-color-accent);
+  outline-offset: 2px;
+}
+
+.submitTile {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 2px;
+  background: var(--sdr-mint);
+  color: var(--sdr-gunmetal-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.feedbackError {
+  margin: 0;
+  font-family: var(--sdr-font-mono);
+  font-size: 0.75rem;
+  color: var(--sdr-color-danger);
+}
+
+.feedbackSuccess {
+  margin: 0;
+  font-family: var(--sdr-font-mono);
+  font-size: 0.75rem;
+  color: var(--sdr-color-accent-ink);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.marquee {
+  overflow: hidden;
+  padding: 1.125rem 0;
+}
+
+.marqueeTrack {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.marqueeGroup {
+  display: flex;
+  align-items: center;
+  gap: 2.75rem;
+  padding-right: 2.75rem;
+  white-space: nowrap;
+}
+
+.marqueeSans {
+  font-family: var(--sdr-font-sans);
+  font-size: clamp(3rem, 6.6vw, 6rem);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+}
+
+.marqueeSerif {
+  font-family: var(--sdr-font-serif);
+  font-size: clamp(3.25rem, 7vw, 6.375rem);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+.marqueeItalic {
+  font-family: var(--sdr-font-serif);
+  font-style: italic;
+  font-size: clamp(3.25rem, 7vw, 6.375rem);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+
+.marqueeTagMint {
+  font-family: var(--sdr-font-sans);
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--sdr-color-accent-ink);
+}
+
+.marqueeTagPink {
+  font-family: var(--sdr-font-sans);
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--sdr-color-pink-ink);
+}
+
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marqueeTrack {
+    animation: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .columns {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .navGroup {
+    align-items: flex-start;
+  }
+
+  .summaryCopy {
+    text-indent: 0;
+  }
+
+  .waitlistNote {
+    text-align: left;
+  }
+}
+
+@media (max-width: 768px) {
+  .microBar,
+  .ruleWrap,
+  .columns {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  .microRight {
+    gap: 1rem;
+  }
 }

@@ -18,4 +18,5 @@ Documentation index for **SDR Website** (`@staleco/sdr-web`).
 
 ## Planning
 
+- [Features Matrix](FEATURES.md) — release-gated feature list across `v0.1`–`v1.0` and deferred capabilities
 - [Roadmap](roadmap.md) — phased delivery plan across marketing, accounts, API keys, telemetry, and hardening
