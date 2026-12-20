@@ -15,8 +15,9 @@ support from a roadmap entry.
 3. Show a minimal synthetic request and expected JSON response matching the live implementation.
 4. Include actionable error responses (`400`, `401`, `403`, `404`, `429`, `502`/`503`), status
    codes, and UI recovery behavior.
-5. Link [docs/bff-api.md](../../docs/bff-api.md) and
-   [docs/architecture.md](../../docs/architecture.md) when behavior or schema evolves.
+5. Link [docs/architecture/bff-api.md](../../docs/architecture/bff-api.md) and
+   [docs/architecture/overview.md](../../docs/architecture/overview.md) when behavior or schema
+   evolves.
 
 ## Choose the right details
 

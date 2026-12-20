@@ -1,23 +1,27 @@
 # Documenting SDR Website architecture and migrations
 
-Read [Architecture](../../docs/architecture.md), [BFF API Reference](../../docs/bff-api.md), and
+Read [Architecture](../../docs/architecture/overview.md),
+[BFF API Reference](../../docs/architecture/bff-api.md), and
 [Roadmap](../../docs/roadmap.md) (once scaffolded). Follow
 [documentation style](../content/DOCUMENTATION_STYLE.md). Keep agent procedures in `.codex/` and
 record product design decisions in SDR Website's `docs/`.
 
 ## Choose the right record
 
-- **Architecture page ([docs/architecture.md](../../docs/architecture.md)):** explain the
+- **Architecture overview ([docs/architecture/overview.md](../../docs/architecture/overview.md)):** explain the
   monorepo goal, workspace boundaries (`apps/marketing`, `apps/accounts`, `packages/style`,
   `packages/components`, `packages/api-client`), Clerk + thin Hono BFF + Cloudflare Service Binding
   design, and why reference content/CLI/MCP remain in the `SDR` repo.
-- **BFF API Reference ([docs/bff-api.md](../../docs/bff-api.md)):** document live same-origin
+- **Architecture Decision Records ([docs/decisions/README.md](../../docs/decisions/README.md)):**
+  record durable architectural choices, alternatives considered, and consequences; supersede rather
+  than silently rewriting past rationale.
+- **BFF API Reference ([docs/architecture/bff-api.md](../../docs/architecture/bff-api.md)):** document live same-origin
   `/api/*` routes, Clerk auth expectations, request/response schemas, status codes, and example
   payloads.
-- **Design System ([docs/design-system.md](../../docs/design-system.md)):** document SDR's CSS
+- **Design System ([docs/architecture/design-system.md](../../docs/architecture/design-system.md)):** document SDR's CSS
   custom-property tokens in `packages/style`, shared React primitives in `packages/components`, and
   how they stay synchronized with the SDR Figma `Style` system.
-- **Deployment Guide ([docs/deployment.md](../../docs/deployment.md)):** document Cloudflare
+- **Deployment Guide ([docs/setup/deployment.md](../../docs/setup/deployment.md)):** document Cloudflare
   Workers setup (`wrangler.jsonc`), Static Assets, Service Binding (`SDR_API`), Clerk domain/env
   configuration, and rollback procedures.
 - **Roadmap ([docs/roadmap.md](../../docs/roadmap.md)):** track phased increments, dependencies

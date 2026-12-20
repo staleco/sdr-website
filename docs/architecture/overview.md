@@ -33,3 +33,8 @@ the SDR dataset, `/api/v1/*` API, MCP server, and Go CLI remain in the `SDR` rep
 4. Once connected to the `SDR` Worker, authenticated account, API-key, and telemetry operations
    are forwarded from the BFF to `env.SDR_API.fetch(...)` over a private Cloudflare Service
    Binding.
+
+## Architecture Decision Records
+
+Durable rationale, alternatives considered, and trade-offs for these choices are recorded in
+[`docs/decisions/`](../decisions/README.md).

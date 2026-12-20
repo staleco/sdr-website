@@ -13,8 +13,10 @@ increments, not a release history.
    bump; do not bump the version during ordinary feature work.
 2. Keep version strings consistent across the root [package.json](../../package.json) and any
    workspace packages or release metadata that expose a release version.
-3. Review [README.md](../../README.md), [BFF API Reference](../../docs/bff-api.md),
-   [Architecture](../../docs/architecture.md), [Deployment Guide](../../docs/deployment.md), and
+3. Review [README.md](../../README.md),
+   [BFF API Reference](../../docs/architecture/bff-api.md),
+   [Architecture](../../docs/architecture/overview.md),
+   [Deployment Guide](../../docs/setup/deployment.md), and
    [Roadmap](../../docs/roadmap.md) so documented behavior matches the release.
 4. Confirm evidence for a clean install (`pnpm install --frozen-lockfile`), Biome lint
    (`pnpm lint`), strict typecheck (`pnpm typecheck`), production workspace builds (`pnpm build`),

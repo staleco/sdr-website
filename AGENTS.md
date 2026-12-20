@@ -42,11 +42,11 @@ only the relevant guidance and combine routes for work that crosses boundaries.
 
 Once scaffolded, product and architectural decisions live in root and `docs/` files:
 
-- [Architecture](docs/architecture.md) describes monorepo workspace boundaries, BFF + Service
+- [Architecture](docs/architecture/overview.md) describes monorepo workspace boundaries, BFF + Service
   Binding design, and Cloudflare Workers deployment notes.
-- [BFF API Reference](docs/bff-api.md) specifies the implemented same-origin `/api/*` HTTP
+- [BFF API Reference](docs/architecture/bff-api.md) specifies the implemented same-origin `/api/*` HTTP
   contract, Clerk session requirements, and error shapes.
-- [Design System](docs/design-system.md) documents SDR brand tokens, CSS custom property
+- [Design System](docs/architecture/design-system.md) documents SDR brand tokens, CSS custom property
   conventions in `packages/style`, and UI primitives in `packages/components`.
 - [Roadmap](docs/roadmap.md) owns phased sequencing across marketing, accounts, API key workflows,
   telemetry, and future capabilities.

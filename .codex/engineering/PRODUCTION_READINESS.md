@@ -1,8 +1,9 @@
 # Reviewing SDR Website readiness
 
 Assess a milestone against [Roadmap](../../docs/roadmap.md),
-[BFF API Reference](../../docs/bff-api.md), [Design System](../../docs/design-system.md), and
-[Architecture](../../docs/architecture.md). Identify the file state, target runtime, and exact
+[BFF API Reference](../../docs/architecture/bff-api.md),
+[Design System](../../docs/architecture/design-system.md), and
+[Architecture](../../docs/architecture/overview.md). Identify the file state, target runtime, and exact
 evidence reviewed. Separate verified behavior, known gaps, missing evidence, and intentionally
 deferred phases.
 
@@ -18,7 +19,7 @@ deferred phases.
   factories/invalidation work cleanly without unnecessary request waterfalls; `apps/marketing`
   remains static and free of Clerk/BFF code.
 - **BFF & Worker portability:** `apps/accounts` `/api/*` routes match
-  [BFF API Reference](../../docs/bff-api.md), BFF modules remain strictly Web-standard (no
+  [BFF API Reference](../../docs/architecture/bff-api.md), BFF modules remain strictly Web-standard (no
   Node-only runtime imports), and upstream SDR Service Binding failures map cleanly to non-leaky
   status codes.
 - **Security & auth:** Clerk session checks fail closed (`401`) in the BFF, zero secrets exist in

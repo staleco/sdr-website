@@ -1,0 +1,23 @@
+# Architecture Decision Records (ADRs)
+
+This directory records the durable architectural decisions made for **SDR Website**
+(`@staleco/sdr-web`).
+
+## Index
+
+| ID                                                                | Decision                                                                               | Status   | Date       |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------- | ---------- |
+| [0001](0001-monorepo-and-workspace-boundaries.md)                 | Adopt `pnpm` + Turborepo monorepo separating marketing and accounts apps               | Accepted | 2026-12-20 |
+| [0002](0002-thin-bff-worker-and-service-binding.md)               | Use a thin Web-standard Hono BFF Worker with Clerk and Cloudflare Service Bindings     | Accepted | 2026-12-20 |
+| [0003](0003-frontend-stack-tanstack-biome.md)                     | Standardize both apps on React, Vite, TanStack Router, CSS Modules, and Biome          | Accepted | 2026-12-20 |
+| [0004](0004-split-style-and-components-packages.md)               | Split framework-agnostic style foundations (`packages/style`) from React primitives    | Accepted | 2026-12-20 |
+| [0005](0005-cloudflare-workers-static-assets-deployment.md)       | Deploy both apps on Cloudflare Workers Static Assets                                   | Accepted | 2026-12-20 |
+
+## Adding or superseding a decision
+
+1. Copy [`0000-template.md`](0000-template.md) to `NNNN-short-kebab-title.md` using the next
+   sequential four-digit number.
+2. Document the context, decision, concrete alternatives considered, and trade-offs.
+3. Add the new entry to the index table above and link related guides in [`docs/`](../README.md).
+4. Never silently rewrite historical rationale; when reversing an accepted decision, write a new
+   ADR and mark the earlier record `Superseded by NNNN`.

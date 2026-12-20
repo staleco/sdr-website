@@ -7,12 +7,12 @@ and `docs/` files are target locations populated as the monorepo is scaffolded.)
 | Question the reader needs answered                                             | Where to edit                                                                          |
 | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | What works today and how do I run SDR Website workspaces locally?              | [README](../../README.md)                                                              |
-| What same-origin `/api/*` BFF endpoints, auth rules, and responses exist?      | [BFF API Reference](../../docs/bff-api.md)                                             |
-| What are SDR's brand colors, typography, and CSS token names?                  | [Design System](../../docs/design-system.md)                                           |
-| Why was a monorepo, Clerk, or BFF + Service Binding design choice made?        | [Architecture](../../docs/architecture.md)                                             |
-| How do I configure Clerk, Service Bindings, and deploy on Cloudflare Workers?  | [Deployment Guide](../../docs/deployment.md)                                           |
+| What same-origin `/api/*` BFF endpoints, auth rules, and responses exist?      | [BFF API Reference](../../docs/architecture/bff-api.md)                                |
+| What are SDR's brand colors, typography, and CSS token names?                  | [Design System](../../docs/architecture/design-system.md)                              |
+| Why was a monorepo, Clerk, or BFF + Service Binding design choice made?        | [Architecture](../../docs/architecture/overview.md) and [ADRs](../../docs/decisions/README.md) |
+| How do I configure Clerk, Service Bindings, and deploy on Cloudflare Workers?  | [Deployment Guide](../../docs/setup/deployment.md)                                     |
 | What comes next across marketing, accounts, API keys, and telemetry?           | [Roadmap](../../docs/roadmap.md)                                                       |
-| What environment variables configure local dev and Workers bindings?           | [`.env.example`](../../.env.example) and [Deployment Guide](../../docs/deployment.md) |
+| What environment variables configure local dev and Workers bindings?           | [`.env.example`](../../.env.example) and [Deployment Guide](../../docs/setup/deployment.md) |
 | How should an agent work on a task in this repository?                         | [AGENTS.md](../../AGENTS.md) for common rules; `.codex/` for task guidance             |
 
 ## Ownership checks

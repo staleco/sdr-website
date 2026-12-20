@@ -1,6 +1,6 @@
 # Writing and reviewing SDR Website code
 
-Start with [Architecture](../../docs/architecture.md),
+Start with [Architecture](../../docs/architecture/overview.md),
 [Frontend & UI conventions](FRONTEND_AND_UI_CONVENTIONS.md),
 [API & data conventions](API_AND_DATA_CONVENTIONS.md), and the [agent workflow](../../AGENTS.md).
 Use this checklist for implementation, refactors, and code review.

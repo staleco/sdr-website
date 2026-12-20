@@ -4,13 +4,13 @@ Both apps deploy to **Cloudflare Workers** using Workers Static Assets (no Pages
 
 ## `apps/marketing`
 
-- Config: [`apps/marketing/wrangler.jsonc`](../apps/marketing/wrangler.jsonc)
+- Config: [`apps/marketing/wrangler.jsonc`](../../apps/marketing/wrangler.jsonc)
 - Serves static Vite output (`./dist`) with SPA fallback (`not_found_handling: "single-page-application"`).
 - Requires no Clerk keys or Worker secrets.
 
 ## `apps/accounts`
 
-- Config: [`apps/accounts/wrangler.jsonc`](../apps/accounts/wrangler.jsonc)
+- Config: [`apps/accounts/wrangler.jsonc`](../../apps/accounts/wrangler.jsonc)
 - Built with `@cloudflare/vite-plugin`, serving the React SPA alongside the thin Hono BFF Worker
   with `run_worker_first: ["/api/*"]`.
 

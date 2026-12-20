@@ -36,8 +36,10 @@ vars, `.dev.vars` for Worker secrets) before testing live Clerk authentication.
 
 ## Documentation
 
-- [Architecture](docs/architecture.md)
-- [BFF API Reference](docs/bff-api.md)
-- [Design System](docs/design-system.md)
-- [Deployment Guide](docs/deployment.md)
+- [Documentation Index](docs/README.md)
+- [Architecture Overview](docs/architecture/overview.md)
+- [Architecture Decision Records (ADRs)](docs/decisions/README.md)
+- [BFF API Reference](docs/architecture/bff-api.md)
+- [Design System](docs/architecture/design-system.md)
+- [Deployment Guide](docs/setup/deployment.md)
 - [Roadmap](docs/roadmap.md)

@@ -1,6 +1,6 @@
 # Planning an SDR Website milestone
 
-Use [Roadmap](../../docs/roadmap.md) and [Architecture](../../docs/architecture.md) (once
+Use [Roadmap](../../docs/roadmap.md) and [Architecture](../../docs/architecture/overview.md) (once
 scaffolded) to identify the next increment. Follow the [approval workflow](../../AGENTS.md) before
 making changes.
 
