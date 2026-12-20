@@ -1,0 +1,32 @@
+# SDR Website Architecture
+
+## Overview
+
+SDR Website (`@staleco/sdr-web`) is a `pnpm` + Turborepo monorepo built with TypeScript, React,
+Vite, TanStack Router, TanStack Query, CSS Modules, Clerk, Biome, and Cloudflare Workers.
+
+The core SDR API is authenticated (every caller requires an SDR account and API key). SDR Website
+handles public discovery (`apps/marketing`) and account/key management (`apps/accounts`), while
+the SDR dataset, `/api/v1/*` API, MCP server, and Go CLI remain in the `SDR` repository.
+
+## Workspace boundaries
+
+- **`apps/marketing`:** Public static React + Vite + TanStack Router SPA deployed on Cloudflare
+  Workers Static Assets. It has zero Clerk SDK or BFF dependencies.
+- **`apps/accounts`:** Authenticated React + Vite + TanStack Router + TanStack Query + Clerk SPA
+  bundled with a thin Web-standard Hono BFF Worker (`/api/*`) via `@cloudflare/vite-plugin`.
+- **`packages/design-system`:** Owns SDR CSS custom-property tokens (`--sdr-*`) and CSS Module
+  primitives shared by both apps. Independent of Clerk and `packages/api-client`.
+- **`packages/api-client`:** Shared DTOs, `ApiError`, and `createApiClient()` targeting
+  same-origin `/api/*` endpoints.
+
+## BFF & Cloudflare Service Binding design
+
+1. Browser requests in `apps/accounts` call same-origin `/api/*` via `packages/api-client` (no
+   cross-origin CORS or browser-held admin credentials).
+2. The `apps/accounts` Hono BFF Worker runs strictly on Web-standard APIs (no Node-only runtime
+   imports or filesystem I/O) and verifies Clerk sessions server-side via `@clerk/backend`.
+3. Missing or invalid Clerk sessions fail closed with `401`.
+4. Once connected to the `SDR` Worker, authenticated account, API-key, and telemetry operations
+   are forwarded from the BFF to `env.SDR_API.fetch(...)` over a private Cloudflare Service
+   Binding.

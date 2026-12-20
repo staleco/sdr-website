@@ -1,0 +1,56 @@
+.page {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: var(--sdr-space-12) var(--sdr-space-6);
+  display: grid;
+  gap: var(--sdr-space-8);
+}
+
+.hero {
+  display: grid;
+  gap: var(--sdr-space-4);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--sdr-color-accent);
+  font-family: var(--sdr-font-mono);
+  font-size: var(--sdr-text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sdr-text-2xl);
+  line-height: 1.15;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--sdr-color-text-muted);
+  max-width: 42rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sdr-space-3);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--sdr-space-4);
+}
+
+.cardTitle {
+  margin: 0 0 var(--sdr-space-2);
+  font-size: var(--sdr-text-lg);
+}
+
+.cardBody {
+  margin: 0;
+  color: var(--sdr-color-text-muted);
+  font-size: var(--sdr-text-sm);
+}

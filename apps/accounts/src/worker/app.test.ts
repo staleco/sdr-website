@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { createBffApp } from "./app";
+
+describe("accounts BFF app", () => {
+  it("serves public health status on GET /api/health", async () => {
+    const app = createBffApp({
+      verifySession: async () => null,
+    });
+
+    const response = await app.request("/api/health");
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      data: { status: "ok", service: "sdr-accounts-bff" },
+    });
+  });
+
+  it("fails closed with 401 on GET /api/me when Clerk session is missing or invalid", async () => {
+    const app = createBffApp({
+      verifySession: async () => null,
+    });
+
+    const response = await app.request("/api/me");
+
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toEqual({
+      error: { code: "unauthorized", message: "Authentication required" },
+    });
+  });
+
+  it("returns verified userId on GET /api/me for an authenticated Clerk session", async () => {
+    const app = createBffApp({
+      verifySession: async () => ({ userId: "user_test_123" }),
+    });
+
+    const response = await app.request("/api/me");
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      data: { userId: "user_test_123" },
+    });
+  });
+
+  it("returns 404 JSON envelope for unknown /api/* routes", async () => {
+    const app = createBffApp({
+      verifySession: async () => ({ userId: "user_test_123" }),
+    });
+
+    const response = await app.request("/api/unknown");
+
+    expect(response.status).toBe(404);
+    await expect(response.json()).resolves.toEqual({
+      error: { code: "not_found", message: "API route not found" },
+    });
+  });
+});

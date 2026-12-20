@@ -1,0 +1,18 @@
+export const bffKeys = {
+  health: () => ["bff", "health"] as const,
+};
+
+export const accountKeys = {
+  all: () => ["account"] as const,
+  me: () => [...accountKeys.all(), "me"] as const,
+};
+
+export const apiKeyKeys = {
+  all: () => ["api-keys"] as const,
+  list: () => [...apiKeyKeys.all(), "list"] as const,
+};
+
+export const usageKeys = {
+  all: () => ["usage"] as const,
+  summary: (range: string) => [...usageKeys.all(), "summary", range] as const,
+};

@@ -1,0 +1,38 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sdr-space-2);
+  padding: var(--sdr-space-2) var(--sdr-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--sdr-radius-md);
+  font-family: var(--sdr-font-sans);
+  font-size: var(--sdr-text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.primary {
+  background-color: var(--sdr-color-accent);
+  color: var(--sdr-color-accent-contrast);
+}
+
+.primary:hover:not(:disabled) {
+  background-color: var(--sdr-color-accent-hover);
+}
+
+.secondary {
+  background-color: var(--sdr-color-surface-elevated);
+  border-color: var(--sdr-color-border);
+  color: var(--sdr-color-text);
+}
+
+.secondary:hover:not(:disabled) {
+  border-color: var(--sdr-color-accent);
+}
