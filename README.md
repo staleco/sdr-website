@@ -40,6 +40,12 @@ authentication. Root `.env.local` supplies browser `VITE_*` vars to all four app
 `envDir` to the monorepo root, and only `VITE_*` values are exposed to the client), while
 `apps/<app>/.dev.vars` holds Worker secrets.
 
+For [SDR Accounts](apps/accounts), set `VITE_CLERK_PUBLISHABLE_KEY` to your Clerk development
+publishable key. Visit `/sign-in` or `/sign-up` on port `5174`. Both forms accept a `redirect_url`
+on the configured dashboard or admin origin; other destinations fall back to the dashboard.
+Signed-in users can manage their profile or sign out from the account menu. Use the same Clerk
+instance for the dashboard and admin Workers, keeping `CLERK_SECRET_KEY` server-side.
+
 `pnpm dev` runs the `apps/dashboard` and `apps/admin` BFFs on `workerd` where the host supports it.
 On hosts below macOS `13.5`, where the `workerd` binary cannot load, both BFFs are served on Node
 through Vite middleware instead, reading `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, and

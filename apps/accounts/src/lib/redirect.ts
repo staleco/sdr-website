@@ -13,7 +13,7 @@ function parseHttpUrl(raw?: string): URL | null {
 
   try {
     const parsed = new URL(candidate);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    if (parsed.username || parsed.password || !["http:", "https:"].includes(parsed.protocol)) {
       return null;
     }
     return parsed;
@@ -22,7 +22,7 @@ function parseHttpUrl(raw?: string): URL | null {
   }
 }
 
-export function resolveDashboardUrl(raw?: string): string {
+export function resolveDashboardUrl(raw: string | undefined = import.meta.env.VITE_DASHBOARD_URL) {
   const parsed = parseHttpUrl(raw);
   if (!parsed) {
     return DEFAULT_DASHBOARD_URL;
@@ -30,35 +30,36 @@ export function resolveDashboardUrl(raw?: string): string {
   return parsed.origin + parsed.pathname.replace(/\/+$/, "");
 }
 
+export function allowedRedirectOrigins(config: RedirectConfig = {}): string[] {
+  const dashboard = new URL(resolveDashboardUrl(config.dashboardUrl));
+  const admin = parseHttpUrl(config.adminUrl ?? import.meta.env.VITE_ADMIN_URL);
+  return admin ? [dashboard.origin, admin.origin] : [dashboard.origin];
+}
+
 export function resolveSafeRedirectUrl(rawTarget?: string, config: RedirectConfig = {}): string {
-  const fallback = resolveDashboardUrl(
-    config.dashboardUrl ?? (import.meta.env.VITE_DASHBOARD_URL as string | undefined),
-  );
+  const fallback = resolveDashboardUrl(config.dashboardUrl);
   const candidate = rawTarget?.trim();
-  if (!candidate) {
+  if (
+    !candidate ||
+    candidate === fallback ||
+    candidate.includes("\\") ||
+    candidate.startsWith("//")
+  ) {
     return fallback;
   }
 
-  if (candidate.startsWith("/") && !candidate.startsWith("//")) {
+  if (candidate.startsWith("/")) {
     return `${fallback}${candidate}`;
   }
 
   const parsedTarget = parseHttpUrl(candidate);
-  if (!parsedTarget) {
-    return fallback;
-  }
-
-  const allowedOrigins = new Set<string>([new URL(fallback).origin]);
-  const parsedAdmin = parseHttpUrl(
-    config.adminUrl ?? (import.meta.env.VITE_ADMIN_URL as string | undefined),
-  );
-  if (parsedAdmin) {
-    allowedOrigins.add(parsedAdmin.origin);
-  }
-
-  if (!allowedOrigins.has(parsedTarget.origin)) {
+  if (!parsedTarget || !allowedRedirectOrigins(config).includes(parsedTarget.origin)) {
     return fallback;
   }
 
   return parsedTarget.toString();
+}
+
+export function authPageUrl(path: "/sign-in" | "/sign-up", target?: string): string {
+  return target ? `${path}?${new URLSearchParams({ redirect_url: target })}` : path;
 }

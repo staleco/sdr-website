@@ -22,10 +22,11 @@
 - Built multi-page `apps/marketing` (`/`, `/capabilities`, `/access`) with shared Studio chrome,
   Signal-A asymmetric hairline bands, and `VITE_ACCOUNTS_URL` links to `apps/accounts`.
 
-## Phase 3 — Clerk Auth & Account Profile (Planned)
+## Phase 3 — Clerk Auth & Account Profile (In Progress)
 
-- Complete Clerk sign-in/sign-up UI in `apps/accounts`, TanStack Router `beforeLoad` auth guards in
-  `apps/dashboard`, and verified allowlisted cross-subdomain redirect handling.
+- Implemented Clerk sign-in, sign-up, the account menu, and allowlisted return URLs in `apps/accounts`.
+- Add TanStack Router `beforeLoad` auth guards in `apps/dashboard` and verify session handoff
+  across subdomains.
 - Wire `/api/me` and account provisioning in `apps/dashboard` and initial waitlist/account status
   operations in `apps/admin` through the `SDR_API` Cloudflare Service Binding.
 

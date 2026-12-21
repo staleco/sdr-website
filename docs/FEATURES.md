@@ -28,7 +28,8 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/ac
 
 - [x] Dedicated static Clerk Auth SPA (`apps/accounts`) with origin-allowlisted post-login redirects
 - [x] Thin Web-standard Hono BFF Workers (`apps/dashboard` `GET /api/health` & `/api/me`; `apps/admin` `GET /api/health` & `/api/admin/me`)
-- [ ] Clerk sign-in / sign-up UI in `apps/accounts` and TanStack Router `beforeLoad` auth guards in `apps/dashboard`
+- [x] Clerk sign-in, sign-up, and signed-in account menu in `apps/accounts`
+- [ ] TanStack Router `beforeLoad` auth guards in `apps/dashboard`
 - [ ] `GET /api/me` integration with `SDR_API` over Cloudflare Service Binding (`userId`, `status`, `tier`, `limits`)
 - [ ] Fail-closed non-active account gates in `apps/dashboard` (`waitlisted`, `inactive`, `suspended`)
 - [ ] Settings route (`/settings`) in `apps/dashboard`: Clerk profile, email/OAuth/MFA, active sessions, Light/Dark theme preference, account deletion

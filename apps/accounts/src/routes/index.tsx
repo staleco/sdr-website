@@ -1,6 +1,6 @@
 import { Card, LinkButton } from "@staleco/sdr-components";
 import { createFileRoute } from "@tanstack/react-router";
-import { resolveDashboardUrl } from "../lib/redirect";
+import { authPageUrl } from "../lib/redirect";
 import styles from "./index.module.css";
 
 export const Route = createFileRoute("/")({
@@ -8,23 +8,16 @@ export const Route = createFileRoute("/")({
 });
 
 function AccountsIndexPage() {
-  const dashboardUrl = resolveDashboardUrl(
-    import.meta.env.VITE_DASHBOARD_URL as string | undefined,
-  );
+  const { redirect_url } = Route.useSearch();
 
   return (
     <Card>
       <h1 className={styles.heading}>SDR Authentication</h1>
-      <p className={styles.muted}>
-        Sign in or create your Stale Co. SDR account, then continue to the SDR Dashboard.
-      </p>
+      <p className={styles.muted}>Sign in to your SDR account or create one to get started.</p>
       <div className={styles.statusRow}>
-        <LinkButton href="/sign-in">Sign In</LinkButton>
-        <LinkButton href="/sign-up" variant="secondary">
+        <LinkButton href={authPageUrl("/sign-in", redirect_url)}>Sign In</LinkButton>
+        <LinkButton href={authPageUrl("/sign-up", redirect_url)} variant="secondary">
           Sign Up
-        </LinkButton>
-        <LinkButton href={dashboardUrl} variant="paper">
-          Go to Dashboard
         </LinkButton>
       </div>
     </Card>
