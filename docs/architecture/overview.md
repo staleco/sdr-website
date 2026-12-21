@@ -43,6 +43,12 @@ repository.
 4. Once connected to the `SDR` Worker, authenticated account, API-key, telemetry, and admin
    operations are forwarded from each BFF to `env.SDR_API.fetch(...)` over a private Cloudflare
    Service Binding.
+5. `pnpm dev` serves both BFFs on `workerd` where the host supports it (macOS `13.5+`, or Linux with
+   glibc `2.35+`). On hosts that cannot load the `workerd` binary, dev serves the same Hono Worker on
+   Node through Vite middleware reading an allowlisted set of secrets from `apps/<app>/.dev.vars` or
+   `.env.local`. `SDR_DEV_RUNTIME=workerd|node` overrides the choice, and `pnpm build` always targets
+   the Workers runtime. The Node path is dev-only: it does not exercise Workers-only APIs such as
+   `HTMLRewriter`, Service Bindings, or `nodejs_compat`-dependent globals.
 
 ## Architecture Decision Records
 

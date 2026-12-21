@@ -1,9 +1,29 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
+import { nodeBff, pickDevRuntime } from "@staleco/sdr-dev-runtime";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { type PluginOption, defineConfig } from "vite";
 
-export default defineConfig({
+const BFF_ENV_KEYS = ["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY", "ADMIN_USER_IDS"] as const;
+
+/**
+ * `workerd` cannot run on older macOS releases, so dev falls back to serving the same Hono Worker
+ * on Node. Builds always use `cloudflare()`.
+ */
+function devBff(): PluginOption {
+  const selection = pickDevRuntime();
+  if (selection.runtime === "workerd") {
+    return cloudflare();
+  }
+  return nodeBff({
+    label: "sdr-admin-bff",
+    entry: "./src/worker/index.ts",
+    envKeys: BFF_ENV_KEYS,
+    reason: selection.reason,
+  });
+}
+
+export default defineConfig(({ command }) => ({
   plugins: [
     tanstackRouter({
       target: "react",
@@ -11,6 +31,6 @@ export default defineConfig({
       routeFileIgnorePattern: "\\.(test|spec)\\.(ts|tsx)$|\\.module\\.css$",
     }),
     react(),
-    cloudflare(),
+    command === "serve" ? devBff() : cloudflare(),
   ],
-});
+}));

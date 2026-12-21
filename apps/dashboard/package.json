@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.0.0",
+    "@staleco/sdr-dev-runtime": "workspace:*",
     "@tanstack/router-plugin": "^1.114.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",

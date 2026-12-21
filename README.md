@@ -22,6 +22,7 @@ repository.
 
 - Node.js `>=22` (developed on Node `v24.20.0`)
 - `pnpm` `12.5.1` (pinned in [`package.json`](package.json))
+- The bundled `workerd` runtime requires macOS `13.5+` or Linux with glibc `2.35+`
 
 ## Common commands
 
@@ -36,6 +37,13 @@ pnpm dev            # Run marketing (5173), accounts (5174), dashboard (5175), a
 
 Copy [`.env.example`](.env.example) to local ignored env files (`.env.local` for browser `VITE_*`
 vars, `.dev.vars` for Worker secrets) before testing live Clerk authentication.
+
+`pnpm dev` runs the `apps/dashboard` and `apps/admin` BFFs on `workerd` where the host supports it.
+On hosts below macOS `13.5`, where the `workerd` binary cannot load, both BFFs are served on Node
+through Vite middleware instead, reading `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, and
+`ADMIN_USER_IDS` from `apps/<app>/.dev.vars` or `.env.local`. Set `SDR_DEV_RUNTIME=workerd` or
+`SDR_DEV_RUNTIME=node` to choose explicitly. `pnpm build` always bundles the Cloudflare Workers
+runtime.
 
 ## Commits & Versioning (Commitizen Python)
 
