@@ -47,7 +47,7 @@ export function ShowcaseSection({ Link = MarketingLink, Plate = "div" }: Showcas
             <article className={`${styles.row} ${styles.rowDev}`}>
               <div className={styles.rowColLeft}>
                 <span className={styles.rowIndex}>R — 1</span>
-                <h3 className={styles.devDisplayTitle}>Instant Access</h3>
+                <h3 className={styles.devDisplayTitle}>Informed Decisions</h3>
                 <span className={styles.rowAudience}>FOR DEVELOPERS</span>
               </div>
 
@@ -60,25 +60,25 @@ export function ShowcaseSection({ Link = MarketingLink, Plate = "div" }: Showcas
                 />
                 <span className={styles.plateVerticalTag}>1.1 &nbsp;DEV</span>
                 <div className={styles.plateFooter}>
-                  <span>CLI &nbsp;·&nbsp; API &nbsp;·&nbsp; ZERO CONTEXT SWITCH</span>
+                  <span>CLI &nbsp;·&nbsp; API &nbsp;·&nbsp; DESIGN REFERENCE</span>
                 </div>
               </Plate>
 
               <div className={styles.rowColMeta}>
                 <div className={styles.metaBlock}>
-                  <span className={styles.metaKey}>DEV VALUE</span>
+                  <span className={styles.metaKey}>WHAT TO COMPARE</span>
                   <div className={styles.metaValues}>
-                    <span>SYSTEMS PROGRAMMING</span>
-                    <span>DATA STRUCTURES</span>
-                    <span>ALGORITHMS</span>
+                    <span>DESIGN ALTERNATIVES</span>
+                    <span>TIME &amp; SPACE COSTS</span>
+                    <span>WORKLOAD CONSTRAINTS</span>
                   </div>
                 </div>
                 <div className={styles.metaBlock}>
                   <span className={styles.metaKey}>ACCESS</span>
                   <div className={styles.metaValues}>
-                    <span>OFFLINE GO CLI</span>
+                    <span>OFFLINE CLI</span>
                     <span>AUTHENTICATED API</span>
-                    <span>WHILE YOU CODE</span>
+                    <span>IN YOUR WORKFLOW</span>
                   </div>
                 </div>
               </div>
@@ -93,11 +93,11 @@ export function ShowcaseSection({ Link = MarketingLink, Plate = "div" }: Showcas
 
               <div className={styles.rowColMeta}>
                 <div className={styles.metaBlock}>
-                  <span className={styles.metaKey}>ADDED STRUCTURE</span>
+                  <span className={styles.metaKey}>DESIGN CONTEXT</span>
                   <div className={styles.metaValues}>
-                    <span>HIGHER CODE QUALITY</span>
-                    <span>FASTER CONVERGENCE</span>
-                    <span>LESS REWORK</span>
+                    <span>EXPLICIT ASSUMPTIONS</span>
+                    <span>VIABLE ALTERNATIVES</span>
+                    <span>KNOWN TRADE-OFFS</span>
                   </div>
                 </div>
                 <div className={styles.metaBlock}>
@@ -105,14 +105,14 @@ export function ShowcaseSection({ Link = MarketingLink, Plate = "div" }: Showcas
                   <div className={styles.metaValues}>
                     <span>MCP:CONNECT SCOPE</span>
                     <span>REMOTE HTTP + STDIO</span>
-                    <span>DETERMINISTIC SCHEMAS</span>
+                    <span>STRUCTURED RESPONSES</span>
                   </div>
                 </div>
               </div>
             </article>
 
             <Link to="/capabilities" className={styles.exploreRow}>
-              <span>EXPLORE SYSTEM DESIGN DOCS</span>
+              <span>EXPLORE SDR CAPABILITIES</span>
               <span className={styles.exploreArrow} aria-hidden="true">
                 →
               </span>

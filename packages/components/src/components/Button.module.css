@@ -48,3 +48,36 @@
 .paper:hover:not(:disabled) {
   background-color: var(--sdr-gunmetal);
 }
+
+.destructive,
+.outline,
+.solid {
+  border-radius: 0;
+  background: transparent;
+  font: var(--sdr-type-button-label-13);
+  letter-spacing: var(--sdr-tracking-button-label-13);
+  border-color: currentColor;
+  color: var(--sdr-ink-primary);
+}
+
+.destructive {
+  color: var(--sdr-color-danger);
+}
+
+.solid {
+  background: var(--sdr-mint);
+  color: var(--sdr-accent-on-mint);
+  border-color: transparent;
+}
+
+.destructive:hover:not(:disabled) {
+  background: var(--sdr-danger-surface);
+}
+
+.outline:hover:not(:disabled) {
+  background: var(--sdr-bg-subtle);
+}
+
+.solid:hover:not(:disabled) {
+  background: var(--sdr-color-accent-hover);
+}

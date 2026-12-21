@@ -1,19 +1,40 @@
-import { CliCommandStrip } from "../components/CliCommandStrip";
 import { ThemeArtwork } from "../components/ThemeArtwork";
 import styles from "./IndexSection.module.css";
+import { MarketingLink, type NavigationProps } from "./MarketingLink";
 import ringsDark from "./assets/accent-rings-dark.svg";
 import ringsLight from "./assets/accent-rings-light.svg";
 
 const SPEC_ROWS = [
-  { title: "SYSTEMS PROGRAMMING", detail: "MEMORY · CONCURRENCY · LOCKS" },
-  { title: "DATA STRUCTURES", detail: "COMPLEXITY · CACHE LOCALITY" },
-  { title: "ALGORITHMS", detail: "VERIFIED TS · PYTHON · GO" },
-  { title: "OFFLINE GO CLI", detail: "EMBEDDED + REMOTE MODE" },
-  { title: "SCOPED MCP SERVER", detail: "POST /MCP · MCP:CONNECT" },
-  { title: "EARLY ACCESS", detail: "WAITLISTED · FREE TIER PLANNED" },
+  { title: "SYSTEMS PROGRAMMING", detail: "MEMORY · CONCURRENCY · I/O" },
+  { title: "DATA STRUCTURES", detail: "OPERATIONS · COMPLEXITY · LOCALITY" },
+  { title: "ALGORITHMS", detail: "APPROACHES · COSTS · TRADE-OFFS" },
+  { title: "OFFLINE CLI", detail: "LOCAL + REMOTE QUERY" },
+  { title: "MCP SERVER", detail: "SCOPED AGENT ACCESS" },
+  { title: "API", detail: "AUTHENTICATED ACCESS" },
 ] as const;
 
-export function IndexSection() {
+function DesignDimensions() {
+  return (
+    <figure className={styles.figure}>
+      <ThemeArtwork
+        className={styles.orbitalRings}
+        lightSrc={ringsLight}
+        darkSrc={ringsDark}
+        loading="lazy"
+      />
+      <figcaption className={styles.legend}>
+        FIG. 05 — DESIGN DIMENSIONS
+        <ul className={styles.markers}>
+          <li>CONSTRAINTS</li>
+          <li>EVIDENCE</li>
+          <li>TRADE-OFFS</li>
+        </ul>
+      </figcaption>
+    </figure>
+  );
+}
+
+export function IndexSection({ Link = MarketingLink }: NavigationProps) {
   return (
     <section className={styles.section} aria-labelledby="index-section-heading">
       <div className={styles.inner}>
@@ -30,23 +51,11 @@ export function IndexSection() {
               <span className={styles.verticalRule} aria-hidden="true" />
               <div className={styles.numeralMeta}>
                 <span className={styles.numeralMint}>SYSTEM DESIGN RECORD</span>
-                <span className={styles.numeralSub}>INSTANT ACCESS &amp; AGENT STRUCTURE</span>
+                <span className={styles.numeralSub}>DECISIONS, EVIDENCE &amp; TRADE-OFFS</span>
               </div>
             </div>
 
-            <ThemeArtwork
-              className={styles.orbitalRings}
-              lightSrc={ringsLight}
-              darkSrc={ringsDark}
-              loading="lazy"
-            />
-
-            <div className={styles.cliSlot}>
-              <CliCommandStrip
-                command="sdr query lock-free-ring --mcp"
-                copyLabel="Copy SDR CLI query command"
-              />
-            </div>
+            <DesignDimensions />
           </div>
 
           <div className={styles.rightCol}>
@@ -64,22 +73,13 @@ export function IndexSection() {
             </ul>
 
             <div className={styles.ctaRow}>
-              <span className={styles.ctaLabel}>REQUEST EARLY ACCESS</span>
-              <a href="#waitlist" className={styles.paperShadowBtn}>
-                <span
-                  className={`${styles.paperBtnTile} ${styles.paperBtnTileLight}`}
-                  aria-hidden="true"
-                >
+              <span className={styles.ctaLabel}>DOCUMENTATION</span>
+              <Link to="/capabilities" className={styles.paperShadowBtn}>
+                <span className={styles.paperBtnTile} aria-hidden="true">
                   ↗
                 </span>
-                <span
-                  className={`${styles.paperBtnTile} ${styles.paperBtnTileDark}`}
-                  aria-hidden="true"
-                >
-                  →
-                </span>
-                <span>Request Access</span>
-              </a>
+                <span>Explore Docs</span>
+              </Link>
             </div>
           </div>
         </div>

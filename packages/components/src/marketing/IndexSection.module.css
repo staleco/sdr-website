@@ -5,7 +5,7 @@
 }
 
 .inner {
-  max-width: 85rem;
+  max-width: 112rem;
   margin: 0 auto;
 }
 
@@ -81,9 +81,55 @@
   height: 8.5rem;
 }
 
-.cliSlot {
-  width: fit-content;
-  max-width: 100%;
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sdr-space-16);
+  margin: 0;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .orbitalRings {
+    transition: transform 550ms ease-out;
+  }
+
+  .orbitalRings:hover {
+    transform: rotate(14deg);
+  }
+}
+
+.legend {
+  width: min(100%, 19.2rem);
+  font: 300 0.75rem / 1.35 var(--sdr-font-mono);
+  color: var(--sdr-color-text-secondary);
+}
+
+.markers {
+  display: flex;
+  justify-content: space-between;
+  list-style: none;
+  margin: var(--sdr-space-2) 0 0;
+  border-top: 1px solid var(--sdr-color-hairline);
+  padding: var(--sdr-space-2) 0 0;
+}
+
+.markers li::before {
+  content: "";
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  border: 1px solid var(--sdr-color-text);
+  border-radius: 50%;
+  margin-right: 0.5em;
+  background: var(--sdr-mint);
+}
+
+.markers li:nth-child(2)::before {
+  background: var(--sdr-pink);
+}
+
+.markers li:last-child::before {
+  background: var(--sdr-gold);
 }
 
 .rightCol {
@@ -170,11 +216,12 @@
   font-size: 0.75rem;
   font-weight: 500;
   white-space: nowrap;
-  transition: transform 140ms ease;
+  transition: background-color 160ms ease-out, color 160ms ease-out;
 }
 
-.paperShadowBtn:hover {
-  transform: translate(-1px, -1px);
+.paperShadowBtn:focus-visible {
+  outline: 2px solid var(--sdr-color-pink-ink);
+  outline-offset: 4px;
 }
 
 .paperBtnTile {
@@ -190,10 +237,6 @@
   flex-shrink: 0;
 }
 
-.paperBtnTileDark {
-  display: none;
-}
-
 html:not([data-theme="light"]) .paperShadowBtn {
   gap: 0.75rem;
   padding: 0.3125rem 1.125rem 0.3125rem 0.3125rem;
@@ -203,11 +246,6 @@ html:not([data-theme="light"]) .paperShadowBtn {
   box-shadow: none;
 }
 
-html:not([data-theme="light"]) .paperShadowBtn:hover {
-  transform: none;
-  opacity: 0.9;
-}
-
 html:not([data-theme="light"]) .paperBtnTile {
   width: 1.75rem;
   height: 1.75rem;
@@ -215,12 +253,14 @@ html:not([data-theme="light"]) .paperBtnTile {
   color: var(--sdr-gunmetal-deep);
 }
 
-html:not([data-theme="light"]) .paperBtnTileLight {
-  display: none;
+html .paperShadowBtn:hover {
+  background: var(--sdr-pink);
+  color: var(--sdr-gunmetal-deep);
 }
 
-html:not([data-theme="light"]) .paperBtnTileDark {
-  display: inline-flex;
+html .paperShadowBtn:hover .paperBtnTile {
+  background: var(--sdr-gunmetal-deep);
+  color: var(--sdr-pink);
 }
 
 @media (max-width: 1023px) {
@@ -249,14 +289,27 @@ html:not([data-theme="light"]) .paperBtnTileDark {
   .numeralLockup {
     grid-column: 1;
     grid-row: 1;
-    align-self: start;
+    align-self: center;
   }
 
-  .orbitalRings {
+  .figure {
     grid-column: 2;
     grid-row: 1;
-    justify-self: end;
-    align-self: start;
+    flex-direction: row-reverse;
+    gap: var(--sdr-space-6);
+    align-items: center;
+  }
+
+  .legend {
+    width: min(26vw, 12.625rem);
+    font-size: 0.6875rem;
+    letter-spacing: 0.07em;
+  }
+
+  .markers {
+    flex-direction: column;
+    gap: var(--sdr-space-1);
+    border-color: var(--sdr-color-hairline-subtle);
   }
 
   .specList {
@@ -277,20 +330,11 @@ html:not([data-theme="light"]) .paperBtnTileDark {
     letter-spacing: 0.08em;
   }
 
-  .cliSlot {
-    grid-column: 1;
-    grid-row: 3;
-    justify-self: start;
-    align-self: center;
-  }
-
   .ctaRow {
-    grid-column: 2;
+    grid-column: 1 / -1;
     grid-row: 3;
-    padding: 0;
-    border: 0;
-    justify-self: end;
-    align-self: center;
+    padding-top: 0;
+    justify-content: flex-end;
   }
 }
 
@@ -300,6 +344,7 @@ html:not([data-theme="light"]) .paperBtnTileDark {
   }
 
   .grid {
+    grid-template-columns: minmax(0, 1fr);
     row-gap: 1.75rem;
   }
 
@@ -315,12 +360,19 @@ html:not([data-theme="light"]) .paperBtnTileDark {
     font-size: 0.525rem;
   }
 
-  .orbitalRings {
+  .figure {
     grid-column: 1;
     grid-row: 2;
-    width: 6.97rem;
-    height: 6.97rem;
-    justify-self: start;
+    flex-direction: row;
+  }
+
+  .orbitalRings {
+    width: min(32%, 7rem);
+    height: auto;
+  }
+
+  .legend {
+    flex: 1;
   }
 
   .specList {
@@ -341,14 +393,9 @@ html:not([data-theme="light"]) .paperBtnTileDark {
     font-size: 0.5625rem;
   }
 
-  .cliSlot {
-    grid-row: 4;
-  }
-
   .ctaRow {
-    grid-column: 1;
-    grid-row: 5;
-    justify-self: start;
+    grid-row: 4;
+    justify-content: flex-start;
     margin-top: -0.5rem;
   }
 }

@@ -62,8 +62,8 @@ export function AnimatedDisc(props: SpecimenProps) {
   return (
     <motion.div
       {...props}
-      whileHover={{ rotate: 12 }}
-      transition={{ type: "spring", stiffness: 120, damping: 20 }}
+      whileHover={{ rotate: -10 }}
+      transition={{ duration: 0.55, ease: "easeOut" }}
     />
   );
 }

@@ -1,0 +1,151 @@
+.shell {
+  --gutter: var(--sdr-space-16);
+  --action-fill: var(--sdr-paper-canvas);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+html[data-theme="light"] .shell {
+  --action-fill: var(--sdr-gunmetal-deep);
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+}
+
+.header,
+.footer,
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sdr-space-6);
+}
+
+.header,
+.footer {
+  padding-inline: var(--gutter);
+  justify-content: space-between;
+}
+
+.header {
+  position: relative;
+  min-height: var(--sdr-space-16);
+  border-bottom: 1px solid var(--sdr-color-border);
+}
+
+.header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: var(--sdr-space-12);
+  height: 3px;
+  background: linear-gradient(
+    to right,
+    var(--sdr-mint) 33.33%,
+    var(--sdr-pink) 33.33% 66.67%,
+    var(--sdr-gold) 66.67%
+  );
+}
+
+.brand {
+  display: flex;
+  gap: var(--sdr-space-3);
+  align-items: center;
+  text-decoration: none;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.nav {
+  font: 0.6875rem var(--sdr-font-mono);
+}
+
+.nav > a:last-of-type {
+  padding-right: var(--sdr-space-6);
+  border-right: 1px solid var(--sdr-color-border);
+  line-height: var(--sdr-space-5);
+}
+
+.switch {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  width: var(--sdr-space-10);
+  height: var(--sdr-space-10);
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.switch:hover {
+  background: var(--sdr-color-surface);
+}
+
+.footer {
+  min-height: 4.5rem;
+  border-top: 1px solid var(--sdr-color-border);
+  color: var(--sdr-color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.footer span {
+  margin-right: auto;
+}
+
+.header a[href]:hover,
+.footer a:hover {
+  color: var(--sdr-color-accent-ink);
+}
+
+@media (max-width: 69.99rem) {
+  .shell {
+    --gutter: var(--sdr-space-12);
+  }
+
+  .nav {
+    gap: var(--sdr-space-4);
+  }
+
+  .nav > a:last-of-type {
+    padding-right: var(--sdr-space-4);
+  }
+
+  .footer {
+    min-height: var(--sdr-space-16);
+  }
+}
+
+@media (max-width: 37.5rem) {
+  .shell {
+    --gutter: var(--sdr-space-4);
+  }
+
+  .header {
+    min-height: 3.5rem;
+    gap: var(--sdr-space-2);
+  }
+
+  .nav {
+    gap: var(--sdr-space-2);
+  }
+
+  .nav > a:last-of-type {
+    padding-right: var(--sdr-space-2);
+  }
+
+  .footer {
+    min-height: 3.5rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  .footer {
+    gap: var(--sdr-space-3);
+  }
+}

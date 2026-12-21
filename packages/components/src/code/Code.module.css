@@ -1,0 +1,89 @@
+.copy {
+  font: var(--sdr-type-mono-emphasis-11);
+  color: var(--sdr-accent-on-mint);
+  background: var(--sdr-mint);
+  border: 0;
+  padding: var(--sdr-space-1) var(--sdr-space-2);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.copy[data-compact="true"] {
+  width: var(--sdr-space-7);
+  height: var(--sdr-space-7);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  padding: 0;
+  color: var(--sdr-gunmetal-deep);
+}
+.copy:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.plate .copy:focus-visible,
+.copy[data-compact="true"]:focus-visible {
+  outline-color: var(--sdr-ink-on-dark);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.plate {
+  min-width: 0;
+  padding: var(--sdr-space-3) var(--sdr-space-3-5);
+  background: var(--sdr-bg-code-plate);
+  color: var(--sdr-ink-on-dark);
+  font: var(--sdr-type-mono-code-12);
+  overflow-wrap: anywhere;
+}
+.plate[data-dense="true"] {
+  padding: var(--sdr-space-2);
+  font: var(--sdr-type-mono-code-11);
+}
+.plate[data-bordered="true"] {
+  border: var(--sdr-rule) solid var(--sdr-gunmetal);
+}
+.plate pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font: inherit;
+}
+.plate pre span {
+  color: var(--sdr-mint);
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sdr-space-2);
+  margin-bottom: var(--sdr-space-2);
+  font: var(--sdr-type-mono-label-10);
+  letter-spacing: var(--sdr-tracking-mono-label-10);
+  text-transform: uppercase;
+  color: var(--sdr-silver);
+}
+.plate:not([data-treatment]) .copy {
+  color: var(--sdr-mint);
+  padding: 0;
+  background: transparent;
+}
+.reveal {
+  display: grid;
+  gap: var(--sdr-space-4);
+}
+.reveal .plate {
+  font: var(--sdr-type-mono-code-13);
+  padding: var(--sdr-space-4) var(--sdr-space-5);
+}
+.plate[data-treatment="rule"] {
+  border-inline-start: 3px solid var(--sdr-mint);
+}
+.plate[data-treatment="inset"] {
+  border: var(--sdr-rule) solid var(--sdr-gunmetal);
+  box-shadow: inset 3px 0 var(--sdr-mint);
+}
+.dismiss {
+  justify-self: start;
+}

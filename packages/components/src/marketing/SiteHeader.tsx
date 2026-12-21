@@ -166,9 +166,7 @@ export function SiteHeader({ signInHref, Link = MarketingLink }: SiteHeaderProps
               renderLink={(props) => <Link to="/" hash="waitlist" {...props} />}
             />
 
-            <p className={styles.drawerFootnote}>
-              ACCESS: INVITE-ONLY &nbsp;·&nbsp; FREE TIER PLANNED
-            </p>
+            <p className={styles.drawerFootnote}>EARLY ACCESS &nbsp;·&nbsp; WAITLIST OPEN</p>
           </div>
         </dialog>
       ) : null}

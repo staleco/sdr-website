@@ -1,71 +1,65 @@
-.shell {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sdr-space-4);
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--sdr-space-4) var(--sdr-space-6);
-  border-bottom: 1px solid var(--sdr-color-border);
-  background-color: var(--sdr-color-surface);
-}
-
-.brand {
-  text-decoration: none;
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--sdr-space-4);
-}
-
-.link {
-  color: var(--sdr-color-text-secondary);
-  text-decoration: none;
-  font-size: var(--sdr-text-sm);
-}
-
-.link:hover,
-.link[aria-current="page"] {
-  color: var(--sdr-color-accent-ink);
-}
-
-.main {
-  max-width: 56rem;
-  width: 100%;
-  margin: 0 auto;
-  padding: var(--sdr-space-8) var(--sdr-space-4);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--sdr-space-6);
-}
-
-.authForm {
-  display: flex;
-  justify-content: center;
-}
-
-.heading {
-  margin: 0 0 var(--sdr-space-2);
-  font-size: var(--sdr-text-xl);
-}
-
-.muted {
+.purpose,
+.actions {
+  width: min(100%, 37.5rem);
   margin: 0;
-  color: var(--sdr-color-text-secondary);
-  font-size: var(--sdr-text-sm);
 }
 
-.statusRow {
-  margin-top: var(--sdr-space-4);
-  display: flex;
-  align-items: center;
-  gap: var(--sdr-space-3);
+.purpose {
+  color: var(--sdr-color-text-secondary);
+  padding-right: max(0px, min(100%, 37.5rem) - 27rem);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 12.5rem));
+  gap: var(--sdr-space-4);
+}
+
+.actions a {
+  min-height: 2.875rem;
+  padding-inline: var(--sdr-space-2);
+  border-radius: var(--sdr-radius-sm);
+  text-align: center;
+}
+
+.actions .primary {
+  border: none;
+  background-color: var(--action-fill);
+  color: var(--sdr-color-bg);
+}
+
+.actions .primary:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--action-fill) 90%, var(--sdr-color-bg));
+}
+
+.actions .secondary {
+  border-color: var(--sdr-color-text-muted);
+}
+
+.actions span {
+  font-size: var(--sdr-text-md);
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .actions span {
+    transition: translate 150ms ease;
+  }
+
+  .actions a:hover span {
+    translate: 2px 0;
+  }
+}
+
+@media (max-width: 22rem) {
+  .actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 37.5rem) {
+  .purpose {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
 }

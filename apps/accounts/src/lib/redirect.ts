@@ -63,3 +63,14 @@ export function resolveSafeRedirectUrl(rawTarget?: string, config: RedirectConfi
 export function authPageUrl(path: "/sign-in" | "/sign-up", target?: string): string {
   return target ? `${path}?${new URLSearchParams({ redirect_url: target })}` : path;
 }
+
+// Public navigation is independent of the post-auth redirect allowlist.
+export function publicLinks() {
+  return {
+    marketing:
+      parseHttpUrl(import.meta.env.VITE_MARKETING_URL)?.href ??
+      (import.meta.env.DEV ? "http://localhost:5173" : undefined),
+    privacy: parseHttpUrl(import.meta.env.VITE_PRIVACY_URL)?.href,
+    terms: parseHttpUrl(import.meta.env.VITE_TERMS_URL)?.href,
+  };
+}

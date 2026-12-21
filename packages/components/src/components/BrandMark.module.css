@@ -1,7 +1,7 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--sdr-space-2);
+  gap: var(--sdr-mark-gap, var(--sdr-space-2));
   text-decoration: none;
 }
 

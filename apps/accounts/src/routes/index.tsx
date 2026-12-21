@@ -1,5 +1,6 @@
-import { Card, LinkButton } from "@staleco/sdr-components";
+import { LinkButton } from "@staleco/sdr-components";
 import { createFileRoute } from "@tanstack/react-router";
+import { AccountLayout } from "../components/AccountLayout";
 import { authPageUrl } from "../lib/redirect";
 import styles from "./index.module.css";
 
@@ -11,15 +12,26 @@ function AccountsIndexPage() {
   const { redirect_url } = Route.useSearch();
 
   return (
-    <Card>
-      <h1 className={styles.heading}>SDR Authentication</h1>
-      <p className={styles.muted}>Sign in to your SDR account or create one to get started.</p>
-      <div className={styles.statusRow}>
-        <LinkButton href={authPageUrl("/sign-in", redirect_url)}>Sign In</LinkButton>
-        <LinkButton href={authPageUrl("/sign-up", redirect_url)} variant="secondary">
-          Sign Up
+    <AccountLayout page="landing">
+      <p className={styles.purpose}>
+        Compare data structures and algorithms to explain why a design fits your workload.
+      </p>
+      <div className={styles.actions}>
+        <LinkButton
+          className={styles.primary}
+          href={authPageUrl("/sign-in", redirect_url)}
+          variant="paper"
+        >
+          Sign in <span aria-hidden="true">→</span>
+        </LinkButton>
+        <LinkButton
+          className={styles.secondary}
+          href={authPageUrl("/sign-up", redirect_url)}
+          variant="secondary"
+        >
+          Create account <span aria-hidden="true">→</span>
         </LinkButton>
       </div>
-    </Card>
+    </AccountLayout>
   );
 }

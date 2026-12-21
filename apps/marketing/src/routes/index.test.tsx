@@ -5,7 +5,7 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RootLayout } from "./__root";
 import { MarketingHomePage } from "./index";
@@ -57,7 +57,7 @@ describe("MarketingHomePage", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: /sdr\s*is\s*a\s*system design\s*record\s*built\s*for\s*developers\s*and\s*ai agents\s*shipping\s*quality\s*code\./i,
+        name: /system design records for developers and ai agents who ask what works, what it costs, and why\./i,
       }),
     ).toBeInTheDocument();
 
@@ -66,13 +66,22 @@ describe("MarketingHomePage", () => {
         name: /studio illustration of a designer at a desk/i,
       }),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/easy access to systems programming/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/through the decisions behind them/i)).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "HOW SDR WORKS" })).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { level: 3, name: "Structured Context (MCP)" }),
+      screen.getByRole("heading", { level: 3, name: "When to Reconsider" }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("SYSTEMS PROGRAMMING").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText("MEMORY · CONCURRENCY · LOCKS")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Why a Heap?" })).toBeInTheDocument();
+    expect(screen.getByText("MEMORY · CONCURRENCY · I/O")).toBeInTheDocument();
+    const index = screen.getByRole("region", { name: "SYSTEM DESIGN RECORD" });
+    expect(within(index).getByRole("figure")).toHaveTextContent(
+      /CONSTRAINTS.*EVIDENCE.*TRADE-OFFS/,
+    );
+    expect(within(index).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(index).getByRole("link", { name: "Explore Docs" })).toHaveAttribute(
+      "href",
+      "/capabilities",
+    );
 
     const signInLinks = screen.getAllByRole("link", { name: /^SIGN IN$/i });
     expect(signInLinks[0]).toHaveAttribute("href", "http://localhost:5174/sign-in");
@@ -82,11 +91,11 @@ describe("MarketingHomePage", () => {
     mockViewport(768);
     renderMarketingShell();
     expect(
-      await screen.findByRole("heading", { level: 1, name: /built for developers/i }),
+      await screen.findByRole("heading", { level: 1, name: /for developers and ai agents/i }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "DEVS" })).toHaveAttribute("href", "/#developers");
     expect(screen.getByText(/two audiences.*one record format/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /explore system design docs/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /explore sdr capabilities/i })).toHaveAttribute(
       "href",
       "/capabilities",
     );
@@ -98,17 +107,13 @@ describe("MarketingHomePage", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: /sdr is a system design record for developers & ai agents/i,
+        name: /system design records for developers & ai agents/i,
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/easy access to systems programming/i)).toBeInTheDocument();
+    expect(screen.getByText(/through the decisions behind them/i)).toBeInTheDocument();
     expect(screen.getByText(/R — 1\s+·\s+FOR DEVELOPERS/i)).toBeInTheDocument();
-    expect(screen.getByText("DATA STRUCTURES & ALGORITHMS")).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        /SDR — BRINGS THE DISCIPLINE OF ARCHITECTURE DECISION RECORDS LIVE INTO YOUR EDITOR/i,
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText("CLI · API · DESIGN REFERENCE")).toBeInTheDocument();
+    expect(screen.getByText(/EXAMINE THE TRADE-OFFS. RECORD THE REASONING./)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /sdr · stale co\./i })).toBeInTheDocument();
     expect(screen.queryByText(/two audiences.*one record format/i)).not.toBeInTheDocument();
   });
@@ -131,29 +136,21 @@ describe("MarketingHomePage", () => {
     expect(screen.queryByRole("dialog", { name: /mobile navigation/i })).not.toBeInTheDocument();
   });
 
-  it("copies the CLI snippet and validates the waitlist form", async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    vi.stubGlobal("navigator", { clipboard: { writeText } });
+  it("distinguishes invalid input from an unavailable signup without claiming success", async () => {
     renderMarketingShell();
-
-    const copyButton = await screen.findByRole("button", {
-      name: /copy sdr cli query command/i,
-    });
-    fireEvent.click(copyButton);
-    await waitFor(() => {
-      expect(copyButton).toHaveTextContent("OK");
-    });
-    expect(writeText).toHaveBeenCalledWith("sdr query lock-free-ring --mcp");
-
-    const emailInput = screen.getByLabelText(/work email address/i);
-    const submitButton = screen.getByRole("button", { name: /request access/i });
+    const emailInput = await screen.findByRole("textbox", { name: "Email address" });
+    const submitButton = screen.getByRole("button", { name: "Join Waitlist" });
 
     fireEvent.change(emailInput, { target: { value: "invalid-email" } });
     fireEvent.click(submitButton);
     expect(screen.getByRole("alert")).toHaveTextContent(/enter a valid email address/i);
+    expect(emailInput).toBeInvalid();
 
     fireEvent.change(emailInput, { target: { value: "guest@example.com" } });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     fireEvent.click(submitButton);
-    expect(screen.getByRole("status")).toHaveTextContent(/guest@example\.com/i);
+    expect(emailInput).toBeValid();
+    expect(screen.getByRole("alert")).toHaveTextContent(/hasn’t been saved/);
+    expect(screen.queryByText(/you're on the waitlist/i)).not.toBeInTheDocument();
   });
 });

@@ -62,70 +62,66 @@ export function HeroSection({ ref, videoSrc }: HeroSectionProps) {
           >
             <span className={styles.mobileLine}>
               <span className={styles.signalDot} aria-hidden="true" />
-              <span className={styles.serifWord}>SDR IS A</span>
-              <span className={styles.blackWord}>SYSTEM</span>
+              <span className={styles.serifWord}>SYSTEM</span>
+              <span className={styles.blackWord}>DESIGN</span>
             </span>
             <span className={styles.mobileLine}>
-              <span className={styles.blackWord}>DESIGN RECORD</span>
-            </span>
-            <span className={styles.mobileLine}>
+              <span className={styles.blackWord}>RECORDS</span>
               <span className={styles.serifWord}>FOR</span>
-              <span className={styles.blackWord}>DEVELOPERS</span>
             </span>
             <span className={styles.mobileLine}>
-              <span className={styles.serifWord}>&amp;</span>
-              <span className={styles.blackWord}>AI AGENTS</span>
+              <span className={styles.mobileAudience}>DEVELOPERS &amp; AI AGENTS</span>
             </span>
+            <span className={styles.mobileQuestion}>WHO ASK WHAT WORKS,</span>
+            <span className={styles.mobileQuestion}>WHAT IT COSTS, AND WHY.</span>
           </h1>
         ) : (
           <h1 id="hero-display-heading" className={styles.displayStatement} data-hero-reveal="">
             <span className={styles.displayLine}>
               <span className={styles.signalDot} aria-hidden="true" />
+              <span className={styles.serifWord}>SYSTEM</span>
               {isTablet ? (
-                <span className={styles.serifWord}>SDR IS A</span>
+                <span className={styles.blackWord}>DESIGN RECORDS</span>
               ) : (
                 <>
-                  <span className={styles.serifWord}>SDR</span>
-                  <span className={styles.serifWord}>IS</span>
-                  <span className={styles.serifWord}>A</span>
+                  <span className={styles.serifWord}>DESIGN</span>
+                  <span className={styles.blackWord}>RECORDS</span>
                 </>
               )}
-              <span className={styles.blackWord}>SYSTEM DESIGN</span>
             </span>
             <span className={styles.displayLine}>
-              <span className={styles.blackWord}>RECORD</span>
-              <span className={styles.serifWord}>BUILT</span>
               <span className={styles.serifWord}>FOR</span>
-            </span>
-            <span className={styles.displayLine}>
               <span className={styles.blackWord}>DEVELOPERS</span>
               <span className={styles.serifWord}>AND</span>
               <span className={styles.blackWord}>AI AGENTS</span>
             </span>
             <span className={styles.displayLine}>
-              <span className={styles.serifWord}>SHIPPING</span>
-              <span className={styles.serifWord}>QUALITY</span>
-              <span className={styles.serifWord}>CODE.</span>
+              <span className={styles.serifWord}>WHO</span>
+              <span className={styles.serifWord}>ASK</span>
+              <span className={styles.blackWord}>WHAT WORKS,</span>
+            </span>
+            <span className={styles.displayLine}>
+              <span className={styles.serifWord}>WHAT IT</span>
+              <span className={styles.serifWord}>COSTS,</span>
+              <span className={styles.serifWord}>AND WHY.</span>
             </span>
           </h1>
         )}
 
         {isTablet ? (
           <p className={styles.heroDescription} data-hero-reveal="">
-            Easy access to systems programming, data structures, and algorithms while you code — and
-            added structure for AI agents shipping higher-quality code faster.
+            Explore systems, data structures, and algorithms through the decisions behind them.
+            Compare alternatives, understand trade-offs, and know when a design fits.
           </p>
         ) : (
           <div className={styles.subManifesto} data-hero-reveal="">
             <div className={styles.subCol}>
               <div className={styles.subRow}>
-                <span>SYSTEMS</span>
-                <span>CONCEPTS</span>
+                <span>COMPARE</span>
               </div>
               <div className={styles.subRow}>
-                <span>DS&amp;A</span>
-                <span>AT</span>
-                <span>FINGERTIPS</span>
+                <span>DESIGN</span>
+                <span>OPTIONS</span>
               </div>
               <div className={styles.subRow}>
                 <span>WHILE</span>
@@ -135,18 +131,16 @@ export function HeroSection({ ref, videoSrc }: HeroSectionProps) {
             </div>
             <div className={styles.subCol}>
               <div className={styles.subRow}>
-                <span>ADDED</span>
-                <span>STRUCTURE</span>
+                <span>UNDERSTAND</span>
               </div>
               <div className={styles.subRow}>
-                <span>FOR</span>
-                <span>AI</span>
-                <span>AGENTS</span>
+                <span>THE</span>
+                <span>TRADE-OFFS</span>
               </div>
               <div className={styles.subRow}>
-                <span>SPEED</span>
-                <span>&amp;</span>
-                <span>QUALITY</span>
+                <span>BEFORE</span>
+                <span>YOU</span>
+                <span>BUILD</span>
               </div>
             </div>
           </div>
@@ -157,9 +151,9 @@ export function HeroSection({ ref, videoSrc }: HeroSectionProps) {
 
           <div className={styles.statusRibbon}>
             <span className={styles.liveDot} aria-hidden="true" />
-            <span>ACCESS: INVITE-ONLY</span>
+            <span>EARLY ACCESS</span>
             <span className={styles.ribbonDivider} aria-hidden="true" />
-            <span className={styles.ribbonMint}>FREE TIER PLANNED</span>
+            <span className={styles.ribbonMint}>WAITLIST OPEN</span>
           </div>
         </div>
 

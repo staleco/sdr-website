@@ -112,6 +112,7 @@
 }
 
 .waitlistForm {
+  min-height: 15rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -128,7 +129,7 @@
 }
 
 .inputRow {
-  border-bottom: 1px solid var(--sdr-color-hairline);
+  border-bottom: 1px solid var(--field-color, var(--sdr-color-hairline));
 }
 
 .emailInput {
@@ -148,7 +149,7 @@
 }
 
 .emailInput:focus-visible {
-  outline: 2px solid var(--sdr-color-accent);
+  outline: 2px solid var(--sdr-color-accent-ink);
   outline-offset: 2px;
 }
 
@@ -159,28 +160,29 @@
   font-weight: 300;
   line-height: 1.45;
   text-align: right;
-  color: var(--sdr-color-text-secondary);
+  color: var(--field-color, var(--sdr-color-text));
 }
 
-.submitRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
+.submitAction {
+  align-self: flex-end;
+  min-width: 9.8125rem;
 }
 
-.feedbackError {
-  margin: 0;
-  font-family: var(--sdr-font-mono);
-  font-size: 0.75rem;
-  color: var(--sdr-color-danger);
+.submitAction span:last-child {
+  flex: 1;
 }
 
-.feedbackSuccess {
-  margin: 0;
-  font-family: var(--sdr-font-mono);
-  font-size: 0.75rem;
-  color: var(--sdr-color-accent-ink);
+.waitlistForm[data-status="submitting"] .submitAction {
+  opacity: 0.78;
+}
+
+.waitlistForm[data-status="error"],
+.waitlistForm[data-status="unavailable"] .waitlistNote {
+  --field-color: var(--sdr-color-danger);
+}
+
+.waitlistForm[data-status="submitted"] {
+  --field-color: var(--sdr-color-success);
 }
 
 .srOnly {
@@ -236,6 +238,7 @@
 
   .navGrid {
     grid-area: nav;
+    flex-wrap: wrap;
     gap: 0.25rem 0;
   }
 
@@ -278,6 +281,7 @@
   }
 
   .waitlistForm {
+    min-height: 0;
     height: auto;
     gap: 0.75rem;
   }
@@ -291,7 +295,11 @@
   }
 
   .waitlistNote {
-    display: none;
+    text-align: left;
+    text-wrap: balance;
+    font-size: 0.6875rem;
+    line-height: 1.38;
+    min-height: 2lh;
   }
 }
 

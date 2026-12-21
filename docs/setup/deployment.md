@@ -18,6 +18,10 @@ All four apps deploy to **Cloudflare Workers** using Workers Static Assets (no P
   - `VITE_CLERK_PUBLISHABLE_KEY`
   - `VITE_DASHBOARD_URL` (default post-auth destination and allowlisted redirect origin)
   - `VITE_ADMIN_URL` (optional additional allowlisted redirect origin for internal admins)
+  - `VITE_MARKETING_URL` (destination of the SDR logo and wordmark; defaults to `http://localhost:5173` in development)
+  - `VITE_PRIVACY_URL` and `VITE_TERMS_URL` (optional footer links)
+- Set the public links to absolute HTTP(S) URLs without embedded credentials. Production builds
+  omit missing or invalid links. These links do not authorize post-login redirects.
 - **Clerk DNS note:** Clerk's hosted Account Portal defaults to `accounts.<domain>`. Disable Clerk's
   hosted Account Portal when deploying `apps/accounts` to `accounts.<domain>` (or deploy to
   `auth.<domain>`).

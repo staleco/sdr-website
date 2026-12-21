@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
-import { HeroSection, ShowcaseSection, SiteHeader } from "./index";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { HeroSection, ShowcaseSection, SiteFooter, SiteHeader } from "./index";
 
 describe("standalone marketing components", () => {
   afterEach(cleanup);
@@ -16,7 +16,7 @@ describe("standalone marketing components", () => {
       "href",
       "https://accounts.example.com/sign-in",
     );
-    expect(screen.getByRole("link", { name: /explore system design docs/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /explore sdr capabilities/i })).toHaveAttribute(
       "href",
       "/capabilities",
     );
@@ -26,6 +26,34 @@ describe("standalone marketing components", () => {
       "href",
       "/#waitlist",
     );
+  });
+
+  it("prevents repeat submissions during signup and after confirmation", () => {
+    const props = {
+      signInHref: "/sign-in",
+      email: "reader@example.com",
+      onEmailChange: vi.fn(),
+      onSubmit: vi.fn(),
+    };
+    const { rerender } = render(<SiteFooter {...props} status="idle" />);
+    const input = screen.getByRole("textbox", { name: "Email address" });
+    expect(input).toHaveAttribute("placeholder", "YOU@EXAMPLE.COM");
+    fireEvent.click(screen.getByRole("button", { name: "Join Waitlist" }));
+    expect(props.onSubmit).toHaveBeenCalledOnce();
+
+    rerender(<SiteFooter {...props} status="submitting" />);
+    expect(screen.getByRole("status")).toHaveTextContent("Adding you to the waitlist");
+    expect(screen.getByRole("button", { name: "Joining…" })).toBeDisabled();
+    expect(input).toHaveAttribute("readonly");
+    fireEvent.submit(input);
+
+    rerender(<SiteFooter {...props} status="submitted" />);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "You're on the waitlist. We'll notify you when SDR is available.",
+    );
+    expect(screen.getByRole("button", { name: "Joined" })).toBeDisabled();
+    fireEvent.submit(input);
+    expect(props.onSubmit).toHaveBeenCalledOnce();
   });
 
   it("replaces the bundled illustration with an optional hero video", () => {

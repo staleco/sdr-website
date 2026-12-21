@@ -12,16 +12,30 @@
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: opacity 150ms ease, transform 140ms ease;
+  transition: background-color 160ms ease-out, color 160ms ease-out;
 }
 
-.action:hover {
-  opacity: 0.9;
+html:not([data-theme="light"]) .action:not(.split) {
+  border: 1px solid color-mix(in srgb, var(--sdr-mint) 45%, transparent);
+}
+
+.action:disabled {
+  cursor: default;
+}
+
+.action:hover:not(:disabled) {
+  background: var(--sdr-mint);
+  color: var(--sdr-gunmetal-deep);
+}
+
+.action:hover:not(:disabled) .tile {
+  background: var(--sdr-gunmetal-deep);
+  color: var(--sdr-mint);
 }
 
 .action:focus-visible {
-  outline: 2px solid var(--sdr-color-accent);
-  outline-offset: 2px;
+  outline: 2px solid var(--sdr-color-accent-ink);
+  outline-offset: 4px;
 }
 
 .tile {
@@ -36,4 +50,61 @@
   font-size: 0.8125rem;
   font-weight: 600;
   flex-shrink: 0;
+}
+
+.action.split {
+  --tile-size: 2.625rem;
+  --label-inset: var(--sdr-space-5);
+  gap: 0;
+  padding: 0;
+  border-radius: 0;
+  text-decoration: none;
+  background: var(--sdr-ink-primary);
+  color: var(--sdr-ink-inverse);
+  font: var(--sdr-type-button-label-13);
+  letter-spacing: var(--sdr-tracking-button-label-13);
+  white-space: normal;
+}
+
+.split .tile {
+  order: 1;
+  border-radius: 0;
+  align-self: stretch;
+  width: var(--tile-size);
+  min-height: var(--tile-size);
+  height: auto;
+  font: var(--sdr-type-mono-icon-17);
+}
+
+.split > span:last-child {
+  flex: 1;
+  padding-inline: var(--label-inset);
+  text-align: center;
+}
+
+@media (max-width: 64rem) {
+  .action.split {
+    --tile-size: var(--sdr-space-10);
+    --label-inset: var(--sdr-space-4-5);
+  }
+}
+
+@media (min-width: 100rem) {
+  .action.split {
+    --tile-size: var(--sdr-space-11);
+    --label-inset: calc(var(--sdr-space-5) + var(--sdr-space-half));
+  }
+}
+
+.split.wide > span:last-child {
+  padding-inline: calc(var(--label-inset) + var(--sdr-space-half));
+}
+
+.split.dense .tile {
+  width: 2.3125rem;
+  min-height: var(--sdr-space-10);
+}
+
+.full {
+  width: 100%;
 }

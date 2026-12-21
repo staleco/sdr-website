@@ -1,0 +1,168 @@
+span.badge {
+  border-radius: 0;
+  padding: var(--sdr-space-1) var(--sdr-space-2);
+  font: var(--sdr-type-mono-emphasis-11);
+  letter-spacing: normal;
+  color: var(--sdr-accent-on-mint);
+}
+.badge[data-size="roomy"] {
+  padding-inline: var(--sdr-space-3);
+}
+.badge[data-size="small"],
+.badge[data-size="dense"] {
+  font: var(--sdr-type-mono-emphasis-10);
+}
+.badge[data-size="dense"] {
+  padding: var(--sdr-space-half) var(--sdr-space-1);
+}
+.badge[data-treatment="outline"],
+.badge[data-treatment="filter"] {
+  color: var(--sdr-ink-primary);
+}
+.badge[data-treatment="muted"] {
+  color: var(--sdr-ink-secondary);
+}
+.badge[data-treatment="filter"] {
+  background: var(--sdr-bg-input);
+}
+.badge[data-treatment="dot"] {
+  border: none;
+  color: var(--sdr-accent-mint-strong);
+}
+.badge[data-treatment="dot"]::before {
+  content: "";
+  background: currentColor;
+  border-radius: var(--sdr-radius-round);
+  width: var(--sdr-space-1-5);
+  height: var(--sdr-space-1-5);
+}
+.badge[data-treatment="peak"] {
+  background: var(--sdr-ink-primary);
+  color: var(--sdr-ink-inverse);
+}
+.capacity {
+  display: flex;
+  gap: var(--sdr-space-1);
+  height: var(--sdr-space-1);
+  background: var(--sdr-bg-track);
+}
+.capacity:has(span + span) {
+  background: transparent;
+}
+.capacity span {
+  background: var(--sdr-bg-track);
+  flex: 1;
+}
+.capacity span[data-used="true"] {
+  background: var(--sdr-ink-primary);
+}
+.capacity span:only-child {
+  flex: none;
+  background: var(--sdr-mint);
+}
+.capacity span[data-warning="true"] {
+  background: var(--sdr-accent-gold);
+}
+div.metric {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  gap: var(--sdr-space-2);
+  padding: var(--sdr-space-4-5) clamp(var(--sdr-space-4), 3vw, var(--sdr-space-14));
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--sdr-ink-secondary);
+  font: var(--sdr-type-label-strong-12);
+  container-type: inline-size;
+}
+.metric:not([data-end="true"]) {
+  border-inline-end: var(--sdr-rule) solid var(--sdr-color-border);
+}
+.value {
+  color: var(--sdr-ink-primary);
+  font: var(--sdr-type-metric-value-48);
+  letter-spacing: var(--sdr-tracking-metric-value-48);
+}
+.value span {
+  color: var(--sdr-ink-secondary);
+  font: var(--sdr-type-metric-unit-22);
+  letter-spacing: normal;
+}
+.metric small {
+  font: var(--sdr-type-mono-data-11);
+}
+.metric .capacity {
+  width: min(100%, 11.25rem);
+}
+.metric[data-treatment="inline"] {
+  padding-inline-start: 0;
+}
+.metric[data-treatment="dense"] {
+  padding: var(--sdr-space-3);
+}
+.metric[data-treatment="muted"] .value {
+  color: var(--sdr-ink-secondary);
+}
+.metric[data-treatment="grid"] {
+  background-image: linear-gradient(var(--sdr-color-mm-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sdr-color-mm-grid) 1px, transparent 1px);
+  background-size: var(--sdr-space-4) var(--sdr-space-4);
+}
+@container (max-width: 16rem) {
+  .value {
+    font: var(--sdr-type-metric-value-40);
+  }
+}
+@container (max-width: 11rem) {
+  .value {
+    font: var(--sdr-type-metric-value-32);
+  }
+  .value span {
+    font: var(--sdr-type-metric-unit-20);
+  }
+}
+.row,
+.trailing {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sdr-space-3);
+  overflow-wrap: anywhere;
+}
+.row {
+  color: var(--sdr-ink-primary);
+  font: var(--sdr-type-label-strong-14);
+  padding-block: var(--sdr-space-4);
+}
+.row:not(:last-child) {
+  border-bottom: var(--sdr-rule) solid var(--sdr-border-subtle);
+}
+.identity {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.identity small {
+  display: block;
+  margin-top: var(--sdr-space-1);
+  color: var(--sdr-ink-secondary);
+  font: var(--sdr-type-mono-data-12);
+}
+.row[data-layout="preference"] small {
+  font: var(--sdr-type-body-small-13);
+}
+.row[data-layout="identity"] .identity {
+  font: var(--sdr-type-nav-active-14);
+}
+.row[data-layout="pair"] .identity,
+.trailing {
+  font: var(--sdr-type-mono-data-11);
+}
+.row[data-layout="pair"] .identity {
+  color: var(--sdr-ink-secondary);
+}
+.row[data-strong="true"] .trailing {
+  font-weight: 600;
+}

@@ -2,11 +2,15 @@
 
 Shared tokens and brand assets live in [`packages/style`](../../packages/style), and shared React +
 CSS Module UI primitives live in [`packages/components`](../../packages/components), synced to the
-SDR Figma `Style` system (`lkrXhGd7s2xpvh8q2GUkc3`, node `2:2`).
+SDR Figma `SDR - Design System` page (`lkrXhGd7s2xpvh8q2GUkc3`, node `118:194`).
+Marketing, Accounts, Dashboard and Admin use the same foundations. Organize reusable components by
+function, even when only one app uses a particular variant.
 
 ## Color palette & themes
 
-All tokens live in [`packages/style/src/tokens.css`](../../packages/style/src/tokens.css):
+Import `@staleco/sdr-style/tokens.css` before `@staleco/sdr-style/base.css` once per app.
+[`tokens.css`](../../packages/style/src/tokens.css) collects the 246 Figma variables and web
+layout tokens. Set `data-theme` on `html` through `applyTheme` or `useTheme`.
 
 - **Locked brand fills:**
   - Celadon Mint (Primary / Data Structures): `--sdr-mint` (`#8CD4B0`)
@@ -19,22 +23,76 @@ All tokens live in [`packages/style/src/tokens.css`](../../packages/style/src/to
     `#181818` / `#414141` / `#6B6B6B`
   - Accessible deep inks on paper: Deep Mint `#1F6B4B`, Deep Rose `#8F3A67`, Deep Ochre `#8A5C14`
 
-## Typography trio
+### Choosing a token
 
-Loaded via OFL Google Fonts in both app HTML entrypoints:
+- Use `--sdr-color-*` for existing text, canvas, border and accent roles. The raw brand and
+  neutral palette remains available under its original names.
+- For additional Figma `semantic/` roles, replace the prefix with `--sdr-` and slashes with
+  hyphens. For example, `semantic/bg/input` is `--sdr-bg-input`. The existing `--sdr-color-auth-input`
+  and `--sdr-color-auth-card` names alias shared surfaces. `--sdr-ink-primary` is paper on dark,
+  while `--sdr-color-text` is silver. Keep the two roles distinct.
+- [`semantic.css`](../../packages/style/src/semantic.css) also defines the named spacing scale,
+  radii, elevation and blur. Use the existing numbered `--sdr-space-*` scale for intermediate sizes.
+- Set `data-sdr-artwork` on an illustration container to opt into the pigments, gradient masks
+  and grain parameters in [`artwork.css`](../../packages/style/src/artwork.css). Grain parameters
+  describe the source effect; use the exported artwork for exact Figma noise.
 
-- **Primary display & UI (`--sdr-font-sans`):** `Schibsted Grotesk` (400–800)
-- **Technical & metadata (`--sdr-font-mono`):** `Geist Mono` (400–600)
+## Typography
+
+Loaded via OFL Google Fonts in all four app HTML entrypoints:
+
+- **Primary display & UI (`--sdr-font-sans`):** `Schibsted Grotesk` (400–900)
+- **Editorial & metrics (`--sdr-font-serif`):** `Cormorant` (300–500, italic 300 and 400)
+- **Technical & metadata (`--sdr-font-mono`):** `Geist Mono` (300–700)
 - **Hero & Notes Mode accent (`--sdr-font-accent`):** `Caveat` (400, 700)
+
+The 245 Figma text styles are grouped into [UI](../../packages/style/src/type-ui.css),
+[editorial](../../packages/style/src/type-editorial.css) and
+[monospace](../../packages/style/src/type-mono.css) tokens. Each `--sdr-type-*` is a CSS `font`
+shorthand. Apply its matching `--sdr-tracking-*` or `--sdr-decoration-*` when present:
+
+```css
+.value {
+  font: var(--sdr-type-metric-value-48);
+  letter-spacing: var(--sdr-tracking-metric-value-48);
+}
+```
 
 ## Brand mark & primitives
 
 - **Locked brand mark (`06 · Reference Index Grid`):** bundled locally in
   `packages/style/src/assets/brand-mark.svg` (exported as `@staleco/sdr-style/brand-mark.svg`) and
-  copied to `/favicon.svg` in both apps.
-- **Exported primitives (`@staleco/sdr-components`):** `BrandMark`, `Button`, `LinkButton`, `Card`
-  (supports 3px `mint` / `pink` / `gold` semantic top bevel strips), `Pill`, `ThemeToggle`,
-  `SplitTileAction`, `ThemeArtwork`, `CliCommandStrip`, `useTheme`, and `useMediaQuery`.
+  copied to `/favicon.svg` in all four apps. Keep the copies byte-identical.
+- **Icons:** `Icon` accepts the 60 typed `IconName` values from the
+  [native 24×24 paths](../../packages/components/src/brand/icon-paths.ts). It inherits `currentColor`.
+  Supply `label` for a meaningful standalone icon. Name an icon-only button on the button itself.
+- **Brand:** `BrandMark`, `BrandLockup`, `TricolorStripe`, `ThemeArtwork`, `ProviderMark` and
+  `ProviderButton`. Google retains its official colors; GitHub uses `--sdr-ink-provider-github`.
+
+## Shared React components
+
+Import from [`@staleco/sdr-components`](../../packages/components/src/index.ts). Apps provide
+content, routes, identity, data and callbacks. The shared layer does not depend on Clerk or the BFF.
+
+| Function | Components and usage |
+| --- | --- |
+| Actions | `Button`, `LinkButton`, `InlineArrowButton`, `ActionLink`, `SplitTileAction` (default inset or trailing `split` tile) |
+| Navigation | `TopBar` with a compact disclosure, `NavigationRail`, `NavigationItem`, `NumberedRow`, `AccountFooter` |
+| Forms | `FieldGroup`, `TextField`, `PasswordField`, `Checkbox`, `PermissionOption`, `VerificationCode` (controlled six-digit string; pass `name` for native submission) |
+| Choices | `Segments`, `RangeSelector`, `SeriesFilter`, `FilterTabs` and `ThemeSelector` are controlled radio groups. Compose filters in `FilterBar`. |
+| Display | `Card` (optional mint, pink or gold bevel), `Pill`, `Badge`, `MetricCard`, `CapacityBar`, `DataRow`, `DataTable` |
+| Charts | `QuotaDial`, `StatusDial`, `BarPlot`, `ChartLegend`. Use unique point and series labels; key point values by series label. |
+| Code | `CliCommandStrip`, `CopyButton`, `CodePanel`, `SecretReveal` |
+| Feedback | `InlineAlert`, `Warning`, `Divider`, `EmptyState`, `AccountAccess`, `AccountSummary` |
+
+`ThemeToggle` uses `useTheme` for the two concrete themes. `ThemeSelector` emits `light`, `dark`
+or `system`; the owner resolves a system preference with `useMediaQuery("(prefers-color-scheme: dark)")`
+before applying the concrete theme. `DataTable` takes column renderers and a stable row key.
+The first column identifies each row; narrow containers repeat the column labels beside values.
+
+Keep a newly minted key only in the owner's in-memory state. `SecretReveal` copies on explicit
+request. Its required `onDismiss` callback must clear that state and unmount the reveal.
+Never put a secret in a URL, storage, logs, or an example.
 
 ## Marketing collection
 
@@ -44,17 +102,25 @@ Import `SiteHeader`, `SiteFooter`, `HeroSection`, `ShowcaseSection`, `SpecimenMo
 This entry point keeps homepage art and section styles out of the shared primitives entry point.
 
 - Navigation defaults to native links. Pass a `Link` component for client-side routing and
-  `signInHref` to the header and footer. The app controls the footer's email, status, and callbacks.
+  `signInHref` to the header and footer. Docs links, including `IndexSection`'s Explore Docs action,
+  currently use `/capabilities` pending a dedicated documentation destination.
+- The app controls the footer's email, status, and callbacks. `error` indicates invalid input;
+  `unavailable` indicates signup could not be saved. The static site currently validates locally
+  and reports unavailable for valid input. `submitting` and `submitted` lock the field and button;
+  reserve `submitted` for confirmed intake.
 - The hero accepts a `videoSrc` override. Hero and manifesto refs let the app scope GSAP reveals;
   the `Plate`, `Dial`, and `Disc` props let it supply Motion wrappers. Without these wrappers,
   the sections render static elements.
 
 ## Marketing home artwork & theme parity
 
-- The Signal-A × Format × Illoca home page artwork is exported from the SDR Figma `Marketing - Home`
+- The Signal-A × Format × Illoca home page artwork is exported from the SDR Figma `Website - Home`
   canvas (`lkrXhGd7s2xpvh8q2GUkc3`, node `101:2`) into [`marketing/assets`](../../packages/components/src/marketing/assets) (hero
   showreel illustration, theme-specific grid/paper/light backgrounds, archive stamp, isometric cube
   seal, globe, concentric rings, MCP bridge frame, and risograph specimen mosaic art).
+- The specimen mosaic pairs the shared brand mark with a priority queue example. The index keys
+  the orbital artwork to constraints, evidence, and trade-offs. Its legend is static; the rings
+  and record turn on hover only when motion is allowed.
 - `ThemeArtwork` renders paired light/dark Figma exports and
   switches them from `html[data-theme]`, keeping theme toggles reactive without duplicating theme
   state. `SplitTileAction` renders editorial CTAs as links, buttons, or custom router links.

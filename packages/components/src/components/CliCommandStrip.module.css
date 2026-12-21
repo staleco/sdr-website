@@ -23,33 +23,3 @@
   color: var(--sdr-mint);
   font-weight: 700;
 }
-
-.copyTile {
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 0;
-  background: var(--sdr-mint);
-  color: var(--sdr-gunmetal-deep);
-  font-family: var(--sdr-font-mono);
-  font-size: 0.5625rem;
-  font-weight: 700;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.copyTile:focus-visible {
-  outline: 2px solid var(--sdr-paper-canvas);
-  outline-offset: 2px;
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}

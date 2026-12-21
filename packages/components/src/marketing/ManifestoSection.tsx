@@ -13,6 +13,7 @@ export interface ManifestoSectionProps {
 
 export function ManifestoSection({ ref }: ManifestoSectionProps) {
   const isTablet = useMediaQuery("(max-width: 1023px)");
+  const isMobile = useMediaQuery("(max-width: 639px)");
 
   return (
     <section ref={ref} className={styles.section} aria-label="Editorial manifesto">
@@ -27,8 +28,10 @@ export function ManifestoSection({ ref }: ManifestoSectionProps) {
         {isTablet ? (
           <>
             <p className={styles.compactText} data-manifesto-line="">
-              SDR — BRINGS THE DISCIPLINE OF ARCHITECTURE DECISION RECORDS LIVE INTO YOUR EDITOR,
-              GIVING HUMANS CLARITY AND AI AGENTS STRUCTURED CODE.
+              {isMobile
+                ? "A DESIGN IS ONLY\nAS GOOD AS THE\nASSUMPTIONS BEHIND IT.\nUNDERSTAND THE\nWORKLOAD."
+                : "A DESIGN IS ONLY AS GOOD\nAS THE ASSUMPTIONS BEHIND IT.\nUNDERSTAND THE WORKLOAD."}
+              {"\nEXAMINE THE TRADE-OFFS.\nRECORD THE REASONING."}
             </p>
             <ThemeArtwork
               className={styles.compactGlobe}
@@ -40,41 +43,37 @@ export function ManifestoSection({ ref }: ManifestoSectionProps) {
         ) : (
           <>
             <p className={styles.line} data-manifesto-line="">
-              <span>SDR</span>
+              <span>A DESIGN</span>
               <span className={styles.hairlineDash} aria-hidden="true" />
-              <span>BRINGS</span>
+              <span>IS</span>
+              <span>ONLY AS</span>
+              <span>GOOD</span>
+            </p>
+            <p className={styles.line} data-manifesto-line="">
+              <span>AS THE</span>
+              <span>ASSUMPTIONS</span>
+              <span>BEHIND</span>
+              <span>IT.</span>
+            </p>
+            <p className={styles.line} data-manifesto-line="">
+              <span>UNDERSTAND</span>
               <span>THE</span>
-              <span>DISCIPLINE</span>
+              <span>WORKLOAD.</span>
             </p>
             <p className={styles.line} data-manifesto-line="">
-              <span>OF</span>
-              <span>ARCHITECTURE</span>
-              <span>DECISION</span>
-              <span>RECORDS</span>
+              <span>EXAMINE</span>
+              <span>THE</span>
+              <span>TRADE-OFFS.</span>
             </p>
             <p className={styles.line} data-manifesto-line="">
-              <span>LIVE</span>
-              <span>INTO</span>
-              <span>YOUR</span>
-              <span>EDITOR,</span>
-              <span>GIVING</span>
-            </p>
-            <p className={styles.line} data-manifesto-line="">
-              <span>HUMANS</span>
-              <span>CLARITY</span>
-              <span>AND</span>
-              <span>AI</span>
-              <span>AGENTS</span>
-            </p>
-            <p className={styles.line} data-manifesto-line="">
-              <span>STRUCTURED</span>
+              <span>RECORD THE</span>
               <ThemeArtwork
                 className={styles.globeEmblem}
                 lightSrc={globeLight}
                 darkSrc={globeDark}
                 loading="lazy"
               />
-              <span>CODE.</span>
+              <span>REASONING.</span>
             </p>
           </>
         )}

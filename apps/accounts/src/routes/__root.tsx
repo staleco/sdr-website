@@ -1,8 +1,9 @@
 import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
-import { BrandMark, Card, LinkButton } from "@staleco/sdr-components";
-import { Link, Outlet, createRootRoute } from "@tanstack/react-router";
+import { LinkButton } from "@staleco/sdr-components";
+import { Outlet, createRootRoute } from "@tanstack/react-router";
+import { AccountsShell } from "../components/AccountsShell";
+import { StatusPanel } from "../components/StatusPanel";
 import { resolveDashboardUrl, resolveSafeRedirectUrl } from "../lib/redirect";
-import styles from "./index.module.css";
 
 export const Route = createRootRoute({
   // TanStack merges validated fields over raw search, so explicitly clear non-string values.
@@ -15,52 +16,26 @@ export const Route = createRootRoute({
   component: AccountsRootLayout,
 });
 
-function AccountsHeader() {
-  const { redirect_url } = Route.useSearch();
-  const search = { redirect_url };
-
-  return (
-    <header className={styles.header}>
-      <Link to="/" search={search} className={styles.brand}>
-        <BrandMark tag="Accounts" />
-      </Link>
-      <nav className={styles.nav} aria-label="Primary">
-        <SignedOut>
-          <Link to="/sign-in" search={search} className={styles.link}>
-            Sign In
-          </Link>
-          <Link to="/sign-up" search={search} className={styles.link}>
-            Sign Up
-          </Link>
-        </SignedOut>
-        <a href={resolveDashboardUrl()} className={styles.link}>
-          Dashboard
-        </a>
-        <SignedIn>
-          <UserButton />
-        </SignedIn>
-      </nav>
-    </header>
-  );
-}
-
 function AccountsRootLayout() {
   const { redirect_url } = Route.useSearch();
 
   return (
-    <div className={styles.shell}>
-      <AccountsHeader />
-      <main className={styles.main}>
-        <SignedOut>
-          <Outlet />
-        </SignedOut>
+    <AccountsShell
+      accountMenu={
         <SignedIn>
-          <Card>
-            <h1 className={styles.heading}>You’re signed in</h1>
-            <LinkButton href={redirect_url ?? resolveDashboardUrl()}>Continue to SDR</LinkButton>
-          </Card>
+          <a href={resolveDashboardUrl()}>Dashboard</a>
+          <UserButton />
         </SignedIn>
-      </main>
-    </div>
+      }
+    >
+      <SignedOut>
+        <Outlet />
+      </SignedOut>
+      <SignedIn>
+        <StatusPanel title="You’re signed in">
+          <LinkButton href={redirect_url ?? resolveDashboardUrl()}>Continue to SDR</LinkButton>
+        </StatusPanel>
+      </SignedIn>
+    </AccountsShell>
   );
 }

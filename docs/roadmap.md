@@ -15,10 +15,10 @@
 
 ## Phase 2 — Design System Sync & Marketing Site (Implemented)
 
-- Synced exact SDR Obsidian Dark and Archival Paper Light tokens, Typography Trio
-  (`Schibsted Grotesk`, `Geist Mono`, `Caveat`), locked `Reference Index Grid` brand mark/favicon,
-  and shared primitives (`BrandMark`, `Button`, `LinkButton`, `Card` bevels, `Pill`, `ThemeToggle`)
-  from the SDR Figma `Style` system (`2:2`).
+- Synced Obsidian Dark and Archival Paper Light foundations, four type families and the locked
+  `Reference Index Grid` brand mark/favicon from `SDR - Design System` (`118:194`).
+  The [shared component library](architecture/design-system.md) includes navigation, forms,
+  controls, tables, charts and feedback for reuse as pages are implemented.
 - Built multi-page `apps/marketing` (`/`, `/capabilities`, `/access`) with shared Studio chrome,
   Signal-A asymmetric hairline bands, and `VITE_ACCOUNTS_URL` links to `apps/accounts`.
 

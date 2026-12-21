@@ -21,7 +21,8 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/ac
 - [x] Static React + Vite + TanStack Router marketing shell decoupled from Clerk and BFF
 - [x] Obsidian Dark & Archival Paper Light token system (`packages/style`) and primitives (`packages/components`)
 - [x] Redesigned Signal-A × Format × Illoca homepage (`Website - Home` Figma sync) with Light/Dark parity
-- [ ] Early-access waitlist capture flow (invite-only status + planned free-tier messaging)
+- [x] Early-access form with local validation and accessible feedback states
+- [ ] Connect waitlist intake and confirm signups only after an address is saved
 - [ ] Public capabilities & documentation handoff links (`Docs ↗`, `Sign In` via `VITE_ACCOUNTS_URL`)
 
 ## `v0.2` — Auth, Dashboard Gating & Admin (`apps/accounts`, `apps/dashboard`, `apps/admin`)

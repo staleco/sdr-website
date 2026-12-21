@@ -9,7 +9,7 @@ worked example of justifying a design choice using data structures and algorithm
 
 - [Architecture Overview](architecture/overview.md) — monorepo workspace boundaries, BFF + Cloudflare Service Binding design
 - [BFF API Reference](architecture/bff-api.md) — `apps/dashboard` and `apps/admin` same-origin `/api/*` contracts, Clerk session rules, error envelopes
-- [Design System](architecture/design-system.md) — Figma-synced Obsidian Dark & Archival Paper Light tokens, typography trio, and UI primitives
+- [Design System](architecture/design-system.md) — shared Figma tokens, typography, brand assets and React components for both themes
 
 ## Systems (`docs/systems/`)
 

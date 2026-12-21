@@ -1,0 +1,156 @@
+.choices,
+.bar {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  gap: var(--sdr-space-1-5);
+}
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 0 auto;
+  min-height: 2.375rem;
+  padding: var(--sdr-space-1) var(--sdr-space-3);
+  border: var(--sdr-rule) solid var(--sdr-color-border);
+  background: var(--sdr-bg-segmented);
+  color: var(--sdr-ink-secondary);
+  font: var(--sdr-type-mono-data-11);
+  cursor: pointer;
+}
+.option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
+}
+.option:has(:checked) {
+  background: var(--sdr-ink-primary);
+  color: var(--sdr-ink-inverse);
+  font-weight: 500;
+  border-color: var(--sdr-ink-primary);
+}
+.option:has(:focus-visible) {
+  outline: var(--sdr-rule-strong) solid var(--sdr-color-accent-ink);
+  outline-offset: var(--sdr-space-half);
+}
+.option:has(:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.option:has(:enabled):hover {
+  border-color: var(--sdr-accent-mint-strong);
+}
+[data-treatment="range"] .option {
+  min-width: var(--sdr-space-14);
+  min-height: var(--sdr-space-9);
+  font-size: var(--sdr-text-xs);
+}
+[data-treatment="series"] .option {
+  min-height: 1.5625rem;
+  padding-inline: var(--sdr-space-2);
+  font-size: 0.625rem;
+}
+.option [data-swatch]::before {
+  content: "";
+  display: inline-block;
+  margin-right: var(--sdr-space-1-5);
+  width: var(--sdr-space-1-5);
+  height: var(--sdr-space-1-5);
+  border-radius: var(--sdr-radius-round);
+  background: var(--sdr-mint);
+}
+.option [data-swatch="pink"]::before {
+  background: var(--sdr-pink);
+}
+.option [data-swatch="gold"]::before {
+  background: var(--sdr-accent-gold);
+}
+.choices[data-treatment="tabs"] {
+  gap: var(--sdr-space-7);
+}
+[data-treatment="tabs"] .option {
+  flex: none;
+  border: 0;
+  border-bottom: var(--sdr-rule-strong) solid transparent;
+  padding-inline: 0;
+  background: transparent;
+  font: var(--sdr-type-nav-default-14);
+}
+[data-treatment="tabs"] .option:has(:checked) {
+  color: var(--sdr-ink-primary);
+  border-color: currentColor;
+  font-weight: 600;
+}
+.choices[data-treatment="theme"] {
+  gap: var(--sdr-space-2);
+}
+[data-treatment="theme"] .option {
+  display: grid;
+  justify-content: stretch;
+  padding: var(--sdr-space-2-5);
+  border-color: var(--sdr-border-control);
+  gap: var(--sdr-space-2);
+  min-height: 5.625rem;
+  background: var(--sdr-bg-input);
+  color: var(--sdr-ink-primary);
+}
+[data-treatment="theme"] .option:has(:checked) {
+  border-color: var(--sdr-ink-primary);
+  box-shadow: inset 0 3px var(--sdr-mint);
+}
+[data-treatment="theme"] .option:has(:checked)::after {
+  content: "";
+  position: absolute;
+  right: var(--sdr-space-2-5);
+  bottom: var(--sdr-space-3-5);
+  width: var(--sdr-space-1-5);
+  height: var(--sdr-space-1-5);
+  background: var(--sdr-mint);
+  border-radius: var(--sdr-radius-round);
+}
+.preview {
+  padding: var(--sdr-space-2) var(--sdr-space-1-5);
+  height: 2.875rem;
+  border: var(--sdr-rule) solid var(--sdr-color-border);
+  background: var(--sdr-paper-canvas);
+  color: var(--sdr-gunmetal-deep);
+}
+.preview::before {
+  content: "";
+  display: block;
+  background: currentColor;
+  width: var(--sdr-space-5);
+  height: var(--sdr-space-1);
+  box-shadow: 0 var(--sdr-space-2) 0 var(--sdr-mint);
+}
+.preview[data-theme-option="dark"] {
+  background: var(--sdr-gunmetal-deep);
+  color: var(--sdr-paper-canvas);
+}
+.preview[data-theme-option="system"] {
+  background: linear-gradient(to right, var(--sdr-paper-canvas) 50%, var(--sdr-gunmetal-deep) 50%);
+}
+.bar {
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sdr-space-4);
+  min-height: 4.25rem;
+  border-bottom: var(--sdr-rule) solid var(--sdr-color-border);
+}
+@media (max-width: 40rem) {
+  .choices[data-treatment="tabs"] {
+    gap: var(--sdr-space-3);
+  }
+  .bar > * {
+    flex: 1 1 100%;
+  }
+}

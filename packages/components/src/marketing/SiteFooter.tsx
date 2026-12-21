@@ -6,19 +6,74 @@ import { SiteFooterMarquee } from "./SiteFooterMarquee";
 export interface SiteFooterProps extends NavigationProps {
   readonly signInHref: string;
   readonly email: string;
-  readonly status: "idle" | "error" | "submitted";
+  readonly status: "idle" | "error" | "unavailable" | "submitting" | "submitted";
   readonly onEmailChange: (email: string) => void;
   readonly onSubmit: () => void;
 }
 
-export function SiteFooter({
-  signInHref,
-  Link = MarketingLink,
+const feedback = {
+  idle: "JOIN THE WAITLIST TO BE NOTIFIED WHEN SDR IS AVAILABLE.",
+  error: "Enter a valid email address.",
+  unavailable: "Waitlist signup is unavailable. Your email hasn’t been saved.",
+  submitting: "Adding you to the waitlist…",
+  submitted: "You're on the waitlist. We'll notify you when SDR is available.",
+};
+
+function WaitlistForm({
   email,
   status,
   onEmailChange,
   onSubmit,
-}: SiteFooterProps) {
+}: Pick<SiteFooterProps, "email" | "status" | "onEmailChange" | "onSubmit">) {
+  const pending = status === "submitting";
+  const joined = status === "submitted";
+  const locked = pending || joined;
+  const failed = status === "error" || status === "unavailable";
+  return (
+    <form
+      className={styles.waitlistForm}
+      data-status={status}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!locked) onSubmit();
+      }}
+      noValidate
+    >
+      <h2 className={styles.waitlistHeading}>GET EARLY ACCESS TO SDR</h2>
+      <div className={styles.inputRow}>
+        <label htmlFor="waitlist-email" className={styles.srOnly}>
+          Email address
+        </label>
+        <input
+          id="waitlist-email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="YOU@EXAMPLE.COM"
+          value={email}
+          readOnly={locked}
+          onChange={(event) => onEmailChange(event.target.value)}
+          aria-invalid={status === "error"}
+          aria-describedby="waitlist-feedback"
+          className={styles.emailInput}
+          required
+        />
+      </div>
+      <p id="waitlist-feedback" role={failed ? "alert" : "status"} className={styles.waitlistNote}>
+        {feedback[status]}
+      </p>
+      <SplitTileAction
+        className={styles.submitAction}
+        type="submit"
+        disabled={locked}
+        icon={pending ? "···" : joined ? "✓" : "→"}
+        label={pending ? "Joining…" : joined ? "Joined" : "Join Waitlist"}
+      />
+    </form>
+  );
+}
+
+export function SiteFooter({ signInHref, Link = MarketingLink, ...waitlist }: SiteFooterProps) {
   return (
     <footer id="waitlist" className={styles.footer}>
       <div className={styles.microBar}>
@@ -68,60 +123,13 @@ export function SiteFooter({
           </nav>
 
           <p className={styles.summaryCopy}>
-            SDR IS A SYSTEM DESIGN RECORD PLATFORM GIVING DEVELOPERS INSTANT ACCESS AND AI AGENTS
-            STRUCTURED CONTEXT.
+            SDR IS A REFERENCE FOR DEVELOPERS AND AI AGENTS TO COMPARE SYSTEM DESIGNS, UNDERSTAND
+            TRADE-OFFS, AND MAKE INFORMED DECISIONS.
           </p>
         </div>
 
         <div className={styles.waitlistCol}>
-          <form
-            className={styles.waitlistForm}
-            onSubmit={(event) => {
-              event.preventDefault();
-              onSubmit();
-            }}
-            noValidate
-          >
-            <h2 className={styles.waitlistHeading}>JOIN THE EARLY ACCESS WAITLIST</h2>
-
-            <div className={styles.inputRow}>
-              <label htmlFor="waitlist-email" className={styles.srOnly}>
-                Work email address
-              </label>
-              <input
-                id="waitlist-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="YOU@COMPANY.COM"
-                value={email}
-                onChange={(event) => onEmailChange(event.target.value)}
-                aria-invalid={status === "error"}
-                className={styles.emailInput}
-              />
-            </div>
-
-            <p className={styles.waitlistNote}>
-              ACCESS IS CURRENTLY WAITLISTED. A LIMITED FREE DEVELOPER TIER IS PLANNED AND INVITES
-              ROLL OUT IN BATCHES.
-            </p>
-
-            <div className={styles.submitRow}>
-              <SplitTileAction type="submit" label="Request Access" />
-
-              {status === "error" ? (
-                <p role="alert" className={styles.feedbackError}>
-                  Enter a valid email address.
-                </p>
-              ) : null}
-
-              {status === "submitted" ? (
-                <output className={styles.feedbackSuccess}>
-                  Waitlist request noted for {email.trim()} — invites roll out in batches.
-                </output>
-              ) : null}
-            </div>
-          </form>
+          <WaitlistForm {...waitlist} />
         </div>
       </div>
 

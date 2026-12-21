@@ -29,7 +29,7 @@ export function MarketingHomePage() {
         <ShowcaseSection Link={MarketingLink} Plate={AnimatedPlate} />
         <SpecimenMosaicSection Dial={AnimatedDial} Disc={AnimatedDisc} />
         <ManifestoSection ref={manifesto} />
-        <IndexSection />
+        <IndexSection Link={MarketingLink} />
       </div>
     </MotionConfig>
   );

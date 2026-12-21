@@ -18,7 +18,8 @@
 .inner {
   position: relative;
   z-index: 1;
-  max-width: 85rem;
+  max-width: 112rem;
+  container-type: inline-size;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -39,20 +40,20 @@
   gap: 0.5rem 1rem;
   font-family: var(--sdr-font-serif);
   font-weight: 300;
-  font-size: clamp(2rem, 5.1vw, 4.625rem);
+  font-size: 5.4cqw;
   line-height: 0.98;
   letter-spacing: -0.02em;
 }
 
 .hairlineDash {
-  flex: 0 1 10rem;
+  flex: 0 1 12cqw;
   min-width: 2.5rem;
   height: 1px;
   background: var(--sdr-color-hairline);
 }
 
 .globeEmblem {
-  width: clamp(3.5rem, 7.6vw, 6.875rem);
+  width: 8cqw;
   height: auto;
   flex-shrink: 0;
 }
@@ -61,8 +62,9 @@
   margin: 0;
   font-family: var(--sdr-font-serif);
   font-weight: 300;
-  font-size: 2.5rem;
-  line-height: 2.875rem;
+  font-size: min(5.65cqw, 3rem);
+  line-height: 1.15;
+  white-space: pre-line;
   letter-spacing: -0.01em;
 }
 
@@ -83,8 +85,8 @@
   }
 
   .compactText {
-    font-size: 1.75rem;
-    line-height: 2.0625rem;
+    font-size: 7.8cqw;
+    line-height: 1.2;
   }
 
   .compactGlobe {

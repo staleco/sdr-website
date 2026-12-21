@@ -34,9 +34,7 @@ export function HeroStage({ videoSrc, isMobile }: HeroStageProps) {
         </div>
 
         <div className={styles.stageCaption}>
-          <span className={styles.captionText}>
-            System design records that structure code with you.
-          </span>
+          <span className={styles.captionText}>The reasoning behind the systems you build.</span>
           <span className={styles.captionTile}>01</span>
         </div>
       </div>

@@ -25,7 +25,7 @@ function WaitlistFooter({ signInHref }: { signInHref: string }) {
         setEmail(value);
         setStatus("idle");
       }}
-      onSubmit={() => setStatus(EMAIL_PATTERN.test(email.trim()) ? "submitted" : "error")}
+      onSubmit={() => setStatus(EMAIL_PATTERN.test(email.trim()) ? "unavailable" : "error")}
     />
   );
 }

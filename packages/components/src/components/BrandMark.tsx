@@ -5,9 +5,15 @@ export interface BrandMarkProps {
   size?: number;
   showWordmark?: boolean;
   tag?: string;
+  wordmarkClassName?: string;
 }
 
-export function BrandMark({ size = 24, showWordmark = true, tag }: BrandMarkProps) {
+export function BrandMark({
+  size = 24,
+  showWordmark = true,
+  tag,
+  wordmarkClassName,
+}: BrandMarkProps) {
   return (
     <span className={styles.brand}>
       <img
@@ -18,7 +24,7 @@ export function BrandMark({ size = 24, showWordmark = true, tag }: BrandMarkProp
         height={size}
         className={styles.icon}
       />
-      {showWordmark ? <span className={styles.wordmark}>SDR</span> : null}
+      {showWordmark ? <span className={wordmarkClassName ?? styles.wordmark}>SDR</span> : null}
       {tag ? <span className={styles.tag}>{tag}</span> : null}
     </span>
   );

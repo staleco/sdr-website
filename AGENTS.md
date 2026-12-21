@@ -118,7 +118,9 @@ specific explicit authorization. The Git restrictions below always apply.
 ### Draft a commit message
 
 ## Delegation Rules
+
 - When a user message begins with `draft` (such as `draft`, `draft staged`, or `draft focus on auth`), do not inspect git or write the message yourself. Immediately delegate the full prompt to the `commit-drafter` subagent.
+- If subagents aren't available continue to When Subagents aren't available instructions
 
 ### When subagent not available
 

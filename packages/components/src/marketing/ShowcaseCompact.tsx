@@ -19,14 +19,14 @@ export function ShowcaseCompact({ isMobile, Link = MarketingLink }: ShowcaseComp
       <article className={`${styles.row} ${styles.rowDev}`}>
         <div className={styles.rowHead}>
           <span className={styles.labelDev}>R — 1 &nbsp;·&nbsp; FOR DEVELOPERS</span>
-          <h3 className={styles.title}>Instant Access</h3>
+          <h3 className={styles.title}>Informed Decisions</h3>
         </div>
         <div className={styles.inFlowPlate}>
           <span className={styles.plateLabel}>1.1 DEV</span>
           <div className={styles.plateCopy}>
-            <span>SYSTEMS PROGRAMMING</span>
-            <span>DATA STRUCTURES &amp; ALGORITHMS</span>
-            <span>CLI · HTTP · ZERO CONTEXT SWITCH</span>
+            <span>DESIGN ALTERNATIVES</span>
+            <span>TIME &amp; SPACE COSTS</span>
+            <span>CLI · API · DESIGN REFERENCE</span>
           </div>
         </div>
       </article>
@@ -37,14 +37,14 @@ export function ShowcaseCompact({ isMobile, Link = MarketingLink }: ShowcaseComp
           <McpContextBridge />
         </div>
         <div className={styles.summary}>
-          <span>ADDED STRUCTURE</span>
-          <span>HIGHER CODE QUALITY · FASTER CONVERGENCE</span>
-          <span>MCP:CONNECT · DETERMINISTIC SCHEMAS</span>
+          <span>DESIGN CONTEXT</span>
+          <span>ASSUMPTIONS · ALTERNATIVES · TRADE-OFFS</span>
+          <span>MCP:CONNECT · STRUCTURED RESPONSES</span>
         </div>
       </article>
 
       <Link to="/capabilities" className={styles.exploreRow}>
-        <span>EXPLORE SYSTEM DESIGN DOCS</span>
+        <span>EXPLORE SDR CAPABILITIES</span>
         <span className={styles.exploreArrow} aria-hidden="true">
           →
         </span>

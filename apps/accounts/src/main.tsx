@@ -4,9 +4,11 @@ import { ClerkFailed, ClerkLoaded, ClerkLoading, ClerkProvider } from "@clerk/cl
 import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { AccountsShell } from "./components/AccountsShell";
+import { StatusPanel } from "./components/StatusPanel";
+import { appearance, localization } from "./lib/clerk-appearance";
 import { allowedRedirectOrigins, resolveDashboardUrl } from "./lib/redirect";
 import { routeTree } from "./routeTree.gen";
-import styles from "./routes/index.module.css";
 
 const router = createRouter({
   routeTree,
@@ -37,42 +39,35 @@ createRoot(rootElement).render(
         allowedRedirectOrigins={allowedRedirectOrigins()}
         signInFallbackRedirectUrl={dashboardUrl}
         signUpFallbackRedirectUrl={dashboardUrl}
-        appearance={{
-          variables: {
-            fontFamily: "var(--sdr-font-sans)",
-            colorPrimary: "var(--sdr-color-accent)",
-            colorPrimaryForeground: "var(--sdr-color-accent-contrast)",
-            colorBackground: "var(--sdr-color-surface)",
-            colorForeground: "var(--sdr-color-text)",
-            colorNeutral: "var(--sdr-color-text)",
-            colorMutedForeground: "var(--sdr-color-text-secondary)",
-            colorInput: "var(--sdr-color-bg)",
-            colorInputForeground: "var(--sdr-color-text)",
-            borderRadius: "var(--sdr-radius-md)",
-          },
-        }}
+        appearance={appearance}
+        localization={localization}
       >
         <ClerkLoading>
-          <main className={styles.main}>
-            <output>Loading SDR Accounts…</output>
-          </main>
+          <AccountsShell>
+            <StatusPanel title="SDR Accounts">
+              <output>Loading SDR Accounts…</output>
+            </StatusPanel>
+          </AccountsShell>
         </ClerkLoading>
         <ClerkFailed>
-          <main className={styles.main}>
-            <p role="alert">
-              Sign-in could not load. <a href={window.location.href}>Try again</a>
-            </p>
-          </main>
+          <AccountsShell>
+            <StatusPanel title="Sign-in could not load" error>
+              <a href={window.location.href}>Try again</a>
+            </StatusPanel>
+          </AccountsShell>
         </ClerkFailed>
         <ClerkLoaded>
           <RouterProvider router={router} />
         </ClerkLoaded>
       </ClerkProvider>
     ) : (
-      <main className={styles.main}>
-        <h1 className={styles.heading}>Sign-in is unavailable</h1>
-        {import.meta.env.DEV && <p>Set VITE_CLERK_PUBLISHABLE_KEY in the root .env.local file.</p>}
-      </main>
+      <AccountsShell>
+        <StatusPanel title="Sign-in is unavailable" error>
+          {import.meta.env.DEV && (
+            <p>Set VITE_CLERK_PUBLISHABLE_KEY in the root .env.local file.</p>
+          )}
+        </StatusPanel>
+      </AccountsShell>
     )}
   </StrictMode>,
 );

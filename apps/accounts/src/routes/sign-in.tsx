@@ -1,7 +1,7 @@
 import { SignIn } from "@clerk/clerk-react";
 import { createFileRoute } from "@tanstack/react-router";
+import { AccountLayout } from "../components/AccountLayout";
 import { authPageUrl, resolveDashboardUrl } from "../lib/redirect";
-import styles from "./index.module.css";
 
 export const Route = createFileRoute("/sign-in")({
   component: SignInPage,
@@ -12,13 +12,13 @@ function SignInPage() {
   const target = redirect_url ?? resolveDashboardUrl();
 
   return (
-    <div className={styles.authForm}>
+    <AccountLayout page="signIn">
       <SignIn
         routing="hash"
         signUpUrl={authPageUrl("/sign-up", redirect_url)}
         forceRedirectUrl={target}
         signUpForceRedirectUrl={target}
       />
-    </div>
+    </AccountLayout>
   );
 }

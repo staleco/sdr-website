@@ -1,0 +1,19 @@
+.status[data-bevel] {
+  width: min(100%, 27rem);
+  display: grid;
+  justify-items: center;
+  gap: var(--sdr-space-6);
+  padding: clamp(var(--sdr-space-6), 5vw, var(--sdr-space-10));
+  text-align: center;
+  overflow-wrap: anywhere;
+  border-radius: var(--sdr-radius-sm);
+  background: var(--sdr-color-auth-card);
+}
+
+.status h2 {
+  margin: 0;
+  font-size: var(--sdr-text-xl);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}

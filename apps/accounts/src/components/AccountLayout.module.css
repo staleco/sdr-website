@@ -1,0 +1,140 @@
+.landing,
+.auth {
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 44fr);
+  background-image: url("../assets/obsidian-studio-sheen-dark.svg");
+  background-position: 25% center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+html[data-theme="light"] .landing,
+html[data-theme="light"] .auth {
+  background-image: url("../assets/studio-daylight-beam-light.svg");
+  background-position: 60% center;
+}
+
+.editorial,
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sdr-space-8);
+}
+
+.editorial {
+  gap: var(--sdr-space-12);
+}
+
+.panel {
+  /* Let the studio lighting continue across the desktop divider. */
+  background-color: color-mix(in srgb, var(--sdr-color-surface) 70%, transparent);
+  border-left: 1px solid var(--sdr-color-border);
+}
+
+/* Size the Clerk mount as well as the card inside it. */
+.auth .panel > div {
+  width: min(100%, 27rem);
+}
+
+.landing {
+  --plate-bg: var(--sdr-color-bg);
+}
+
+.landing .editorial {
+  gap: var(--sdr-space-6);
+}
+
+.title {
+  width: min(100%, 37.5rem);
+  margin: 0;
+  font: 700 5.25rem / 1 var(--sdr-font-sans);
+  letter-spacing: -0.1875rem;
+}
+
+.record {
+  display: block;
+  font: italic 300 5.125rem / 0.94 var(--sdr-font-serif);
+  letter-spacing: -0.02em;
+}
+
+.record span {
+  color: var(--sdr-color-accent-ink);
+}
+
+@media (max-width: 69.99rem) {
+  .landing,
+  .auth {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--sdr-space-8) var(--sdr-space-6);
+    gap: var(--sdr-space-12);
+  }
+
+  .editorial,
+  .panel {
+    border: 0;
+    background-color: transparent;
+    padding: 0;
+  }
+
+  .title {
+    font-size: 4rem;
+    line-height: 1.03;
+  }
+
+  .record {
+    font-size: 4.25rem;
+    line-height: 1.03;
+  }
+
+  .auth {
+    background-color: var(--sdr-color-surface);
+    gap: var(--sdr-space-6);
+  }
+
+  .auth .editorial > :last-child {
+    display: none;
+  }
+
+  .auth .title {
+    text-align: center;
+    font-size: 2.625rem;
+    letter-spacing: -0.033em;
+  }
+
+  .auth .record {
+    display: inline;
+    font-size: 3rem;
+  }
+}
+
+@media (max-width: 37.5rem) {
+  .auth {
+    gap: var(--sdr-space-5);
+    padding: var(--sdr-space-5) var(--sdr-space-4);
+  }
+
+  .auth .title {
+    font-size: min(7.7vw, 1.875rem);
+    font-weight: 900;
+  }
+
+  .auth .record {
+    font-size: min(8.2vw, 2rem);
+  }
+
+  .landing .editorial {
+    gap: var(--sdr-space-4);
+  }
+
+  .title {
+    font-size: min(14vw, 3.375rem);
+  }
+
+  .record {
+    font-size: min(14.4vw, 3.5rem);
+  }
+}

@@ -1,3 +1,5 @@
+import favicon from "@staleco/sdr-style/brand-mark.svg";
+import { useMediaQuery } from "../use-media-query";
 import styles from "./SpecimenMosaicSection.module.css";
 import type { SpecimenElement } from "./SpecimenProps";
 import mosaicCardRing from "./assets/mosaic-card-ring.svg";
@@ -24,57 +26,57 @@ export interface SpecimenMosaicSectionProps {
   readonly Disc?: SpecimenElement;
 }
 
+function SpecimenCards() {
+  const compact = useMediaQuery("(max-width: 1023px)");
+  return (
+    <div className={styles.topRow}>
+      <div className={styles.glyphCircle} aria-hidden="true">
+        <img src={favicon} alt="" />
+      </div>
+
+      <article className={styles.barCard}>
+        <div className={styles.cardRing}>
+          <img className={styles.cardRingArt} src={mosaicCardRing} alt="" aria-hidden="true" />
+          <span className={styles.cardIndex}>1</span>
+        </div>
+        <div className={styles.cardCopy}>
+          <span className={styles.cardRole}>{compact ? "(DEVELOPERS)" : "(Developer)"}</span>
+          <h3 className={styles.cardTitle}>{compact && "1.1 "}Why a Heap?</h3>
+          <p className={styles.cardBody}>
+            {compact
+              ? "Frequent inserts and dispatches favor a binary heap for a priority queue."
+              : "Compare arrays and heaps for a priority queue. See why frequent inserts and dispatches favor a binary heap."}
+          </p>
+        </div>
+      </article>
+
+      <article className={styles.capsuleCard}>
+        <div className={styles.capsuleMark} aria-hidden="true">
+          <div className={styles.cardRing}>
+            <img className={styles.cardRingArt} src={mosaicCardRing} alt="" aria-hidden="true" />
+            <span className={styles.cardIndex}>2.1</span>
+          </div>
+          <div className={styles.capsuleSquare} />
+        </div>
+        <div className={styles.cardCopy}>
+          <span className={styles.cardRole}>{compact ? "(AI AGENTS)" : "(AI Agent)"}</span>
+          <h3 className={styles.cardTitle}>{compact && "2.1 "}When to Reconsider</h3>
+          <p className={styles.cardBody}>
+            {compact
+              ? "Ask your agent to flag frequent cancellations. They may change the design."
+              : "Give your agent the workload, assumptions, and trade-offs. Frequent cancellations may call for a different design."}
+          </p>
+        </div>
+      </article>
+    </div>
+  );
+}
+
 export function SpecimenMosaicSection({ Dial = "div", Disc = "div" }: SpecimenMosaicSectionProps) {
   return (
     <section className={styles.section} aria-label="SDR specimen mosaic">
       <div className={styles.inner}>
-        <div className={styles.topRow}>
-          <div className={styles.glyphCircle} aria-hidden="true">
-            <span className={styles.glyphDark} />
-            <span className={styles.glyphMint} />
-            <span className={styles.glyphPink} />
-            <span className={styles.glyphGold} />
-          </div>
-
-          <article className={styles.barCard}>
-            <div className={styles.cardRing}>
-              <img className={styles.cardRingArt} src={mosaicCardRing} alt="" aria-hidden="true" />
-              <span className={styles.cardIndex}>1</span>
-            </div>
-            <div className={styles.cardCopy}>
-              <span className={styles.cardRole}>(Developer)</span>
-              <h3 className={styles.cardTitle}>Instant Access</h3>
-              <p className={styles.cardBody}>
-                Systems programming, data structures, and algorithms queried at terminal speed—right
-                while you code.
-              </p>
-            </div>
-          </article>
-
-          <article className={styles.capsuleCard}>
-            <div className={styles.capsuleMark} aria-hidden="true">
-              <div className={styles.cardRing}>
-                <img
-                  className={styles.cardRingArt}
-                  src={mosaicCardRing}
-                  alt=""
-                  aria-hidden="true"
-                />
-                <span className={styles.cardIndex}>2.1</span>
-              </div>
-              <div className={styles.capsuleSquare} />
-            </div>
-            <div className={styles.cardCopy}>
-              <span className={styles.cardRole}>(AI Agent)</span>
-              <h3 className={styles.cardTitle}>Structured Context (MCP)</h3>
-              <p className={styles.cardBody}>
-                Injecting structured system design records eliminates guesswork—raising both
-                generation speed and code quality.
-              </p>
-            </div>
-          </article>
-        </div>
-
+        <SpecimenCards />
         <div className={styles.discsRow}>
           <Dial
             className={styles.precisionDial}
@@ -121,20 +123,25 @@ export function SpecimenMosaicSection({ Dial = "div", Disc = "div" }: SpecimenMo
             </div>
           </Dial>
 
-          <div
-            className={styles.agentDisc}
-            aria-label="System design record disc for AI agents in production"
-          >
+          <div className={styles.agentDisc}>
             <Disc className={styles.discFace}>
               <img className={styles.discHalftone} src={mosaicHalftone} alt="" aria-hidden="true" />
               <div className={styles.discTypeWrap}>
-                <span>RECORD A</span>
-                <span>SYSTEM DESIGN</span>
-                <span>ADDED STRUCTURE</span>
-                <span>INCREASES SPEED</span>
-                <span>AND CODE QUALITY</span>
-                <span>FOR AI AGENTS</span>
-                <span>IN PRODUCTION</span>
+                <span>
+                  RECORD A<br />
+                  DESIGN DECISION
+                  <br />
+                  PROBLEM
+                </span>
+                <span>
+                  CONSTRAINTS
+                  <br />
+                  ALTERNATIVES
+                  <br />
+                  EVIDENCE
+                  <br />
+                  TRADE-OFFS
+                </span>
               </div>
               <img className={styles.discHub} src={mosaicDiscHub} alt="" aria-hidden="true" />
             </Disc>

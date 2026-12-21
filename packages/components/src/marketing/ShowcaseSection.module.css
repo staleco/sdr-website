@@ -78,7 +78,7 @@
 .row {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 27.5rem);
+  grid-template-columns: minmax(0, 1fr) clamp(18rem, 25vw, 27.5rem);
   gap: 2rem;
   padding: 1.75rem 0;
   border-bottom: 1px solid var(--sdr-color-hairline);
@@ -90,6 +90,7 @@
 }
 
 .rowColLeft {
+  container-type: inline-size;
   position: relative;
   z-index: 2;
   display: flex;
@@ -108,7 +109,7 @@
 .devDisplayTitle {
   margin: 0;
   font-family: var(--sdr-font-serif);
-  font-size: clamp(3.25rem, 7.2vw, 6.875rem);
+  font-size: min(11.5cqw, 8.5rem);
   font-weight: 300;
   line-height: 0.96;
   letter-spacing: -0.03em;
