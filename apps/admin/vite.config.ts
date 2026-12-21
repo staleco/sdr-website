@@ -5,6 +5,7 @@ import react from "@vitejs/plugin-react";
 import { type PluginOption, defineConfig } from "vite";
 
 const BFF_ENV_KEYS = ["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY", "ADMIN_USER_IDS"] as const;
+const REQUIRED_BFF_ENV_KEYS = ["CLERK_SECRET_KEY", "ADMIN_USER_IDS"] as const;
 
 /**
  * `workerd` cannot run on older macOS releases, so dev falls back to serving the same Hono Worker
@@ -19,11 +20,13 @@ function devBff(): PluginOption {
     label: "sdr-admin-bff",
     entry: "./src/worker/index.ts",
     envKeys: BFF_ENV_KEYS,
+    requiredEnvKeys: REQUIRED_BFF_ENV_KEYS,
     reason: selection.reason,
   });
 }
 
 export default defineConfig(({ command }) => ({
+  envDir: "../..",
   plugins: [
     tanstackRouter({
       target: "react",

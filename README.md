@@ -35,15 +35,18 @@ pnpm test           # Run all workspace Vitest suites
 pnpm dev            # Run marketing (5173), accounts (5174), dashboard (5175), admin (5176) locally
 ```
 
-Copy [`.env.example`](.env.example) to local ignored env files (`.env.local` for browser `VITE_*`
-vars, `.dev.vars` for Worker secrets) before testing live Clerk authentication.
+Copy [`.env.example`](.env.example) to local ignored env files before testing live Clerk
+authentication. Root `.env.local` supplies browser `VITE_*` vars to all four apps (each app sets
+`envDir` to the monorepo root, and only `VITE_*` values are exposed to the client), while
+`apps/<app>/.dev.vars` holds Worker secrets.
 
 `pnpm dev` runs the `apps/dashboard` and `apps/admin` BFFs on `workerd` where the host supports it.
 On hosts below macOS `13.5`, where the `workerd` binary cannot load, both BFFs are served on Node
 through Vite middleware instead, reading `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, and
 `ADMIN_USER_IDS` from `apps/<app>/.dev.vars` or `.env.local`. Set `SDR_DEV_RUNTIME=workerd` or
 `SDR_DEV_RUNTIME=node` to choose explicitly. `pnpm build` always bundles the Cloudflare Workers
-runtime.
+runtime. Edits to `.env.local` or `.dev.vars` are picked up on the next request without restarting
+the dev server.
 
 ## Commits & Versioning (Commitizen Python)
 

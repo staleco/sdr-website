@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadDevVars, parseEnvFile } from "./dev-vars.ts";
+import { createEnvLoader, loadDevVars, parseEnvFile } from "./dev-vars.ts";
 
 describe("parseEnvFile", () => {
   it("parses comments, blank lines, export prefixes, and quoted values", () => {
@@ -78,5 +78,28 @@ describe("loadDevVars", () => {
         },
       }),
     ).rejects.toThrow("permission denied");
+  });
+});
+
+describe("createEnvLoader", () => {
+  it("caches until invalidated, then reloads from the files", async () => {
+    const contents: Record<string, string> = {
+      "/app/.dev.vars": "CLERK_SECRET_KEY=sk_test_first\n",
+    };
+    const loader = createEnvLoader({
+      files: ["/app/.dev.vars"],
+      keys: ["CLERK_SECRET_KEY"],
+      readFile: async (path) => contents[path] ?? "",
+    });
+
+    const first = await loader.load();
+    expect(first).toEqual({ CLERK_SECRET_KEY: "sk_test_first" });
+    await expect(loader.load()).resolves.toBe(first);
+
+    contents["/app/.dev.vars"] = "CLERK_SECRET_KEY=sk_test_second\n";
+    await expect(loader.load()).resolves.toEqual({ CLERK_SECRET_KEY: "sk_test_first" });
+
+    loader.invalidate();
+    await expect(loader.load()).resolves.toEqual({ CLERK_SECRET_KEY: "sk_test_second" });
   });
 });

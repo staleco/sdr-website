@@ -5,11 +5,20 @@ export {
   isApiRequest,
   type BffDispatcherOptions,
   type BffTarget,
+  type MissingEnvKeys,
   nodeBff,
   type NodeBffOptions,
+  partitionMissingEnvKeys,
   requestPathname,
 } from "./node-bff.ts";
-export { loadDevVars, parseEnvFile, type DevVars, type LoadDevVarsOptions } from "./dev-vars.ts";
+export {
+  createEnvLoader,
+  type DevVars,
+  type EnvLoader,
+  loadDevVars,
+  type LoadDevVarsOptions,
+  parseEnvFile,
+} from "./dev-vars.ts";
 export {
   darwinReleaseToMacOSVersion,
   type HostPlatform,

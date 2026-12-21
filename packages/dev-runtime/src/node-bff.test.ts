@@ -1,7 +1,12 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import type { DevVars } from "./dev-vars.ts";
-import { createBffDispatcher, isApiRequest, requestPathname } from "./node-bff.ts";
+import {
+  createBffDispatcher,
+  isApiRequest,
+  partitionMissingEnvKeys,
+  requestPathname,
+} from "./node-bff.ts";
 
 function createStubApp(): Hono {
   const app = new Hono();
@@ -23,6 +28,38 @@ describe("requestPathname", () => {
   it("strips query strings and tolerates missing urls", () => {
     expect(requestPathname("/api/me?expand=1")).toBe("/api/me");
     expect(requestPathname(undefined)).toBe("/");
+  });
+});
+
+describe("partitionMissingEnvKeys", () => {
+  it("separates required from optional missing keys", () => {
+    const missing = partitionMissingEnvKeys(
+      { CLERK_SECRET_KEY: "sk_test_runtime" },
+      ["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY", "ADMIN_USER_IDS"],
+      ["CLERK_SECRET_KEY", "ADMIN_USER_IDS"],
+    );
+
+    expect(missing).toEqual({
+      required: ["ADMIN_USER_IDS"],
+      optional: ["CLERK_PUBLISHABLE_KEY"],
+    });
+  });
+
+  it("treats every key as required when no subset is given", () => {
+    expect(partitionMissingEnvKeys({}, ["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY"])).toEqual({
+      required: ["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY"],
+      optional: [],
+    });
+  });
+
+  it("reports nothing missing when all keys have values", () => {
+    expect(
+      partitionMissingEnvKeys(
+        { ADMIN_USER_IDS: "user_admin_test" },
+        ["ADMIN_USER_IDS"],
+        ["ADMIN_USER_IDS"],
+      ),
+    ).toEqual({ required: [], optional: [] });
   });
 });
 

@@ -13,6 +13,25 @@ export interface LoadDevVarsOptions {
 
 export type DevVars = Record<string, string>;
 
+export interface EnvLoader {
+  load(): Promise<DevVars>;
+  invalidate(): void;
+}
+
+/** Memoized loader that can be invalidated so dev servers pick up env edits without restarting. */
+export function createEnvLoader(options: LoadDevVarsOptions): EnvLoader {
+  let cached: Promise<DevVars> | undefined;
+  return {
+    load() {
+      cached ??= loadDevVars(options);
+      return cached;
+    },
+    invalidate() {
+      cached = undefined;
+    },
+  };
+}
+
 const KEY_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 export function parseEnvFile(contents: string): DevVars {
