@@ -64,14 +64,20 @@
 }
 
 .cardRing {
+  position: relative;
   width: 8.25rem;
   height: 8.25rem;
-  border-radius: 999px;
-  border: 1px solid var(--sdr-paper-border);
   display: flex;
   align-items: center;
   padding-left: 0.85rem;
   flex-shrink: 0;
+}
+
+.cardRingArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .capsuleMark {
@@ -91,6 +97,7 @@
 }
 
 .cardIndex {
+  position: relative;
   font-family: var(--sdr-font-mono);
   font-size: 0.625rem;
   color: var(--sdr-gunmetal-deep);
@@ -139,11 +146,12 @@
   overflow: hidden;
 }
 
-.dialInnerRing {
+.dialRingArt {
   position: absolute;
-  inset: 16.5%;
-  border-radius: 999px;
-  border: 1px solid var(--sdr-paper-border);
+  top: 16.5%;
+  left: 16.5%;
+  width: 67%;
+  height: 67%;
 }
 
 .dialNum {
@@ -157,7 +165,6 @@
 
 .orbitDot {
   position: absolute;
-  border-radius: 999px;
   transform: translate(-50%, -50%);
 }
 
@@ -166,7 +173,6 @@
   left: 50%;
   width: 2.5rem;
   height: 2.5rem;
-  background: var(--sdr-gunmetal-deep);
 }
 
 .orbitMint {
@@ -174,7 +180,6 @@
   left: 83.5%;
   width: 1.375rem;
   height: 1.375rem;
-  background: var(--sdr-mint);
 }
 
 .orbitGold {
@@ -182,7 +187,6 @@
   left: 44%;
   width: 1.75rem;
   height: 1.75rem;
-  background: var(--sdr-gold);
 }
 
 .dialCenter {
@@ -232,9 +236,8 @@
 .discHalftone {
   position: absolute;
   inset: 0;
-  opacity: 0.14;
-  background-image: radial-gradient(var(--sdr-gunmetal-deep) 1px, transparent 1px);
-  background-size: 10px 10px;
+  width: 100%;
+  height: 100%;
 }
 
 .discTypeWrap {
@@ -256,21 +259,11 @@
 
 .discHub {
   position: absolute;
+  top: 34.5%;
+  left: 34.5%;
   width: 31%;
   height: 31%;
-  border-radius: 999px;
-  background: var(--sdr-gunmetal-deep);
   z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.discSpindle {
-  width: 18%;
-  height: 18%;
-  border-radius: 999px;
-  background: var(--sdr-paper-canvas);
 }
 
 .registrationRow {
@@ -283,30 +276,24 @@
 }
 
 .rulerPlate {
-  width: min(100%, 27.75rem);
+  position: relative;
+  width: min(100%, 26.25rem);
+  aspect-ratio: 420 / 42;
   background: var(--sdr-paper-white);
-  padding: 0.625rem 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
 }
 
-.checkerStrip {
-  display: grid;
-  grid-template-columns: repeat(16, 1fr);
-  height: 0.875rem;
-  border: 1px solid var(--sdr-gunmetal-deep);
-}
-
-.checkerDark {
-  background: var(--sdr-gunmetal-deep);
-}
-
-.checkerLight {
-  background: var(--sdr-paper-white);
+.checkerRuler {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .rulerLabels {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.1rem;
+  left: 0.25rem;
   display: flex;
   justify-content: space-between;
   font-family: var(--sdr-font-mono);

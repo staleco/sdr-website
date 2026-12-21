@@ -15,7 +15,7 @@ repository.
 | [`apps/dashboard`](apps/dashboard)             | `@staleco/sdr-dashboard`      | Authenticated user dashboard + thin Web-standard Hono BFF Worker (`/api/*`)       |
 | [`apps/admin`](apps/admin)                     | `@staleco/sdr-admin`          | Isolated internal admin portal + Admin Hono BFF Worker (`/api/admin/*`)           |
 | [`packages/style`](packages/style)             | `@staleco/sdr-style`          | SDR CSS custom-property tokens, base styles, brand mark, and theme helpers        |
-| [`packages/components`](packages/components)   | `@staleco/sdr-components`     | Shared React + CSS Module UI primitives built on `@staleco/sdr-style`             |
+| [`packages/components`](packages/components)   | `@staleco/sdr-components`     | Shared React primitives and a `/marketing` collection built on SDR styles          |
 | [`packages/api-client`](packages/api-client)   | `@staleco/sdr-api-client`     | Typed HTTP clients and shared DTOs for same-origin `/api/*` BFF calls             |
 
 ## Requirements

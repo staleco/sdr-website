@@ -1,7 +1,8 @@
-import { useTheme } from "@staleco/sdr-components";
-import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { buildAccountsHref } from "../lib/accounts-url";
+import { SplitTileAction } from "../components/SplitTileAction";
+import { useMediaQuery } from "../use-media-query";
+import { useTheme } from "../use-theme";
+import { MarketingLink, type NavigationProps } from "./MarketingLink";
 import styles from "./SiteHeader.module.css";
 
 interface DrawerNavItem {
@@ -13,12 +14,16 @@ interface DrawerNavItem {
   readonly active?: boolean;
 }
 
-export function SiteHeader() {
+export interface SiteHeaderProps extends NavigationProps {
+  readonly signInHref: string;
+}
+
+export function SiteHeader({ signInHref, Link = MarketingLink }: SiteHeaderProps) {
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
-  const signInHref = buildAccountsHref("/sign-in");
+  const isCompactNav = useMediaQuery("(max-width: 1023px)");
   const nextThemeLabel = theme === "light" ? "OBSIDIAN" : "PAPER";
-  const nextThemeFull = theme === "light" ? "OBSIDIAN DARK" : "ARCHIVAL PAPER";
+  const nextThemeFull = theme === "light" ? "OBSIDIAN DARK" : "PAPER LIGHT";
 
   useEffect(() => {
     if (!menuOpen) {
@@ -47,19 +52,14 @@ export function SiteHeader() {
   return (
     <header className={styles.header}>
       <nav className={styles.desktopNav} aria-label="Primary">
-        <Link to="/" activeOptions={{ exact: true, includeHash: true }} className={styles.cell}>
+        <Link to="/" className={styles.cell}>
           <span className={styles.activeDot} aria-hidden="true" />
           <span>HOME</span>
         </Link>
-        <Link
-          to="/"
-          hash="developers"
-          activeOptions={{ includeHash: true }}
-          className={styles.cell}
-        >
-          DEVELOPERS
+        <Link to="/" hash="developers" className={styles.cell}>
+          {isCompactNav ? "DEVS" : "DEVELOPERS"}
         </Link>
-        <Link to="/" hash="agents" activeOptions={{ includeHash: true }} className={styles.cell}>
+        <Link to="/" hash="agents" className={styles.cell}>
           AGENTS
         </Link>
         <Link to="/capabilities" className={styles.cell}>
@@ -68,12 +68,7 @@ export function SiteHeader() {
         <a href={signInHref} className={styles.cell}>
           SIGN IN
         </a>
-        <Link
-          to="/"
-          hash="waitlist"
-          activeOptions={{ includeHash: true }}
-          className={`${styles.cell} ${styles.waitlistCell}`}
-        >
+        <Link to="/" hash="waitlist" className={`${styles.cell} ${styles.waitlistCell}`}>
           WAITLIST
         </Link>
         <button
@@ -88,19 +83,13 @@ export function SiteHeader() {
       </nav>
 
       <div className={styles.mobileBar}>
-        <Link
-          to="/"
-          activeOptions={{ exact: true, includeHash: true }}
-          className={`${styles.mobileCell} ${styles.mobileBrand}`}
-          onClick={closeMenu}
-        >
+        <Link to="/" className={`${styles.mobileCell} ${styles.mobileBrand}`} onClick={closeMenu}>
           <span className={styles.activeDotSmall} aria-hidden="true" />
           <span>SDR</span>
         </Link>
         <Link
           to="/"
           hash="waitlist"
-          activeOptions={{ includeHash: true }}
           className={`${styles.mobileCell} ${styles.mobileWaitlist}`}
           onClick={closeMenu}
         >
@@ -132,7 +121,6 @@ export function SiteHeader() {
                   key={item.index}
                   to={item.to}
                   hash={item.hash}
-                  activeOptions={item.to === "/" ? { exact: true, includeHash: true } : undefined}
                   className={styles.drawerRow}
                   onClick={closeMenu}
                 >
@@ -172,18 +160,11 @@ export function SiteHeader() {
               </span>
             </button>
 
-            <Link
-              to="/"
-              hash="waitlist"
-              activeOptions={{ includeHash: true }}
-              className={styles.splitTileLink}
+            <SplitTileAction
+              label="Join Waitlist"
               onClick={closeMenu}
-            >
-              <span className={styles.splitTileIcon} aria-hidden="true">
-                →
-              </span>
-              <span>Join Waitlist</span>
-            </Link>
+              renderLink={(props) => <Link to="/" hash="waitlist" {...props} />}
+            />
 
             <p className={styles.drawerFootnote}>
               ACCESS: INVITE-ONLY &nbsp;·&nbsp; FREE TIER PLANNED

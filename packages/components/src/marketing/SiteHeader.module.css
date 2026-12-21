@@ -57,15 +57,15 @@
   width: 0.5625rem;
   height: 0.5625rem;
   border-radius: 999px;
-  background: var(--sdr-mint);
+  background: var(--sdr-color-text);
   flex-shrink: 0;
 }
 
 .activeDotSmall {
-  width: 0.4375rem;
-  height: 0.4375rem;
+  width: 0.625rem;
+  height: 0.625rem;
   border-radius: 999px;
-  background: var(--sdr-mint);
+  background: var(--sdr-color-text);
   flex-shrink: 0;
 }
 
@@ -73,7 +73,8 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 999px;
-  background: var(--sdr-color-text);
+  background: var(--sdr-color-swatch-dot-fill);
+  border: 1px solid var(--sdr-color-swatch-dot-ring);
   flex-shrink: 0;
 }
 
@@ -171,31 +172,6 @@
   font-weight: 500;
 }
 
-.splitTileLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.3125rem 1.125rem 0.3125rem 0.3125rem;
-  border-radius: 3px;
-  background: var(--sdr-color-button-bg);
-  color: var(--sdr-color-button-text);
-  font-family: var(--sdr-font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
-.splitTileIcon {
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 2px;
-  background: var(--sdr-mint);
-  color: var(--sdr-gunmetal-deep);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-}
-
 .drawerFootnote {
   margin: 0;
   font-family: var(--sdr-font-mono);
@@ -204,7 +180,41 @@
   color: var(--sdr-color-text-muted);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1023px) {
+  .desktopNav {
+    padding: 0.875rem 1.75rem 0.625rem;
+    gap: 0.75rem;
+  }
+
+  .cell {
+    gap: 0.5rem;
+    padding: 0 0 0.625rem;
+    border-bottom-color: var(--sdr-color-hairline-subtle);
+    font-size: 0.625rem;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+  }
+
+  .cell:first-child {
+    border-bottom-color: var(--sdr-color-hairline);
+    font-weight: 500;
+  }
+
+  .waitlistCell {
+    font-weight: 500;
+  }
+
+  .themeCell {
+    gap: 0.5rem;
+  }
+
+  .activeDot {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
+}
+
+@media (max-width: 639px) {
   .desktopNav {
     display: none;
   }

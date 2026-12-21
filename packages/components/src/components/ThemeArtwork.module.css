@@ -1,0 +1,7 @@
+html[data-theme="light"] .dark {
+  display: none;
+}
+
+html:not([data-theme="light"]) .light {
+  display: none;
+}

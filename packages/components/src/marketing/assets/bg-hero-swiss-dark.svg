@@ -1,0 +1,73 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1920" height="1729" viewBox="0 0 1920 1729" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="BG / Dark Swiss Grid &#38; Studio Light" filter="url(#filter0_n_0_50)">
+<g clip-path="url(#clip0_0_50)">
+<path id="Vector" d="M187.7 0H64V1729H187.7V0Z" fill="#ECECEC" fill-opacity="0.018"/>
+<path id="Vector_2" d="M64 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_3" d="M187.7 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_4" d="M339.4 0H215.7V1729H339.4V0Z" fill="#ECECEC" fill-opacity="0.018"/>
+<path id="Vector_5" d="M215.7 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_6" d="M339.3 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_7" d="M491 0H367.3V1729H491V0Z" fill="#ECECEC" fill-opacity="0.018"/>
+<path id="Vector_8" d="M367.3 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_9" d="M491 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_10" d="M642.7 0H519V1729H642.7V0Z" fill="#ECECEC" fill-opacity="0.018"/>
+<path id="Vector_11" d="M519 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_12" d="M642.7 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_13" d="M794.4 0H670.7V1729H794.4V0Z" fill="#ECECEC" fill-opacity="0.018"/>
+<path id="Vector_14" d="M670.7 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_15" d="M794.3 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_16" d="M946 0H822.3V1729H946V0Z" fill="#ECECEC" fill-opacity="0.018"/>
+<path id="Vector_17" d="M822.3 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_18" d="M946 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_19" d="M1097.7 0H974V1729H1097.7V0Z" fill="#ECECEC" fill-opacity="0.018"/>
+<path id="Vector_20" d="M974 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_21" d="M1097.7 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_22" d="M1249.4 0H1125.7V1729H1249.4V0Z" fill="#ECECEC" fill-opacity="0.018"/>
+<path id="Vector_23" d="M1125.7 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_24" d="M1249.3 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_25" d="M1401 0H1277.3V1729H1401V0Z" fill="#ECECEC" fill-opacity="0.018"/>
+<path id="Vector_26" d="M1277.3 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_27" d="M1401 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_28" d="M1552.7 0H1429V1729H1552.7V0Z" fill="#ECECEC" fill-opacity="0.018"/>
+<path id="Vector_29" d="M1429 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_30" d="M1552.7 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_31" d="M1704.4 0H1580.7V1729H1704.4V0Z" fill="#ECECEC" fill-opacity="0.018"/>
+<path id="Vector_32" d="M1580.7 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_33" d="M1704.3 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_34" d="M1856 0H1732.3V1729H1856V0Z" fill="#ECECEC" fill-opacity="0.018"/>
+<path id="Vector_35" d="M1732.3 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_36" d="M1856 0V1729" stroke="#ECECEC" stroke-opacity="0.055"/>
+<path id="Vector_37" d="M0 0H653L192 1729H0V0Z" fill="#8CD4B0" fill-opacity="0.032"/>
+<path id="Vector_38" d="M1190 0H1690L1152 1729H672L1190 0Z" fill="white" fill-opacity="0.024"/>
+<path id="Vector_39" d="M1690 0H1920V1729H1152L1690 0Z" fill="black" fill-opacity="0.22"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_n_0_50" x="0" y="0" width="1920" height="1729" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="1 1" stitchTiles="stitch" numOctaves="3" result="noise" seed="0" />
+<feColorMatrix in="noise" type="luminanceToAlpha" result="alphaNoise" />
+<feComponentTransfer in="alphaNoise" result="coloredNoise1">
+<feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 "/>
+</feComponentTransfer>
+<feComposite operator="in" in2="shape" in="coloredNoise1" result="noise1Clipped" />
+<feComponentTransfer in="alphaNoise" result="coloredNoise2">
+<feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 "/>
+</feComponentTransfer>
+<feComposite operator="in" in2="shape" in="coloredNoise2" result="noise2Clipped" />
+<feFlood flood-color="rgba(15, 15, 15, 0.06)" result="color1Flood" />
+<feComposite operator="in" in2="noise1Clipped" in="color1Flood" result="color1" />
+<feFlood flood-color="rgba(255, 255, 255, 0.05)" result="color2Flood" />
+<feComposite operator="in" in2="noise2Clipped" in="color2Flood" result="color2" />
+<feMerge result="effect1_noise_0_50">
+<feMergeNode in="shape" />
+<feMergeNode in="color1" />
+<feMergeNode in="color2" />
+</feMerge>
+</filter>
+<clipPath id="clip0_0_50">
+<rect width="1920" height="1729" fill="white"/>
+</clipPath>
+</defs>
+</svg>

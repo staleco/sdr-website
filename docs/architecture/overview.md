@@ -26,9 +26,11 @@ repository.
   authorization, intended to sit behind Cloudflare Access at the edge.
 - **`packages/style`:** Framework-agnostic SDR CSS custom-property tokens (`--sdr-*`), base
   styles, locked brand mark SVG, and pure DOM theme helpers. Zero React, Clerk, or API dependencies.
-- **`packages/components`:** Shared React + CSS Module UI primitives (`BrandMark`, `Button`,
-  `LinkButton`, `Card`, `Pill`, `ThemeToggle`, `useTheme`) built on `packages/style`. Independent
-  of Clerk and `packages/api-client`.
+- **`packages/components`:** Shared React + CSS Module UI primitives built on `packages/style`.
+  The separate [`@staleco/sdr-components/marketing`](../../packages/components/src/marketing)
+  entry point owns the header, footer, homepage sections, and artwork. The marketing app supplies
+  router links, animations, account URLs, and waitlist state. Neither entry point depends on
+  app code, Clerk, or `packages/api-client`.
 - **`packages/api-client`:** Shared DTOs, `ApiError`, `createApiClient()` (for `apps/dashboard`),
   and `createAdminApiClient()` (for `apps/admin`) targeting same-origin `/api/*` endpoints.
 

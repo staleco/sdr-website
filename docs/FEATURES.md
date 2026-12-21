@@ -20,7 +20,7 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/ac
 
 - [x] Static React + Vite + TanStack Router marketing shell decoupled from Clerk and BFF
 - [x] Obsidian Dark & Archival Paper Light token system (`packages/style`) and primitives (`packages/components`)
-- [ ] Redesigned Signal-A × Format × Illoca homepage (`Website - Home` Figma sync) with Light/Dark parity
+- [x] Redesigned Signal-A × Format × Illoca homepage (`Website - Home` Figma sync) with Light/Dark parity
 - [ ] Early-access waitlist capture flow (invite-only status + planned free-tier messaging)
 - [ ] Public capabilities & documentation handoff links (`Docs ↗`, `Sign In` via `VITE_ACCOUNTS_URL`)
 

@@ -1,0 +1,313 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--sdr-color-bg);
+  color: var(--sdr-color-text);
+  padding: 3rem 2.5rem 5.5rem;
+}
+
+.bgArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  max-width: 85rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.topMetaRow {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 8% 3rem;
+}
+
+.metaCoords {
+  width: 13.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-family: var(--sdr-font-mono);
+  font-size: 0.75rem;
+  font-weight: 300;
+}
+
+.metaLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.metaAccent {
+  color: var(--sdr-color-accent-ink);
+  font-weight: 500;
+}
+
+.metaMuted {
+  color: var(--sdr-color-text-muted);
+}
+
+.microTag {
+  margin: 0 0 1.75rem;
+  font-family: var(--sdr-font-sans);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.displayStatement {
+  margin: 0;
+  width: 100%;
+  max-width: 71rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.displayLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+}
+
+.mobileLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.signalDot {
+  width: clamp(1.35rem, 2.8vw, 2.5rem);
+  height: clamp(1.35rem, 2.8vw, 2.5rem);
+  border-radius: 999px;
+  background: var(--sdr-mint);
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.serifWord {
+  font-family: var(--sdr-font-serif);
+  font-weight: 300;
+  font-size: clamp(2.5rem, 5.6vw, 5.125rem);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+}
+
+.blackWord {
+  font-family: var(--sdr-font-sans);
+  font-weight: 900;
+  font-size: clamp(2rem, 4.4vw, 4rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.subManifesto {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem 2.75rem;
+  padding: 3.25rem 0 3.75rem;
+  font-family: var(--sdr-font-sans);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.subCol {
+  width: min(100%, 18.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.subRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding-bottom: 4rem;
+}
+
+.statusRibbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  background: var(--sdr-gunmetal-deep);
+  border: 1px solid var(--sdr-gunmetal-deep);
+  color: var(--sdr-silver-light);
+  font-family: var(--sdr-font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  white-space: nowrap;
+}
+
+.liveDot {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 999px;
+  background: var(--sdr-mint);
+  flex-shrink: 0;
+}
+
+.ribbonDivider {
+  width: 1px;
+  height: 0.75rem;
+  background: rgba(236, 236, 236, 0.25);
+}
+
+.ribbonMint {
+  color: var(--sdr-mint);
+  font-weight: 400;
+}
+
+.compactMetaRow {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--sdr-font-mono);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.compactBrand {
+  font-size: 0.75rem;
+}
+
+.compactMeta {
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--sdr-color-text-muted);
+}
+
+.heroDescription {
+  margin: 0;
+  width: 100%;
+  font-family: var(--sdr-font-sans);
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+  text-align: center;
+  color: var(--sdr-color-text-secondary);
+}
+
+@media (max-width: 1023px) {
+  .hero {
+    padding: 2.25rem 1.75rem 4rem;
+  }
+
+  .inner {
+    gap: 2rem;
+  }
+
+  .displayStatement {
+    max-width: none;
+    padding: 0 3rem;
+    gap: 0.625rem;
+  }
+
+  .serifWord {
+    font-size: 2.625rem;
+    line-height: 2.875rem;
+    letter-spacing: -0.01em;
+  }
+
+  .blackWord {
+    font-size: 2.125rem;
+    line-height: 2.875rem;
+  }
+
+  .signalDot {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .ctaRow {
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .hero {
+    padding: 1.75rem 1.25rem 3rem;
+  }
+
+  .inner {
+    gap: 1.5rem;
+  }
+
+  .compactBrand {
+    font-size: 0.625rem;
+  }
+
+  .compactMeta {
+    font-size: 0.5625rem;
+  }
+
+  .displayStatement {
+    padding: 0;
+    gap: 0.375rem;
+  }
+
+  .displayStatementMobile {
+    align-items: flex-start;
+  }
+
+  .serifWord {
+    font-size: 2.25rem;
+    line-height: 2.25rem;
+  }
+
+  .blackWord {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+  }
+
+  .signalDot {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .heroDescription {
+    font-size: 0.8125rem;
+    line-height: 1.1875rem;
+    text-align: left;
+  }
+
+  .ctaRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.625rem;
+  }
+
+  .statusRibbon {
+    gap: 0.69rem;
+    padding: 0.575rem 0.805rem;
+    font-size: 0.575rem;
+  }
+}

@@ -1,10 +1,19 @@
+import {
+  HeroSection,
+  IndexSection,
+  ManifestoSection,
+  ShowcaseSection,
+  SpecimenMosaicSection,
+} from "@staleco/sdr-components/marketing";
 import { createFileRoute } from "@tanstack/react-router";
 import { MotionConfig } from "motion/react";
-import { HeroSection } from "../components/home/HeroSection";
-import { IndexSection } from "../components/home/IndexSection";
-import { ManifestoSection } from "../components/home/ManifestoSection";
-import { ShowcaseSection } from "../components/home/ShowcaseSection";
-import { SpecimenMosaicSection } from "../components/home/SpecimenMosaicSection";
+import { MarketingLink } from "../components/MarketingLink";
+import {
+  AnimatedDial,
+  AnimatedDisc,
+  AnimatedPlate,
+  useHomeReveals,
+} from "../components/home/animations";
 import styles from "./index.module.css";
 
 export const Route = createFileRoute("/")({
@@ -12,13 +21,14 @@ export const Route = createFileRoute("/")({
 });
 
 export function MarketingHomePage() {
+  const { hero, manifesto } = useHomeReveals();
   return (
     <MotionConfig reducedMotion="user">
       <div className={styles.page}>
-        <HeroSection />
-        <ShowcaseSection />
-        <SpecimenMosaicSection />
-        <ManifestoSection />
+        <HeroSection ref={hero} />
+        <ShowcaseSection Link={MarketingLink} Plate={AnimatedPlate} />
+        <SpecimenMosaicSection Dial={AnimatedDial} Disc={AnimatedDisc} />
+        <ManifestoSection ref={manifesto} />
         <IndexSection />
       </div>
     </MotionConfig>

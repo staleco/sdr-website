@@ -6,13 +6,13 @@
   padding: 0 2.5rem;
 }
 
-.mmGridBg {
+.bgArt {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
   pointer-events: none;
-  background-image: linear-gradient(to right, var(--sdr-color-mm-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--sdr-color-mm-grid) 1px, transparent 1px);
-  background-size: 24px 24px;
 }
 
 .inner {
@@ -34,19 +34,20 @@
   align-items: center;
   gap: 0.625rem;
   font-family: var(--sdr-font-mono);
+  white-space: nowrap;
 }
 
 .folderTabIndex {
   font-size: 0.6875rem;
   font-weight: 600;
-  color: var(--sdr-color-accent-ink);
+  color: var(--sdr-mint-ink);
 }
 
 .folderTabLabel {
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.06em;
-  color: var(--sdr-color-text);
+  color: var(--sdr-gunmetal-deep);
 }
 
 .headerRow {
@@ -139,8 +140,6 @@
   left: 2.1875rem;
   width: 13.125rem;
   height: 13.125rem;
-  border-radius: 999px;
-  border: 1px solid rgba(24, 24, 24, 0.25);
 }
 
 .plateVerticalTag {
@@ -167,6 +166,20 @@
   font-size: 0.625rem;
   font-weight: 500;
   letter-spacing: 0.05em;
+}
+
+html:not([data-theme="light"]) .specimenPlate {
+  background: var(--sdr-gunmetal-deep);
+  border: 1px solid var(--sdr-gunmetal);
+}
+
+html:not([data-theme="light"]) .plateFooter {
+  background: var(--sdr-mint);
+  color: var(--sdr-gunmetal-deep);
+}
+
+html:not([data-theme="light"]) .plateVerticalTag {
+  color: rgba(236, 236, 236, 0.28);
 }
 
 .rowColMeta {
@@ -200,71 +213,6 @@
   line-height: 1.45;
 }
 
-.mcpBridge {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.625rem 0.75rem;
-  background: var(--sdr-gunmetal-deep);
-  border: 1px solid var(--sdr-gunmetal);
-  width: fit-content;
-  font-family: var(--sdr-font-mono);
-}
-
-.bridgeNode {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid rgba(236, 236, 236, 0.16);
-  color: var(--sdr-silver-light);
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-}
-
-.bridgeCode {
-  color: var(--sdr-pink);
-}
-
-.bridgeArrow {
-  color: var(--sdr-silver);
-  font-size: 0.75rem;
-}
-
-.bridgeCenter {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.4375rem 0.875rem;
-  background: rgba(140, 212, 176, 0.12);
-  border: 1px solid var(--sdr-mint);
-}
-
-.bridgeDot {
-  width: 0.4375rem;
-  height: 0.4375rem;
-  border-radius: 999px;
-  background: var(--sdr-mint);
-}
-
-.bridgeCenterText {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  line-height: 1.2;
-}
-
-.bridgeCenterText strong {
-  color: var(--sdr-mint);
-  font-size: 0.625rem;
-  letter-spacing: 0.1em;
-}
-
-.bridgeCenterText small {
-  color: var(--sdr-silver);
-  font-size: 0.5rem;
-  letter-spacing: 0.08em;
-}
-
 .exploreRow {
   display: flex;
   align-items: center;
@@ -288,33 +236,44 @@
   font-weight: 500;
 }
 
-@media (max-width: 1120px) {
-  .indentedBody {
-    padding-left: 0;
+@media (max-width: 1023px) {
+  .section {
+    margin-top: 6.25rem;
+    padding: 0 1.75rem;
   }
 
-  .row {
-    grid-template-columns: 1fr;
-    min-height: auto;
+  .inner {
+    padding-top: 2.75rem;
   }
 
-  .specimenPlate {
-    position: relative;
-    top: 0;
-    left: 0;
-    width: 100%;
-    max-width: 22rem;
-    height: 15rem;
-  }
-
-  .plateFooter {
-    height: 4.5rem;
+  .folderTab {
+    top: -2.75rem;
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 639px) {
   .section {
-    margin-top: 5rem;
+    margin-top: 4.5rem;
     padding: 0 1.25rem;
+  }
+
+  .inner {
+    padding-top: 2.25rem;
+  }
+
+  .folderTab {
+    top: -2.25rem;
+    height: 2.25rem;
+    padding: 0 1.25rem 0 1rem;
+    gap: 0.5rem;
+    border-radius: 3px 10px 0 0;
+  }
+
+  .folderTabIndex {
+    font-size: 0.5625rem;
+  }
+
+  .folderTabLabel {
+    font-size: 0.615rem;
   }
 }

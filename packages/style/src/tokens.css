@@ -17,6 +17,7 @@
   --sdr-gunmetal-elevated: #2c2c2c;
   --sdr-gunmetal: #414141;
   --sdr-silver: #b8b8b8;
+  --sdr-silver-muted: #8a8a8a;
   --sdr-silver-light: #ececec;
 
   /* Raw light archival paper foundation */
@@ -42,17 +43,19 @@
   --sdr-color-surface: var(--sdr-gunmetal-surface);
   --sdr-color-surface-elevated: var(--sdr-gunmetal-elevated);
   --sdr-color-border: var(--sdr-gunmetal);
-  --sdr-color-hairline: rgba(236, 236, 236, 0.85);
-  --sdr-color-hairline-subtle: rgba(236, 236, 236, 0.22);
+  --sdr-color-hairline: var(--sdr-silver-light);
+  --sdr-color-hairline-subtle: rgba(236, 236, 236, 0.25);
   --sdr-color-grid-line: rgba(65, 65, 65, 0.35);
   --sdr-color-mm-grid: rgba(236, 236, 236, 0.06);
   --sdr-color-studio-beam: rgba(255, 255, 255, 0.045);
-  --sdr-color-folder-tab: var(--sdr-folder-tab-dark);
+  --sdr-color-folder-tab: var(--sdr-folder-tab);
   --sdr-color-text: var(--sdr-silver-light);
   --sdr-color-text-secondary: var(--sdr-silver);
-  --sdr-color-text-muted: var(--sdr-silver);
-  --sdr-color-button-bg: var(--sdr-paper-canvas);
-  --sdr-color-button-text: var(--sdr-gunmetal-deep);
+  --sdr-color-text-muted: var(--sdr-silver-muted);
+  --sdr-color-button-bg: var(--sdr-gunmetal-deep);
+  --sdr-color-button-text: var(--sdr-paper-canvas);
+  --sdr-color-swatch-dot-fill: var(--sdr-paper-canvas);
+  --sdr-color-swatch-dot-ring: #666666;
 
   --sdr-color-accent: var(--sdr-mint);
   --sdr-color-accent-hover: #9ee0bf;
@@ -120,6 +123,8 @@
   --sdr-color-text-muted: var(--sdr-paper-ink-muted);
   --sdr-color-button-bg: var(--sdr-gunmetal-deep);
   --sdr-color-button-text: var(--sdr-paper-canvas);
+  --sdr-color-swatch-dot-fill: var(--sdr-gunmetal-deep);
+  --sdr-color-swatch-dot-ring: #8c877d;
 
   --sdr-color-accent: var(--sdr-mint);
   --sdr-color-accent-hover: #7bc7a1;

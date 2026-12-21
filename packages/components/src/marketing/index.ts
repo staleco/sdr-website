@@ -1,0 +1,13 @@
+export { HeroSection, type HeroSectionProps } from "./HeroSection";
+export { HeroStage, type HeroStageProps } from "./HeroStage";
+export { IndexSection } from "./IndexSection";
+export { ManifestoSection, type ManifestoSectionProps } from "./ManifestoSection";
+export type { MarketingLinkProps } from "./MarketingLink";
+export { McpContextBridge } from "./McpContextBridge";
+export { ShowcaseCompact, type ShowcaseCompactProps } from "./ShowcaseCompact";
+export { ShowcaseSection, type ShowcaseSectionProps } from "./ShowcaseSection";
+export { SiteFooter, type SiteFooterProps } from "./SiteFooter";
+export { SiteFooterMarquee } from "./SiteFooterMarquee";
+export { SiteHeader, type SiteHeaderProps } from "./SiteHeader";
+export { SpecimenMosaicSection, type SpecimenMosaicSectionProps } from "./SpecimenMosaicSection";
+export type { SpecimenProps } from "./SpecimenProps";

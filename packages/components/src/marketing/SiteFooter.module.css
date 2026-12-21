@@ -67,6 +67,10 @@
   letter-spacing: -0.02em;
 }
 
+.brandSuffix {
+  display: none;
+}
+
 .navSummaryCol {
   display: flex;
   flex-direction: column;
@@ -165,43 +169,6 @@
   gap: 1rem;
 }
 
-.submitButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.3125rem 1.125rem 0.3125rem 0.3125rem;
-  border: 0;
-  border-radius: 3px;
-  background: var(--sdr-color-button-bg);
-  color: var(--sdr-color-button-text);
-  font-family: var(--sdr-font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: transform 140ms ease, opacity 140ms ease;
-}
-
-.submitButton:hover {
-  opacity: 0.9;
-}
-
-.submitButton:focus-visible {
-  outline: 2px solid var(--sdr-color-accent);
-  outline-offset: 2px;
-}
-
-.submitTile {
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 2px;
-  background: var(--sdr-mint);
-  color: var(--sdr-gunmetal-deep);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-}
-
 .feedbackError {
   margin: 0;
   font-family: var(--sdr-font-mono);
@@ -228,107 +195,136 @@
   border: 0;
 }
 
-.marquee {
-  overflow: hidden;
-  padding: 1.125rem 0;
-}
-
-.marqueeTrack {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 28s linear infinite;
-}
-
-.marqueeGroup {
-  display: flex;
-  align-items: center;
-  gap: 2.75rem;
-  padding-right: 2.75rem;
-  white-space: nowrap;
-}
-
-.marqueeSans {
-  font-family: var(--sdr-font-sans);
-  font-size: clamp(3rem, 6.6vw, 6rem);
-  font-weight: 400;
-  line-height: 0.92;
-  letter-spacing: -0.03em;
-}
-
-.marqueeSerif {
-  font-family: var(--sdr-font-serif);
-  font-size: clamp(3.25rem, 7vw, 6.375rem);
-  font-weight: 300;
-  line-height: 0.9;
-  letter-spacing: -0.03em;
-}
-
-.marqueeItalic {
-  font-family: var(--sdr-font-serif);
-  font-style: italic;
-  font-size: clamp(3.25rem, 7vw, 6.375rem);
-  font-weight: 300;
-  line-height: 0.9;
-  letter-spacing: -0.02em;
-}
-
-.marqueeTagMint {
-  font-family: var(--sdr-font-sans);
-  font-size: 1.375rem;
-  font-weight: 700;
-  color: var(--sdr-color-accent-ink);
-}
-
-.marqueeTagPink {
-  font-family: var(--sdr-font-sans);
-  font-size: 1.375rem;
-  font-weight: 700;
-  color: var(--sdr-color-pink-ink);
-}
-
-@keyframes marqueeScroll {
-  from {
-    transform: translateX(0);
+@media (max-width: 1023px) {
+  .microBar {
+    padding: 0.875rem 1.75rem 0.75rem;
   }
-  to {
-    transform: translateX(-50%);
-  }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .marqueeTrack {
-    animation: none;
+  .ruleWrap {
+    padding: 0 1.75rem;
   }
-}
 
-@media (max-width: 1024px) {
+  .marqueeRule {
+    display: none;
+  }
+
   .columns {
-    grid-template-columns: 1fr;
-    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr) 18.75rem;
+    grid-template-areas:
+      "brand waitlist"
+      "nav waitlist"
+      "summary waitlist";
+    column-gap: 1.5rem;
+    row-gap: 0.625rem;
+    align-items: start;
+    padding: 1.75rem 1.75rem 2rem;
+  }
+
+  .brandCol,
+  .navSummaryCol {
+    display: contents;
+  }
+
+  .wordmark {
+    grid-area: brand;
+    font-size: 0.9375rem;
+  }
+
+  .brandSuffix {
+    display: inline;
+  }
+
+  .navGrid {
+    grid-area: nav;
+    gap: 0.25rem 0;
   }
 
   .navGroup {
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+    min-width: 0;
+  }
+
+  .navLink {
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  .navLink::after {
+    content: "·";
+    margin: 0 0.55rem;
+    color: var(--sdr-color-text-muted);
+  }
+
+  .navGroup:last-child .navLink:last-child::after {
+    content: none;
   }
 
   .summaryCopy {
+    grid-area: summary;
+    max-width: 21.25rem;
     text-indent: 0;
+    font-size: 0.6875rem;
+    font-weight: 300;
+    line-height: 1.38;
+    color: var(--sdr-color-text);
+  }
+
+  .waitlistCol {
+    grid-area: waitlist;
+    width: 18.75rem;
+  }
+
+  .waitlistForm {
+    height: auto;
+    gap: 0.75rem;
+  }
+
+  .waitlistHeading {
+    font-size: 0.8125rem;
+  }
+
+  .emailInput {
+    font-size: 0.8125rem;
   }
 
   .waitlistNote {
-    text-align: left;
+    display: none;
   }
 }
 
-@media (max-width: 768px) {
-  .microBar,
-  .ruleWrap,
-  .columns {
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
+@media (max-width: 639px) {
+  .microBar {
+    padding: 0.875rem 1.25rem 0.75rem;
   }
 
-  .microRight {
-    gap: 1rem;
+  .microLink {
+    display: none;
+  }
+
+  .ruleWrap {
+    padding: 0 1.25rem;
+  }
+
+  .columns {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "brand"
+      "nav"
+      "summary"
+      "waitlist";
+    row-gap: 0.625rem;
+    padding: 1.75rem 1.25rem 2rem;
+  }
+
+  .waitlistCol {
+    width: 100%;
+    margin-top: 0.25rem;
+  }
+
+  .navLink {
+    font-size: 0.5625rem;
   }
 }

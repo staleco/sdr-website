@@ -1,0 +1,33 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="420" height="42" viewBox="0 0 420 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Checker Ruler" clip-path="url(#clip0_0_897)">
+<path id="Vector" d="M20 0H0V12H20V0Z" fill="#181818" stroke="#181818"/>
+<path id="Vector_2" d="M40 0H20V12H40V0Z" fill="white" stroke="#181818"/>
+<path id="Vector_3" d="M60 0H40V12H60V0Z" fill="#181818" stroke="#181818"/>
+<path id="Vector_4" d="M80 0H60V12H80V0Z" fill="white" stroke="#181818"/>
+<path id="Vector_5" d="M100 0H80V12H100V0Z" fill="#181818" stroke="#181818"/>
+<path id="Vector_6" d="M120 0H100V12H120V0Z" fill="white" stroke="#181818"/>
+<path id="Vector_7" d="M140 0H120V12H140V0Z" fill="#181818" stroke="#181818"/>
+<path id="Vector_8" d="M160 0H140V12H160V0Z" fill="white" stroke="#181818"/>
+<path id="Vector_9" d="M180 0H160V12H180V0Z" fill="#181818" stroke="#181818"/>
+<path id="Vector_10" d="M200 0H180V12H200V0Z" fill="white" stroke="#181818"/>
+<path id="Vector_11" d="M220 0H200V12H220V0Z" fill="#181818" stroke="#181818"/>
+<path id="Vector_12" d="M240 0H220V12H240V0Z" fill="white" stroke="#181818"/>
+<path id="Vector_13" d="M260 0H240V12H260V0Z" fill="#181818" stroke="#181818"/>
+<path id="Vector_14" d="M280 0H260V12H280V0Z" fill="white" stroke="#181818"/>
+<path id="Vector_15" d="M300 0H280V12H300V0Z" fill="#181818" stroke="#181818"/>
+<path id="Vector_16" d="M320 0H300V12H320V0Z" fill="white" stroke="#181818"/>
+<path id="Vector_17" d="M340 0H320V12H340V0Z" fill="#181818" stroke="#181818"/>
+<path id="Vector_18" d="M360 0H340V12H360V0Z" fill="white" stroke="#181818"/>
+<path id="Vector_19" d="M380 0H360V12H380V0Z" fill="#181818" stroke="#181818"/>
+<path id="Vector_20" d="M400 0H380V12H400V0Z" fill="white" stroke="#181818"/>
+<path id="Vector_21" d="M420 0H400V12H420V0Z" fill="#181818" stroke="#181818"/>
+<path id="Vector_22" d="M0 12V24" stroke="#181818"/>
+<path id="Vector_23" d="M210 12V24" stroke="#181818"/>
+<path id="Vector_24" d="M419.5 12V24" stroke="#181818"/>
+</g>
+<defs>
+<clipPath id="clip0_0_897">
+<rect width="420" height="42" fill="white"/>
+</clipPath>
+</defs>
+</svg>

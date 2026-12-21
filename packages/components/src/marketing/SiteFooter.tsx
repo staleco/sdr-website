@@ -1,27 +1,24 @@
-import { Link } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
-import { buildAccountsHref } from "../lib/accounts-url";
+import { SplitTileAction } from "../components/SplitTileAction";
+import { MarketingLink, type NavigationProps } from "./MarketingLink";
 import styles from "./SiteFooter.module.css";
+import { SiteFooterMarquee } from "./SiteFooterMarquee";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export interface SiteFooterProps extends NavigationProps {
+  readonly signInHref: string;
+  readonly email: string;
+  readonly status: "idle" | "error" | "submitted";
+  readonly onEmailChange: (email: string) => void;
+  readonly onSubmit: () => void;
+}
 
-const MARQUEE_REPEATS = [0, 1] as const;
-
-export function SiteFooter() {
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "error" | "submitted">("idle");
-  const signInHref = buildAccountsHref("/sign-in");
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmed = email.trim();
-    if (!EMAIL_PATTERN.test(trimmed)) {
-      setStatus("error");
-      return;
-    }
-    setStatus("submitted");
-  };
-
+export function SiteFooter({
+  signInHref,
+  Link = MarketingLink,
+  email,
+  status,
+  onEmailChange,
+  onSubmit,
+}: SiteFooterProps) {
   return (
     <footer id="waitlist" className={styles.footer}>
       <div className={styles.microBar}>
@@ -43,6 +40,7 @@ export function SiteFooter() {
         <div className={styles.brandCol}>
           <Link to="/" className={styles.wordmark}>
             SDR
+            <span className={styles.brandSuffix}> · STALE CO.</span>
           </Link>
         </div>
 
@@ -76,7 +74,14 @@ export function SiteFooter() {
         </div>
 
         <div className={styles.waitlistCol}>
-          <form className={styles.waitlistForm} onSubmit={handleSubmit} noValidate>
+          <form
+            className={styles.waitlistForm}
+            onSubmit={(event) => {
+              event.preventDefault();
+              onSubmit();
+            }}
+            noValidate
+          >
             <h2 className={styles.waitlistHeading}>JOIN THE EARLY ACCESS WAITLIST</h2>
 
             <div className={styles.inputRow}>
@@ -90,12 +95,7 @@ export function SiteFooter() {
                 autoComplete="email"
                 placeholder="YOU@COMPANY.COM"
                 value={email}
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                  if (status !== "idle") {
-                    setStatus("idle");
-                  }
-                }}
+                onChange={(event) => onEmailChange(event.target.value)}
                 aria-invalid={status === "error"}
                 className={styles.emailInput}
               />
@@ -107,12 +107,7 @@ export function SiteFooter() {
             </p>
 
             <div className={styles.submitRow}>
-              <button type="submit" className={styles.submitButton}>
-                <span className={styles.submitTile} aria-hidden="true">
-                  →
-                </span>
-                <span>Request Access</span>
-              </button>
+              <SplitTileAction type="submit" label="Request Access" />
 
               {status === "error" ? (
                 <p role="alert" className={styles.feedbackError}>
@@ -130,23 +125,11 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className={styles.ruleWrap}>
+      <div className={`${styles.ruleWrap} ${styles.marqueeRule}`}>
         <div className={styles.solidRule} />
       </div>
 
-      <div className={styles.marquee} aria-hidden="true">
-        <div className={styles.marqueeTrack}>
-          {MARQUEE_REPEATS.map((repeat) => (
-            <div key={repeat} className={styles.marqueeGroup}>
-              <span className={styles.marqueeSans}>SDR</span>
-              <span className={styles.marqueeTagMint}>S—D—R</span>
-              <span className={styles.marqueeSerif}>SYSTEM DESIGN</span>
-              <span className={styles.marqueeTagPink}>S—D—R</span>
-              <span className={styles.marqueeItalic}>Record</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      <SiteFooterMarquee />
     </footer>
   );
 }
