@@ -1,7 +1,7 @@
 # Working in SDR Website
 
-SDR Website is Stale Co.'s client monorepo for SDR (Systems & Data Reference)—hosting the public
-marketing site and the authenticated user accounts portal (Clerk sessions, SDR API key management,
+SDR Website is Stale Co.'s client monorepo for [SDR (System Design Record)](docs/what-is-sdr.md).
+It hosts the public marketing site and the accounts portal (Clerk sessions, SDR API key management,
 scopes, and usage telemetry). Work in this checkout. The GitHub owner is `staleco`. The private
 root package name `@staleco/sdr-web` is independent of repository ownership. Use relative links.
 
@@ -116,6 +116,11 @@ specific explicit authorization. The Git restrictions below always apply.
   unapproved plan. If `full` conflicts with `fast` or `skip verification`, clarify before acting.
 
 ### Draft a commit message
+
+## Delegation Rules
+- When a user message begins with `draft` (such as `draft`, `draft staged`, or `draft focus on auth`), do not inspect git or write the message yourself. Immediately delegate the full prompt to the `commit-drafter` subagent.
+
+### When subagent not available
 
 When the message begins with `draft`, inspect `git status`, `git diff` and `git diff --cached`.
 Account for relevant untracked files. Treat additional text as context. Return the draft in one

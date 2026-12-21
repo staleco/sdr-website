@@ -5,9 +5,10 @@
 
 ## Context
 
-SDR (Systems & Data Reference) hosts its reference dataset, authenticated `/api/v1/*` HTTP API,
-Go + Charm CLI, and MCP server in the separate `SDR` repository. This repository (`SDR-website`,
-private root `@staleco/sdr-web`) needs to serve two distinct client surfaces:
+SDR ([System Design Record](../what-is-sdr.md)) hosts its reference dataset, authenticated
+`/api/v1/*` HTTP API, Go + Charm CLI, and MCP server in the separate `SDR` repository. This
+repository (`SDR-website`, private root `@staleco/sdr-web`) needs to serve two distinct client
+surfaces:
 
 1. A public, static marketing and product discovery site.
 2. An authenticated user accounts portal for Clerk sessions, scoped SDR API key management, and

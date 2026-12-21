@@ -1,6 +1,6 @@
 # SDR Website (`@staleco/sdr-web`)
 
-Client monorepo for **SDR (Systems & Data Reference)** by Stale Co. Hosts the public marketing site,
+Client monorepo for **SDR (System Design Record)** by Stale Co. Hosts the public marketing site,
 dedicated Clerk auth app (`accounts.*`), authenticated user dashboard (`dashboard.*` — API keys,
 scopes, usage telemetry, and settings), and isolated internal admin portal (`admin.*`). The SDR
 DS&A/systems reference catalog, HTTP API, Go CLI, and MCP server live in the separate `SDR`
@@ -71,6 +71,7 @@ Using `uvx --from commitizen cz` avoids collisions with any global Node `cz` bin
 ## Documentation
 
 - [Documentation Index](docs/README.md)
+- [What is a System Design Record?](docs/what-is-sdr.md)
 - [Architecture Overview](docs/architecture/overview.md)
 - [Architecture Decision Records (ADRs)](docs/decisions/README.md)
 - [BFF API Reference](docs/architecture/bff-api.md)

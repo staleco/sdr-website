@@ -2,6 +2,9 @@
 
 Documentation index for **SDR Website** (`@staleco/sdr-web`).
 
+Start with [What is a System Design Record?](what-is-sdr.md) for the product definition and a
+worked example of justifying a design choice using data structures and algorithms.
+
 ## Architecture (`docs/architecture/`)
 
 - [Architecture Overview](architecture/overview.md) — monorepo workspace boundaries, BFF + Cloudflare Service Binding design
@@ -10,7 +13,7 @@ Documentation index for **SDR Website** (`@staleco/sdr-web`).
 
 ## Systems (`docs/systems/`)
 
-- [System Design Records (SDRs)](systems/README.md) — how each system works now: components, data flow, contracts, failure modes
+- [System Design Records (SDRs)](systems/README.md) — how each system works and why its design fits its workload and constraints
   - [SDR-0001: `api-client` & BFF Request Flow](systems/0001-api-client-and-bff-flow.md) — browser → `packages/api-client` → Hono BFF Worker → `SDR_API`
 
 ## Decisions (`docs/decisions/`)

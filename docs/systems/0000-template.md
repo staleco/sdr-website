@@ -7,13 +7,31 @@
 
 ## Summary
 
-Two or three sentences describing what the system does and who relies on it.
+State the design decision, who relies on it, and the main reason it fits the problem.
 
 ## Context & Scope
 
 - **Problem:** What need this system serves.
 - **In scope:** Components and behavior this record covers.
 - **Out of scope:** Adjacent systems documented elsewhere (link them).
+
+## Workload & Constraints
+
+Identify the frequent or costly operations, typical and peak input sizes, and relevant limits
+on latency, throughput, memory, cost, or correctness. Label assumptions and unknowns.
+
+## Design Justification & Alternatives
+
+Compare the chosen design with viable alternatives under the same assumptions. Explain which
+constraint drove the choice, what the design gives up, and when another option would be better.
+Link related ADRs for architectural context.
+
+## Performance Evidence
+
+Where performance matters, explain how the data structures and algorithms affect the critical
+operations. State time and space costs and distinguish worst-case, average, or amortized bounds.
+Separate predictions from measurements. Link benchmarks with their workload and environment,
+or describe how to test the prediction. If another constraint dominates, explain how to verify it.
 
 ## Components
 
@@ -53,13 +71,9 @@ Mark failure handling that is not yet implemented as **planned**.
 - Secrets, bindings, and where they are allowed to live.
 - Authentication and authorization enforcement points.
 
-## Trade-offs & Alternatives
-
-Describe the main trade-offs of the current design and alternatives considered. Link the ADR that
-records the decision when one exists.
-
 ## Open Questions / Planned Evolution
 
+- What change in workload, constraints, or observed behavior would warrant revisiting the decision?
 - Planned changes, with roadmap or feature links.
 - Unresolved questions.
 
