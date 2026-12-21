@@ -52,6 +52,6 @@ Standardize both `apps/marketing` and `apps/accounts` on a cohesive TypeScript f
 
 ## References
 
-- [Frontend & UI Conventions](../../../.codex/engineering/FRONTEND_AND_UI_CONVENTIONS.md)
-- [Coding Standards](../../../.codex/engineering/CODING_STANDARDS.md)
-- [Test Guidelines](../../../.codex/engineering/TEST_GUIDELINES.md)
+- [Frontend & UI Conventions](../../.codex/engineering/FRONTEND_AND_UI_CONVENTIONS.md)
+- [Coding Standards](../../.codex/engineering/CODING_STANDARDS.md)
+- [Test Guidelines](../../.codex/engineering/TEST_GUIDELINES.md)

@@ -1,31 +1,31 @@
 # Documenting SDR Website architecture and migrations
 
-Read [Architecture](../../apps/docs/architecture/overview.md),
-[BFF API Reference](../../apps/docs/architecture/bff-api.md), and
-[Roadmap](../../apps/docs/roadmap.md) (once scaffolded). Follow
+Read [Architecture](../../docs/architecture/overview.md),
+[BFF API Reference](../../docs/architecture/bff-api.md), and
+[Roadmap](../../docs/roadmap.md) (once scaffolded). Follow
 [documentation style](../content/DOCUMENTATION_STYLE.md). Keep agent procedures in `.codex/` and
-record product design decisions in SDR Website's `apps/docs/`.
+record product design decisions in SDR Website's `docs/`.
 
 ## Choose the right record
 
-- **Architecture overview ([apps/docs/architecture/overview.md](../../apps/docs/architecture/overview.md)):** explain the
+- **Architecture overview ([docs/architecture/overview.md](../../docs/architecture/overview.md)):** explain the
   monorepo goal, workspace boundaries (`apps/marketing`, `apps/accounts`, `apps/dashboard`,
   `apps/admin`, `packages/style`, `packages/components`, `packages/api-client`), Clerk + thin Hono
   BFF + Cloudflare Service Binding design, and why reference content/CLI/MCP remain in the `SDR`
   repo.
-- **Architecture Decision Records ([apps/docs/decisions/README.md](../../apps/docs/decisions/README.md)):**
+- **Architecture Decision Records ([docs/decisions/README.md](../../docs/decisions/README.md)):**
   record durable architectural choices, alternatives considered, and consequences; supersede rather
   than silently rewriting past rationale.
-- **BFF API Reference ([apps/docs/architecture/bff-api.md](../../apps/docs/architecture/bff-api.md)):** document live same-origin
+- **BFF API Reference ([docs/architecture/bff-api.md](../../docs/architecture/bff-api.md)):** document live same-origin
   `/api/*` routes, Clerk auth expectations, request/response schemas, status codes, and example
   payloads.
-- **Design System ([apps/docs/architecture/design-system.md](../../apps/docs/architecture/design-system.md)):** document SDR's CSS
+- **Design System ([docs/architecture/design-system.md](../../docs/architecture/design-system.md)):** document SDR's CSS
   custom-property tokens in `packages/style`, shared React primitives in `packages/components`, and
   how they stay synchronized with the SDR Figma `Style` system.
-- **Deployment Guide ([apps/docs/setup/deployment.md](../../apps/docs/setup/deployment.md)):** document Cloudflare
+- **Deployment Guide ([docs/setup/deployment.md](../../docs/setup/deployment.md)):** document Cloudflare
   Workers setup (`wrangler.jsonc`), Static Assets, Service Binding (`SDR_API`), Clerk domain/env
   configuration, and rollback procedures.
-- **Roadmap ([apps/docs/roadmap.md](../../apps/docs/roadmap.md)):** track phased increments, dependencies
+- **Roadmap ([docs/roadmap.md](../../docs/roadmap.md)):** track phased increments, dependencies
   on the `SDR` backend repo, and intentionally deferred capabilities.
 
 ## Check boundaries

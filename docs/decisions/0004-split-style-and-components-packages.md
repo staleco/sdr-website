@@ -54,4 +54,4 @@ Neither package may depend on Clerk, `packages/api-client`, or `apps/*`.
 
 - [Design System](../architecture/design-system.md)
 - [Architecture](../architecture/overview.md)
-- [Compatibility](../../../.codex/engineering/COMPATIBILITY.md)
+- [Compatibility](../../.codex/engineering/COMPATIBILITY.md)

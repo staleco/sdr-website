@@ -2,17 +2,22 @@
 
 Documentation index for **SDR Website** (`@staleco/sdr-web`).
 
-## Architecture (`apps/docs/architecture/`)
+## Architecture (`docs/architecture/`)
 
 - [Architecture Overview](architecture/overview.md) — monorepo workspace boundaries, BFF + Cloudflare Service Binding design
 - [BFF API Reference](architecture/bff-api.md) — `apps/dashboard` and `apps/admin` same-origin `/api/*` contracts, Clerk session rules, error envelopes
 - [Design System](architecture/design-system.md) — Figma-synced Obsidian Dark & Archival Paper Light tokens, typography trio, and UI primitives
 
-## Decisions (`apps/docs/decisions/`)
+## Systems (`docs/systems/`)
+
+- [System Design Records (SDRs)](systems/README.md) — how each system works now: components, data flow, contracts, failure modes
+  - [SDR-0001: `api-client` & BFF Request Flow](systems/0001-api-client-and-bff-flow.md) — browser → `packages/api-client` → Hono BFF Worker → `SDR_API`
+
+## Decisions (`docs/decisions/`)
 
 - [Architecture Decision Records (ADRs)](decisions/README.md) — durable rationale, alternatives considered, and consequences
 
-## Setup & Operations (`apps/docs/setup/`)
+## Setup & Operations (`docs/setup/`)
 
 - [Deployment Guide](setup/deployment.md) — Cloudflare Workers Static Assets, Clerk environment variables, Service Bindings, and rollbacks
 

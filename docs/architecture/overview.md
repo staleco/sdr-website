@@ -47,4 +47,4 @@ repository.
 ## Architecture Decision Records
 
 Durable rationale, alternatives considered, and trade-offs for these choices are recorded in
-[`apps/docs/decisions/`](../decisions/README.md).
+[`docs/decisions/`](../decisions/README.md).

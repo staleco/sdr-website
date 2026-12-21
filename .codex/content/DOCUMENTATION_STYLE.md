@@ -1,13 +1,13 @@
 # Editing SDR Website documentation
 
-Start with [README.md](../../README.md) and the files under `apps/docs/` (once scaffolded) to find the
+Start with [README.md](../../README.md) and the files under `docs/` (once scaffolded) to find the
 authoritative page. For changes that affect placement or ownership, check
 [information architecture](INFORMATION_ARCHITECTURE.md).
 
 ## Write for an SDR Website contributor or integrator
 
 - Lead with the task, contract, or decision. Label planned behavior explicitly against
-  [apps/docs/roadmap.md](../../apps/docs/roadmap.md) and actual files under `apps/` and `packages/`. Verify
+  [docs/roadmap.md](../../docs/roadmap.md) and actual files under `apps/` and `packages/`. Verify
   commands and workspace scripts against [package.json](../../package.json) and `turbo.json`.
 - Prefer short, verifiable examples (e.g., `pnpm` workspace commands, synthetic BFF `/api/*`
   payloads, or CSS custom property usage) over vague descriptions. Clearly mark illustrative future
@@ -23,7 +23,7 @@ authoritative page. For changes that affect placement or ownership, check
 
 ## Match the document type
 
-- Keep `apps/docs/` concise, scannable Markdown readable without an agent or custom renderer.
+- Keep `docs/` concise, scannable Markdown readable without an agent or custom renderer.
 - For `apps/dashboard` and `apps/admin` BFF `/api/*` routes use
   [API documentation style](API_DOCUMENTATION_STYLE.md).
 - For architecture and deployment documents use

@@ -53,11 +53,11 @@ Using `uvx --from commitizen cz` avoids collisions with any global Node `cz` bin
 
 ## Documentation
 
-- [Documentation Index](apps/docs/README.md)
-- [Architecture Overview](apps/docs/architecture/overview.md)
-- [Architecture Decision Records (ADRs)](apps/docs/decisions/README.md)
-- [BFF API Reference](apps/docs/architecture/bff-api.md)
-- [Design System](apps/docs/architecture/design-system.md)
-- [Deployment Guide](apps/docs/setup/deployment.md)
-- [Features Matrix](apps/docs/FEATURES.md)
-- [Roadmap](apps/docs/roadmap.md)
+- [Documentation Index](docs/README.md)
+- [Architecture Overview](docs/architecture/overview.md)
+- [Architecture Decision Records (ADRs)](docs/decisions/README.md)
+- [BFF API Reference](docs/architecture/bff-api.md)
+- [Design System](docs/architecture/design-system.md)
+- [Deployment Guide](docs/setup/deployment.md)
+- [Features Matrix](docs/FEATURES.md)
+- [Roadmap](docs/roadmap.md)

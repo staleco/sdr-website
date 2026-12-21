@@ -1,6 +1,6 @@
 # Writing and reviewing SDR Website code
 
-Start with [Architecture](../../apps/docs/architecture/overview.md),
+Start with [Architecture](../../docs/architecture/overview.md),
 [Frontend & UI conventions](FRONTEND_AND_UI_CONVENTIONS.md),
 [API & data conventions](API_AND_DATA_CONVENTIONS.md), and the [agent workflow](../../AGENTS.md).
 Use this checklist for implementation, refactors, and code review.
@@ -67,7 +67,7 @@ messages, HTTP responses, or logs.
 - Scope matches the approved plan. Existing work, ownership, and accepted decisions are preserved.
 - Applicable size, readability, portability, error handling, accessibility, and dependency rules
   above are met. Complete the refactoring pass and flag any relevant pre-existing debt.
-- [Tests](TEST_GUIDELINES.md) protect changed behavior. Update affected docs in `apps/docs/` and
+- [Tests](TEST_GUIDELINES.md) protect changed behavior. Update affected docs in `docs/` and
   `README.md`. No secrets appear in examples, client bundles, or output.
 - Run the permitted checks for the task (`pnpm lint`, scoped `pnpm typecheck`/`pnpm build`,
   focused Vitest) and review the final diff, including new files.

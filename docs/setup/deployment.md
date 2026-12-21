@@ -4,14 +4,14 @@ All four apps deploy to **Cloudflare Workers** using Workers Static Assets (no P
 
 ## `apps/marketing` (`sdr-marketing`, `<domain>`)
 
-- Config: [`apps/marketing/wrangler.jsonc`](../../../apps/marketing/wrangler.jsonc)
+- Config: [`apps/marketing/wrangler.jsonc`](../../apps/marketing/wrangler.jsonc)
 - Serves static Vite output (`./dist`) with SPA fallback (`not_found_handling: "single-page-application"`).
 - Public build-time variable: `VITE_ACCOUNTS_URL` (defaults to `http://localhost:5174`).
 - Requires no Clerk keys or Worker secrets.
 
 ## `apps/accounts` (`sdr-accounts`, `accounts.<domain>`)
 
-- Config: [`apps/accounts/wrangler.jsonc`](../../../apps/accounts/wrangler.jsonc)
+- Config: [`apps/accounts/wrangler.jsonc`](../../apps/accounts/wrangler.jsonc)
 - Serves static Vite output (`./dist`) with SPA fallback (`not_found_handling: "single-page-application"`).
 - Dedicated Clerk Sign-In / Sign-Up SPA (no BFF Worker or `SDR_API` Service Binding).
 - Public build-time variables:
@@ -24,7 +24,7 @@ All four apps deploy to **Cloudflare Workers** using Workers Static Assets (no P
 
 ## `apps/dashboard` (`sdr-dashboard`, `dashboard.<domain>`)
 
-- Config: [`apps/dashboard/wrangler.jsonc`](../../../apps/dashboard/wrangler.jsonc)
+- Config: [`apps/dashboard/wrangler.jsonc`](../../apps/dashboard/wrangler.jsonc)
 - Built with `@cloudflare/vite-plugin`, serving the React SPA alongside the thin Hono BFF Worker
   with `run_worker_first: ["/api/*"]`.
 - **Public build-time variables (browser):**
@@ -39,7 +39,7 @@ All four apps deploy to **Cloudflare Workers** using Workers Static Assets (no P
 
 ## `apps/admin` (`sdr-admin`, `admin.<domain>`)
 
-- Config: [`apps/admin/wrangler.jsonc`](../../../apps/admin/wrangler.jsonc)
+- Config: [`apps/admin/wrangler.jsonc`](../../apps/admin/wrangler.jsonc)
 - Built with `@cloudflare/vite-plugin`, serving the isolated admin SPA alongside the Admin Hono BFF
   Worker with `run_worker_first: ["/api/*"]`.
 - **Defense in depth:** Protect `admin.<domain>` with **Cloudflare Access (Zero Trust)** at the edge

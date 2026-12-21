@@ -1,7 +1,7 @@
 # Reviewing SDR Website security boundaries
 
-Use [Architecture](../../apps/docs/architecture/overview.md) and
-[BFF API Reference](../../apps/docs/architecture/bff-api.md) as
+Use [Architecture](../../docs/architecture/overview.md) and
+[BFF API Reference](../../docs/architecture/bff-api.md) as
 the security contract. Trace every untrusted input from browser URLs, forms, headers, and cookies
 through Clerk verification, the `apps/dashboard` and `apps/admin` BFF Workers, and the SDR Service Binding.
 

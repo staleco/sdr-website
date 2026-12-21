@@ -1,6 +1,6 @@
 # Planning an SDR Website milestone
 
-Use [Roadmap](../../apps/docs/roadmap.md) and [Architecture](../../apps/docs/architecture/overview.md) (once
+Use [Roadmap](../../docs/roadmap.md) and [Architecture](../../docs/architecture/overview.md) (once
 scaffolded) to identify the next increment. Follow the [approval workflow](../../AGENTS.md) before
 making changes.
 
@@ -21,5 +21,5 @@ making changes.
    can be verified locally vs. what requires external confirmation.
 
 Do not invent unrequested infrastructure or premature abstractions for future phases. Record
-deliberate deferrals clearly in [Roadmap](../../apps/docs/roadmap.md) and evaluate completed work with
+deliberate deferrals clearly in [Roadmap](../../docs/roadmap.md) and evaluate completed work with
 [readiness guidance](PRODUCTION_READINESS.md).
