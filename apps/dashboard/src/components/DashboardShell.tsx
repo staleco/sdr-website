@@ -18,32 +18,53 @@ interface ShellProps {
   name: string;
   detail: string;
   keyCount?: number;
+  restricted?: boolean;
   onSignOut: () => Promise<void>;
   children: ReactNode;
 }
 
-function Navigation({ count, tablet }: { count?: number; tablet: boolean }) {
+function Navigation({
+  count,
+  tablet,
+  restricted,
+}: { count?: number; tablet: boolean; restricted: boolean }) {
   const docs = documentationUrl();
   const overview = useLinkProps({ to: "/", activeOptions: { exact: true } });
   const keys = useLinkProps({ to: "/keys" });
   const usage = useLinkProps({ to: "/usage" });
+  const settings = useLinkProps({ to: "/settings" });
   return (
     <>
-      <NavigationItem {...overview} href={overview.href ?? "/"} active={!!overview["aria-current"]}>
+      <NavigationItem
+        {...overview}
+        href={overview.href ?? "/"}
+        active={restricted || !!overview["aria-current"]}
+      >
         Overview
       </NavigationItem>
       <NavigationItem
         {...keys}
         href={keys.href ?? "/keys"}
-        active={!!keys["aria-current"]}
-        count={tablet ? undefined : count}
+        disabled={restricted}
+        active={!restricted && !!keys["aria-current"]}
+        count={tablet || restricted ? undefined : count}
       >
         API Keys
       </NavigationItem>
-      <NavigationItem {...usage} href={usage.href ?? "/usage"} active={!!usage["aria-current"]}>
+      <NavigationItem
+        {...usage}
+        href={usage.href ?? "/usage"}
+        disabled={restricted}
+        active={!restricted && !!usage["aria-current"]}
+      >
         Usage
       </NavigationItem>
-      <NavigationItem href="/settings" disabled>
+      <NavigationItem
+        {...settings}
+        href={settings.href ?? "/settings"}
+        disabled={restricted}
+        active={!restricted && !!settings["aria-current"]}
+      >
         Settings
       </NavigationItem>
       <NavigationItem className={styles.docs} href={docs ?? ""} disabled={!docs}>
@@ -53,8 +74,8 @@ function Navigation({ count, tablet }: { count?: number; tablet: boolean }) {
   );
 }
 
-function MobileAction({ path }: { path: string }) {
-  if (path === "/usage") {
+function MobileAction({ path, restricted }: { path: string; restricted: boolean }) {
+  if (restricted || path === "/usage") {
     const docs = documentationUrl();
     return docs ? (
       <a href={docs} className={styles.back}>
@@ -62,6 +83,7 @@ function MobileAction({ path }: { path: string }) {
       </a>
     ) : null;
   }
+  if (path === "/settings") return <span className={styles.back}>Settings</span>;
   return path === "/keys/new" ? (
     <Link to="/keys" className={styles.back}>
       ← Keys
@@ -109,19 +131,26 @@ function AccountActions({ onSignOut }: Pick<ShellProps, "onSignOut">) {
   );
 }
 
-export function DashboardShell({ name, detail, keyCount, onSignOut, children }: ShellProps) {
+export function DashboardShell({
+  name,
+  detail,
+  keyCount,
+  onSignOut,
+  children,
+  restricted = false,
+}: ShellProps) {
   const desktop = useMediaQuery("(min-width: 75rem)");
   const mobile = useMediaQuery("(max-width: 47.99rem)");
   const wide = useMediaQuery("(min-width: 100rem)");
   const path = useLocation({ select: (location) => location.pathname });
-  const usage = path === "/usage";
+  const usage = !restricted && path === "/usage";
   const actions = <AccountActions onSignOut={onSignOut} />;
   const footer = (
     <AccountFooter name={name} detail={detail}>
       {actions}
     </AccountFooter>
   );
-  const nav = <Navigation count={keyCount} tablet={!mobile && !desktop} />;
+  const nav = <Navigation count={keyCount} tablet={!mobile && !desktop} restricted={restricted} />;
   return (
     <div className={styles.shell} data-usage={usage} data-sdr-artwork="" id="overview">
       <a className={styles.skip} href="#content">
@@ -135,7 +164,7 @@ export function DashboardShell({ name, detail, keyCount, onSignOut, children }: 
         <TopBar
           label="Dashboard"
           menuIcon="menu-lines"
-          actions={mobile ? <MobileAction path={path} /> : actions}
+          actions={mobile ? <MobileAction path={path} restricted={restricted} /> : actions}
         >
           {nav}
           {mobile && footer}

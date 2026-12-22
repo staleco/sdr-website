@@ -5,7 +5,10 @@
   "workers_dev": false,
   "preview_urls": false,
   "env": {
-    "staging": { "name": "sdr-marketing-staging", "routes": [] }
+    "staging": {
+      "name": "sdr-marketing-staging",
+      "routes": [{ "pattern": "staging.sdr.staleco.com", "custom_domain": true }]
+    }
   },
   "observability": {
     "enabled": false,

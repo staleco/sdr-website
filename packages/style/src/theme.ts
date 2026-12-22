@@ -1,6 +1,37 @@
 export type SdrTheme = "dark" | "light";
+export type ThemePreference = SdrTheme | "system";
 
 const STORAGE_KEY = "sdr-theme";
+
+export function readThemePreference(): ThemePreference {
+  if (
+    typeof document !== "undefined" &&
+    document.documentElement.dataset.themePreference === "system"
+  ) {
+    return "system";
+  }
+  try {
+    if (
+      typeof window !== "undefined" &&
+      window.localStorage.getItem("sdr-follow-system") === "true"
+    ) {
+      return "system";
+    }
+  } catch {
+    // A restricted browser can still use the in-memory choice.
+  }
+  return readInitialTheme();
+}
+
+export function storeThemePreference(value: ThemePreference) {
+  document.documentElement.dataset.themePreference = value;
+  try {
+    if (value === "system") window.localStorage.setItem("sdr-follow-system", "true");
+    else window.localStorage.removeItem("sdr-follow-system");
+  } catch {
+    // The document remains the source of truth for this tab.
+  }
+}
 
 export function readInitialTheme(): SdrTheme {
   if (typeof document !== "undefined") {

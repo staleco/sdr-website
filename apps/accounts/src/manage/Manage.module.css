@@ -1,0 +1,194 @@
+.stage {
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--sdr-space-4);
+  background: url("../assets/obsidian-studio-sheen-dark.svg") 25% center / cover no-repeat;
+}
+html[data-theme="light"] .stage {
+  background-image: url("../assets/studio-daylight-beam-light.svg");
+  background-position: 60% center;
+}
+.card,
+.menu {
+  background: var(--sdr-color-auth-card);
+  color: var(--sdr-color-text-secondary);
+  border: var(--sdr-rule) solid var(--sdr-color-border);
+  border-radius: var(--sdr-radius-card);
+  text-align: center;
+  overflow-wrap: anywhere;
+  font: var(--sdr-type-body-default-15);
+}
+.card,
+.menu > div,
+.card > fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sdr-space-4);
+}
+.card {
+  width: min(100%, 27rem);
+  padding: var(--sdr-space-10) var(--sdr-space-10) var(--sdr-space-7);
+  gap: var(--sdr-space-6);
+}
+.card h1 {
+  font: 900 2.125rem / 1 var(--sdr-font-sans);
+  letter-spacing: -0.03em;
+  margin: 0 0 var(--sdr-space-2);
+  color: var(--sdr-ink-primary);
+  outline: none;
+}
+.card > fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+  text-align: left;
+}
+.card > fieldset:empty {
+  display: none;
+}
+.card button[type="button"]:not([aria-controls], [data-layout] button),
+.menu button,
+.card > a:not(.primary),
+.dashboard {
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--sdr-color-accent-ink);
+  text-decoration: underline;
+  font: var(--sdr-type-link-default-13);
+  justify-self: center;
+}
+.card button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.card button.danger[type="button"]:not([aria-controls]) {
+  color: var(--sdr-danger-ink);
+}
+.card > button[type="submit"],
+.primary {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: var(--sdr-radius-card);
+  min-height: 2.875rem;
+  font: var(--sdr-type-button-label-14);
+}
+.primary {
+  color: var(--sdr-ink-inverse);
+  background: var(--sdr-ink-primary);
+  text-decoration: none;
+}
+.detail,
+.attribution {
+  display: flex;
+  align-items: center;
+  gap: var(--sdr-space-2);
+  min-width: 0;
+}
+.detail {
+  text-align: left;
+  font: var(--sdr-type-body-small-13);
+}
+.detail:not(:first-child),
+.attribution {
+  border-top: var(--sdr-rule) solid var(--sdr-border-subtle);
+  padding-top: var(--sdr-space-4);
+}
+.detail > div:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+.detail strong,
+.menu strong {
+  display: block;
+  color: var(--sdr-ink-primary);
+  font: var(--sdr-type-label-strong-14);
+}
+.detail small {
+  display: block;
+  font: inherit;
+}
+.options {
+  display: grid;
+  gap: var(--sdr-space-2);
+}
+.attribution {
+  color: var(--sdr-color-text-secondary);
+  justify-content: center;
+  font: var(--sdr-type-body-small-12);
+  padding-top: var(--sdr-space-5);
+}
+.trigger {
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.avatar,
+.preview {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  object-fit: cover;
+  aspect-ratio: 1;
+  width: var(--sdr-space-8);
+  font: var(--sdr-type-label-strong-14);
+  background: var(--sdr-mint);
+  color: var(--sdr-gunmetal-deep);
+}
+.preview,
+.picture .avatar {
+  width: 6rem;
+  margin: auto;
+  font-size: 2rem;
+}
+.preview {
+  width: 7.5rem;
+  margin-block: var(--sdr-space-2);
+}
+.card [data-layout="session"] {
+  padding-block: 0;
+  border: 0;
+  gap: var(--sdr-space-2);
+}
+.card [data-layout="session"] + [data-layout="session"] {
+  border-top: var(--sdr-rule) solid var(--sdr-border-subtle);
+  padding-top: var(--sdr-space-4);
+}
+.card [data-layout="session"] small {
+  margin: 0;
+  font: var(--sdr-type-body-small-13);
+}
+.status {
+  color: var(--sdr-color-accent-ink);
+}
+.menu {
+  margin: 4.5rem var(--gutter) auto auto;
+  width: min(19rem, 100% - var(--sdr-space-8));
+  padding: 0;
+}
+.menu::backdrop {
+  background: var(--sdr-overlay-scrim-dense);
+}
+.menu > div {
+  padding: var(--sdr-space-6);
+}
+.menu .avatar {
+  justify-self: center;
+}
+@media (max-width: 37.5rem) {
+  .card {
+    padding: var(--sdr-space-6);
+    gap: var(--sdr-space-4);
+  }
+  .card h1 {
+    font-size: 1.875rem;
+  }
+  .menu {
+    margin-top: var(--sdr-space-16);
+  }
+}

@@ -58,8 +58,10 @@
 - Implemented the responsive Dashboard shell and Overview at `/`. The root `beforeLoad` guard
   sends signed-out users to Accounts and verifies Clerk identity via `/api/me`. The router and
   query cache are scoped to the current session. Live cross-subdomain handoff still needs verification.
-- Complete Settings and connect live workspace status and limits. Active and day-zero
-  Dashboard layouts use synthetic data only in tests.
+- Implemented [Settings and identity management](architecture/overview.md#settings-and-identity-management)
+  at `/settings` and Accounts `/manage`. Verify live Clerk actions, reverification and OAuth returns.
+- Connect SDR workspace status, limits and deletion after the backend contracts are confirmed.
+  Active and restricted workspace examples use synthetic inputs only in tests.
 - Wire account provisioning in `apps/dashboard` and account status operations in `apps/admin`
   through the `SDR_API` Cloudflare Service Binding.
 

@@ -1,1 +1,8 @@
-export { applyTheme, readInitialTheme, type SdrTheme } from "./theme";
+export {
+  applyTheme,
+  readInitialTheme,
+  readThemePreference,
+  storeThemePreference,
+  type SdrTheme,
+  type ThemePreference,
+} from "./theme";

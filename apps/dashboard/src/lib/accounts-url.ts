@@ -17,7 +17,23 @@ export function resolveAccountsUrl(
 ) {
   const parsed = publicUrl(rawValue);
   if (!parsed) return import.meta.env.DEV ? "http://localhost:5174" : undefined;
+  if (!import.meta.env.DEV && parsed.protocol !== "https:") return;
   return parsed.origin + parsed.pathname.replace(/\/+$/, "");
+}
+
+export type AccountView =
+  | "profile"
+  | "security"
+  | "mfa"
+  | "sessions"
+  | "github"
+  | "google"
+  | "providers";
+
+export function manageUrl(view: AccountView, theme: "dark" | "light" | "system") {
+  const base = resolveAccountsUrl();
+  if (!base) return;
+  return `${base}/manage?${new URLSearchParams({ view, theme })}`;
 }
 
 export function dashboardSignInUrl(pathname: string, hash: string) {

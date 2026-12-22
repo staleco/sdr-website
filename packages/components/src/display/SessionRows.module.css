@@ -1,0 +1,15 @@
+.current {
+  color: var(--sdr-color-accent-ink);
+}
+.revoke {
+  border: none;
+  background: transparent;
+  color: var(--sdr-ink-secondary);
+  font: var(--sdr-type-link-default-13);
+  text-decoration: underline;
+  padding: var(--sdr-space-1) 0;
+  cursor: pointer;
+}
+.revoke:hover {
+  color: var(--sdr-danger-ink);
+}

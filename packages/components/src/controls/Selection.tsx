@@ -1,4 +1,4 @@
-import type { SdrTheme } from "@staleco/sdr-style";
+import type { ThemePreference } from "@staleco/sdr-style";
 import { type ReactNode, useId } from "react";
 import styles from "./Selection.module.css";
 
@@ -81,7 +81,7 @@ export function FilterBar({ children }: { children: ReactNode }) {
   return <div className={styles.bar}>{children}</div>;
 }
 
-export type ThemePreference = SdrTheme | "system";
+export type { ThemePreference };
 
 const themes: Choice<ThemePreference>[] = [
   { value: "light", label: "Paper" },

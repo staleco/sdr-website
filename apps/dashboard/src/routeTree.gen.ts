@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as KeysRouteImport } from './routes/keys'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as UsageRouteImport } from './routes/usage'
 import { Route as KeysNewRouteImport } from './routes/keys_.new'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const KeysRoute = KeysRouteImport.update({
   id: '/keys',
   path: '/keys',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UsageRoute = UsageRouteImport.update({
@@ -38,12 +44,14 @@ const KeysNewRoute = KeysNewRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/keys': typeof KeysRoute
+  '/settings': typeof SettingsRoute
   '/usage': typeof UsageRoute
   '/keys/new': typeof KeysNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/keys': typeof KeysRoute
+  '/settings': typeof SettingsRoute
   '/usage': typeof UsageRoute
   '/keys/new': typeof KeysNewRoute
 }
@@ -51,20 +59,22 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/keys': typeof KeysRoute
+  '/settings': typeof SettingsRoute
   '/usage': typeof UsageRoute
   '/keys_/new': typeof KeysNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/keys' | '/usage' | '/keys/new'
+  fullPaths: '/' | '/keys' | '/settings' | '/usage' | '/keys/new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/keys' | '/usage' | '/keys/new'
-  id: '__root__' | '/' | '/keys' | '/usage' | '/keys_/new'
+  to: '/' | '/keys' | '/settings' | '/usage' | '/keys/new'
+  id: '__root__' | '/' | '/keys' | '/settings' | '/usage' | '/keys_/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   KeysRoute: typeof KeysRoute
+  SettingsRoute: typeof SettingsRoute
   UsageRoute: typeof UsageRoute
   KeysNewRoute: typeof KeysNewRoute
 }
@@ -83,6 +93,13 @@ declare module '@tanstack/react-router' {
       path: '/keys'
       fullPath: '/keys'
       preLoaderRoute: typeof KeysRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/usage': {
@@ -105,6 +122,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   KeysRoute: KeysRoute,
+  SettingsRoute: SettingsRoute,
   UsageRoute: UsageRoute,
   KeysNewRoute: KeysNewRoute,
 }

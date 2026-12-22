@@ -80,14 +80,16 @@ content, routes, identity, data and callbacks. The shared layer does not depend 
 | Navigation | `TopBar` with a compact disclosure, `NavigationRail`, `NavigationItem`, `NumberedRow`, `AccountFooter` |
 | Forms | `FieldGroup`, `TextField`, `PasswordField`, `Checkbox`, `PermissionOption`, `VerificationCode` (controlled six-digit string; pass `name` for native submission) |
 | Choices | `Segments`, `RangeSelector`, `SeriesFilter`, `FilterTabs` and `ThemeSelector` are controlled radio groups. Compose filters in `FilterBar`. |
-| Display | `Card` (optional mint, pink or gold bevel), `Pill`, `Badge`, `MetricCard`, `CapacityBar`, `DataRow`, `DataTable` |
+| Display | `Avatar`, `Card` (optional mint, pink or gold bevel), `Pill`, `Badge`, `MetricCard`, `CapacityBar`, `DataRow`, `DataTable`, `SessionRows` |
 | Charts | `QuotaDial`, `StatusDial`, `BarPlot`, `ChartLegend`. Use unique point and series labels; key point values by series label. |
 | Code | `CliCommandStrip`, `CopyButton`, `CodePanel`, `SecretReveal` |
 | Feedback | `InlineAlert`, `Warning`, `Divider`, `EmptyState`, `AccountAccess`, `AccountSummary` |
 
-`ThemeToggle` uses `useTheme` for the two concrete themes. `ThemeSelector` emits `light`, `dark`
-or `system`; the owner resolves a system preference with `useMediaQuery("(prefers-color-scheme: dark)")`
-before applying the concrete theme. `DataTable` takes column renderers and a stable row key.
+`useTheme` exposes a resolved `theme` and a persistent `preference`. Bind `ThemeSelector` to
+`preference` and `setPreference` for Paper (`light`), Obsidian (`dark`) or `system`. System
+follows OS changes until the user selects a concrete theme. All mounted controls in a document
+share the selection. Dashboard passes the preference to Accounts when opening an editor;
+browser storage is per origin. `DataTable` takes column renderers and a stable row key.
 The first column identifies each row; narrow containers repeat the column labels beside values.
 
 Keep a newly minted key only in the owner's in-memory state. `SecretReveal` copies on explicit
@@ -128,6 +130,14 @@ accepts optional axis labels so narrow layouts can show fewer ticks without drop
 `ChartLegend` can pair counts with percentage meters. The distribution table reuses masked
 key identities and scope badges. Only a confirmed first-key state offers onboarding;
 [synthetic telemetry](../../apps/dashboard/src/test/usage-fixtures.ts) stays in tests.
+
+## Settings and account actions
+
+[Settings](../../apps/dashboard/src/settings/Settings.tsx) stacks the identity and preference
+columns below 75rem and switches to a single column below 48rem. `AccountAccess` and
+`AccountSummary` present waitlisted, inactive and suspended workspaces. `SessionRows` takes
+device descriptions, a current ID and a revocation callback. The `concise` variant fits the
+[Accounts cards](../../apps/accounts/src/manage/Panel.tsx). Clerk and routing stay in the apps.
 
 ## Marketing collection
 

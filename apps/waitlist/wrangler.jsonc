@@ -58,7 +58,7 @@
         {
           "binding": "WAITLIST_DB",
           "database_name": "sdr-waitlist-staging",
-          "database_id": "00000000-0000-0000-0000-000000000001",
+          "database_id": "76f01496-92d6-42e4-b238-359cfa239f54",
           "migrations_dir": "migrations"
         }
       ],

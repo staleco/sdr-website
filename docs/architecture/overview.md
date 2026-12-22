@@ -18,15 +18,14 @@ repository.
 - **`apps/waitlist`:** Standalone Hono Worker for [waitlist intake](#waitlist-intake). Owns
   the website's D1 registration database independently of authenticated account status.
 - **`apps/accounts`:** Dedicated static Clerk Auth SPA (`accounts.<domain>`) hosting custom-styled
-  Sign-In, Sign-Up, and allowlisted post-login redirects. Uses `@clerk/clerk-react` with zero BFF
+  Sign-In, Sign-Up, `/manage`, and allowlisted post-login redirects. Uses `@clerk/clerk-react` with zero BFF
   Worker or `SDR_API` dependencies.
 - **`apps/dashboard`:** Authenticated React + Vite + TanStack Router + TanStack Query + Clerk SPA
   (`dashboard.<domain>`) bundled with a thin Web-standard Hono BFF Worker (`/api/*`) via
   `@cloudflare/vite-plugin`. The root route verifies the signed-in identity through `/api/me`
-  for Overview, `/keys`, `/keys/new` and `/usage`. The key screens take masked inventory data
+  for Overview, `/keys`, `/keys/new`, `/usage` and `/settings`. The key screens take masked inventory data
   and action callbacks. Usage takes aggregate counters, daily quota and masked per-key totals.
   Only tests supply those inputs while the [key and usage endpoints](bff-api.md) are pending.
-  Settings is [planned](../roadmap.md).
 - **`apps/admin`:** Isolated internal admin SPA (`admin.<domain>`) bundled with an Admin Hono BFF
   Worker (`/api/admin/*`) enforcing both Clerk session verification and server-side admin
   authorization, intended to sit behind Cloudflare Access at the edge.
@@ -39,6 +38,25 @@ repository.
   app code, Clerk, or `packages/api-client`.
 - **`packages/api-client`:** Shared DTOs, `ApiError`, `createApiClient()` (for `apps/dashboard`),
   and `createAdminApiClient()` (for `apps/admin`) targeting same-origin `/api/*` endpoints.
+
+## Settings and identity management
+
+[Settings](../../apps/dashboard/src/routes/settings.tsx) reads the matched Clerk user's profile,
+verified connections and authenticator status. Active sessions come from Clerk, scoped to the
+current session in the Dashboard query cache. Revoking another device requires confirmation.
+The current device uses sign-out instead.
+
+[Accounts management](../../apps/accounts/src/routes/manage.tsx) requires a loaded Clerk session
+and matching user. It accepts a known view and theme, and builds its return link from the configured
+Dashboard URL and `/settings`. Profile, photo, email, GitHub and Google connections, passwords,
+authenticator setup and session actions use Clerk resources with reverification. An OAuth return
+parameter selects a provider to check; only a verified Clerk connection counts as connected.
+The editor remounts on session replacement and clears sensitive form state on `pagehide`.
+
+`GET /api/me` verifies identity only. The [workspace input](../../apps/dashboard/src/settings/workspace.ts)
+is a presentation model for active limits or restricted access, supplied by fixtures until the
+SDR contract exists. It does not authorize requests. Missing workspace data shows unavailable
+limits. Deletion is disabled and never calls Clerk user deletion.
 
 ## Waitlist intake
 

@@ -1,6 +1,6 @@
 import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
 import { LinkButton } from "@staleco/sdr-components";
-import { Outlet, createRootRoute } from "@tanstack/react-router";
+import { Outlet, createRootRoute, useLocation } from "@tanstack/react-router";
 import { AccountsShell } from "../components/AccountsShell";
 import { StatusPanel } from "../components/StatusPanel";
 import { resolveDashboardUrl, resolveSafeRedirectUrl } from "../lib/redirect";
@@ -18,6 +18,10 @@ export const Route = createRootRoute({
 
 function AccountsRootLayout() {
   const { redirect_url } = Route.useSearch();
+  const managing = useLocation({
+    select: (location) => location.pathname.replace(/\/$/, "") === "/manage",
+  });
+  if (managing) return <Outlet />;
 
   return (
     <AccountsShell

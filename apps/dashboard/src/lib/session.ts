@@ -1,6 +1,7 @@
 import { ApiError } from "@staleco/sdr-api-client";
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
 import { redirect } from "@tanstack/react-router";
+import type { Workspace } from "../settings/workspace";
 import { dashboardSignInUrl } from "./accounts-url";
 import { apiClient } from "./api";
 import { accountKeys } from "./query-keys";
@@ -13,6 +14,7 @@ export interface Session {
 export interface DashboardRouterContext {
   queryClient: QueryClient;
   session: Session | null;
+  workspace?: Workspace;
 }
 
 export function sessionQuery({ userId, sessionId }: Session) {

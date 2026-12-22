@@ -37,8 +37,8 @@ public marketing site, Accounts, Dashboard, and Admin.
 | --- | --- | --- |
 | [`apps/marketing`](apps/marketing) | `@staleco/sdr-marketing` | Public static marketing site (React, Vite, TanStack Router, CSS Modules) |
 | [`apps/waitlist`](apps/waitlist) | `@staleco/sdr-waitlist` | Waitlist verification, receipts and removal (Hono, D1; [staging and production](docs/setup/deployment.md#waitlist-staging) default to intake off) |
-| [`apps/accounts`](apps/accounts) | `@staleco/sdr-accounts` | Dedicated Clerk Sign-In / Sign-Up static SPA (`accounts.*`) |
-| [`apps/dashboard`](apps/dashboard) | `@staleco/sdr-dashboard` | Authenticated user dashboard + thin Web-standard Hono BFF Worker (`/api/*`) |
+| [`apps/accounts`](apps/accounts) | `@staleco/sdr-accounts` | Static Clerk sign-in, sign-up and [identity management](apps/accounts/src/manage) SPA (`accounts.*`) |
+| [`apps/dashboard`](apps/dashboard) | `@staleco/sdr-dashboard` | Authenticated portal including [Settings](apps/dashboard/src/settings) + thin Web-standard Hono BFF Worker (`/api/*`) |
 | [`apps/admin`](apps/admin) | `@staleco/sdr-admin` | Isolated internal admin portal + Admin Hono BFF Worker (`/api/admin/*`) |
 | [`packages/style`](packages/style) | `@staleco/sdr-style` | SDR CSS custom-property tokens, base styles, brand mark, and theme helpers |
 | [`packages/components`](packages/components) | `@staleco/sdr-components` | Shared React primitives and a `/marketing` collection built on SDR styles |

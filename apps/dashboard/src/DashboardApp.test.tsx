@@ -1,20 +1,32 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { RouterProvider } from "@tanstack/react-router";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DashboardApp } from "./DashboardApp";
 import { dashboardSignInUrl, resolveAccountsUrl } from "./lib/accounts-url";
+import { createDashboardRouter } from "./lib/router";
 import { requireSession } from "./lib/session";
+import type { Workspace } from "./settings/workspace";
 
 const clerk = vi.hoisted(() => ({
   auth: { isLoaded: true, isSignedIn: true, sessionId: "session_a", userId: "user_a" },
   signOut: vi.fn(),
+  sessions: vi.fn(),
 }));
 vi.mock("@clerk/clerk-react", () => ({
   useAuth: () => clerk.auth,
-  useUser: () => ({ user: { id: clerk.auth.userId, fullName: "Test Developer" } }),
+  useUser: () => ({
+    user: {
+      id: clerk.auth.userId,
+      fullName: "Test Developer",
+      externalAccounts: [],
+      getSessions: clerk.sessions,
+    },
+  }),
+  useReverification: (fn: unknown) => fn,
   useClerk: () => ({ signOut: clerk.signOut }),
 }));
 
@@ -35,6 +47,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.resetAllMocks();
   document.documentElement.removeAttribute("data-theme");
+  document.documentElement.removeAttribute("data-theme-preference");
   localStorage.clear();
 });
 
@@ -43,6 +56,79 @@ it("rejects missing and unsafe production sign-in destinations", () => {
   expect(resolveAccountsUrl("")).toBeUndefined();
   expect(resolveAccountsUrl("javascript:alert(1)")).toBeUndefined();
   expect(resolveAccountsUrl("https://example@accounts.example.com")).toBeUndefined();
+  expect(resolveAccountsUrl("http://accounts.example.com")).toBeUndefined();
+});
+
+function withWorkspace(workspace: Workspace) {
+  history.replaceState(null, "", "/settings");
+  request.mockImplementation(async () => me("user_a"));
+  const queryClient = new QueryClient();
+  const router = createDashboardRouter({ queryClient, session: clerk.auth, workspace });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+}
+
+it.each(["waitlisted", "inactive", "suspended"] as const)(
+  "replaces protected content for %s access",
+  async (status) => {
+    withWorkspace({ status });
+    expect(await screen.findByRole("img", { name: status })).toBeVisible();
+    for (const name of ["Settings", "Usage", "API Keys"]) {
+      expect(screen.getByRole("link", { name })).not.toHaveAttribute("href");
+    }
+    expect(screen.queryByText("Edit Profile")).toBeNull();
+    expect(clerk.sessions).not.toHaveBeenCalled();
+  },
+);
+
+it("shows verified identity without assuming workspace access and synchronizes appearance", async () => {
+  history.replaceState(null, "", "/settings");
+  request.mockImplementation(async () => me("user_a"));
+  clerk.sessions.mockRejectedValueOnce(new Error("private")).mockResolvedValueOnce([]);
+  render(<DashboardApp />);
+  expect(await screen.findByText("Workspace status and limits are unavailable.")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Delete Account" })).toBeDisabled();
+  expect(await screen.findByRole("alert")).toHaveTextContent("Sessions are unavailable");
+  fireEvent.click(screen.getByText("Try again"));
+  expect(await screen.findByText("No active sessions reported.")).toBeVisible();
+  fireEvent.click(screen.getByRole("radio", { name: "Paper" }));
+  expect(screen.getByRole("link", { name: "Edit Profile" })).toHaveAttribute(
+    "href",
+    "https://accounts.example.com/manage?view=profile&theme=light",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Switch to Obsidian" }));
+  expect(screen.getByRole("radio", { name: "Obsidian" })).toBeChecked();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("confirms a remote session before revoking and refreshes only the device list", async () => {
+  const revoke = vi.fn().mockResolvedValue(undefined);
+  const device = { status: "active", lastActiveAt: new Date(0), revoke };
+  const current = { ...device, id: "session_a", latestActivity: { browserName: "Current" } };
+  const other = { ...device, id: "other", latestActivity: { browserName: "Other" } };
+  clerk.sessions
+    .mockResolvedValueOnce([current, other, { ...device, id: "expired", status: "ended" }])
+    .mockResolvedValueOnce([current]);
+  Object.assign(HTMLDialogElement.prototype, {
+    showModal(this: HTMLDialogElement) {
+      this.open = true;
+    },
+    close(this: HTMLDialogElement) {
+      this.open = false;
+    },
+  });
+  withWorkspace({ status: "active", tier: "Free", dailyQuota: 1000, maxKeys: 5, expiryDays: 30 });
+  fireEvent.click(await screen.findByRole("button", { name: "Revoke Other" }));
+  expect(screen.queryByRole("button", { name: "Revoke Current" })).toBeNull();
+  expect(screen.getByText("1,000 req / day")).toBeVisible();
+  expect(revoke).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Revoke session" }));
+  expect(await screen.findByText("1 active")).toBeVisible();
+  expect(revoke).toHaveBeenCalledTimes(1);
+  expect(request).toHaveBeenCalledTimes(1);
 });
 
 it("sends signed-out users to Accounts with an origin-bound return and no untrusted fragment", async () => {

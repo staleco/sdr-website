@@ -19,6 +19,29 @@ function targets(env?: "staging") {
 const production = targets();
 const staging = targets("staging");
 
+it("assigns the staging custom domain only to the staging marketing Worker", () => {
+  expect(staging.marketing.name).toBe("sdr-marketing-staging");
+  expect(staging.marketing.routes).toEqual([
+    { pattern: "staging.sdr.staleco.com", custom_domain: true },
+  ]);
+  for (const worker of [...Object.values(production), ...Object.values(staging)]) {
+    expect(worker.route).toBeUndefined();
+    if (worker !== staging.marketing) expect(worker.routes ?? []).toEqual([]);
+  }
+});
+
+it("targets only the provisioned waitlist database for staging migrations", () => {
+  // Wrangler uses the configured UUID even if a different database has the expected name.
+  expect(staging.waitlist.d1_databases).toMatchObject([
+    {
+      binding: "WAITLIST_DB",
+      database_name: "sdr-waitlist-staging",
+      database_id: "76f01496-92d6-42e4-b238-359cfa239f54",
+      migrations_dir: "migrations",
+    },
+  ]);
+});
+
 it("keeps staging Workers, D1 storage and rate counters separate from production", () => {
   const names = [...Object.values(production), ...Object.values(staging)].map(
     (worker) => worker.name,
@@ -39,6 +62,7 @@ it.each([production, staging])(
   "restricts private management to its matching Worker (case %#)",
   (target) => {
     const { admin, waitlist, accounts, marketing } = target;
+    expect(admin.d1_databases).toEqual([]);
     expect(admin.services).toEqual([
       expect.objectContaining({
         binding: "WAITLIST_ADMIN",
@@ -59,8 +83,6 @@ it.each([production, staging])(
     for (const worker of Object.values(target)) {
       expect(worker.workers_dev).toBe(false);
       expect(worker.preview_urls).toBe(false);
-      expect(worker.routes ?? []).toEqual([]);
-      expect(worker.route).toBeUndefined();
       expect(worker.observability?.redact_query_string).toBe(true);
       expect(worker.observability?.logs?.invocation_logs).toBe(false);
       expect(worker.observability?.traces?.enabled).toBe(false);

@@ -5,6 +5,7 @@ import { DashboardShell } from "../components/DashboardShell";
 import { SessionError, SessionNotice } from "../components/SessionNotice";
 import { buildAccountsSignInUrl } from "../lib/accounts-url";
 import { type DashboardRouterContext, requireSession, sessionQuery } from "../lib/session";
+import { RestrictedAccount } from "../settings/RestrictedAccount";
 
 export const Route = createRootRouteWithContext<DashboardRouterContext>()({
   beforeLoad: ({ context, location }) => requireSession(context, location),
@@ -21,7 +22,7 @@ export const Route = createRootRouteWithContext<DashboardRouterContext>()({
 });
 
 function DashboardRootLayout() {
-  const { session } = Route.useRouteContext();
+  const { session, workspace } = Route.useRouteContext();
   const { user } = useUser();
   const { signOut } = useClerk();
   const identity = useQuery(sessionQuery(session));
@@ -30,13 +31,21 @@ function DashboardRootLayout() {
     return <SessionNotice>Loading your profile…</SessionNotice>;
   }
 
+  const email = user.primaryEmailAddress?.emailAddress ?? "";
+  const exit = () => signOut({ redirectUrl: buildAccountsSignInUrl() });
+  const restricted = workspace && workspace.status !== "active" ? workspace.status : undefined;
   return (
     <DashboardShell
       name={user.fullName || user.username || "Personal workspace"}
-      detail={user.primaryEmailAddress?.emailAddress ?? ""}
-      onSignOut={() => signOut({ redirectUrl: buildAccountsSignInUrl() })}
+      detail={email}
+      onSignOut={exit}
+      restricted={!!restricted}
     >
-      <Outlet />
+      {restricted ? (
+        <RestrictedAccount email={email} status={restricted} onSignOut={exit} />
+      ) : (
+        <Outlet />
+      )}
     </DashboardShell>
   );
 }

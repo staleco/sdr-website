@@ -200,6 +200,9 @@ importers:
       '@tanstack/router-plugin':
         specifier: ^1.114.0
         version: 1.170.1(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.28.2)(rollup@4.71.1)(supports-color@10.2.2)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0))
+      '@testing-library/react':
+        specifier: ^16.2.0
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/react':
         specifier: ^19.1.0
         version: 19.3.4
@@ -209,6 +212,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^4.4.1
         version: 4.7.0(supports-color@10.2.2)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0))
+      jsdom:
+        specifier: ^26.0.0
+        version: 26.1.0(supports-color@10.2.2)
       typescript:
         specifier: ^5.8.0
         version: 5.9.3

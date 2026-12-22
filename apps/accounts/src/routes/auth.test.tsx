@@ -6,11 +6,43 @@ import { routeTree } from "../routeTree.gen";
 
 const clerk = vi.hoisted(() => ({
   signedIn: false,
+  userId: "user_test",
+  password: false,
+  verified: true,
   SignIn: vi.fn((_props: unknown) => "Sign-in form"),
   SignUp: vi.fn((_props: unknown) => "Sign-up form"),
 }));
 
 vi.mock("@clerk/clerk-react", () => ({
+  useAuth: () => ({
+    isLoaded: true,
+    isSignedIn: clerk.signedIn,
+    userId: "user_test",
+    sessionId: "current",
+  }),
+  useClerk: () => ({ signOut: vi.fn() }),
+  useReverification: (fn: unknown) => fn,
+  useUser: () => ({
+    user: clerk.signedIn
+      ? {
+          id: clerk.userId,
+          fullName: "Synthetic User",
+          passwordEnabled: clerk.password,
+          primaryEmailAddress: {
+            emailAddress: "person@example.com",
+            verification: { status: clerk.verified ? "verified" : "unverified" },
+          },
+          externalAccounts: [
+            {
+              provider: "github",
+              providerTitle: () => "GitHub",
+              accountIdentifier: () => "synthetic",
+              verification: { status: "verified" },
+            },
+          ],
+        }
+      : null,
+  }),
   SignedIn: ({ children }: PropsWithChildren) => (clerk.signedIn ? children : null),
   SignedOut: ({ children }: PropsWithChildren) => (clerk.signedIn ? null : children),
   SignIn: clerk.SignIn,
@@ -40,11 +72,56 @@ async function renderPage(url: string) {
 
 afterEach(() => {
   clerk.signedIn = false;
+  clerk.userId = "user_test";
+  clerk.password = false;
+  clerk.verified = true;
   vi.clearAllMocks();
   vi.unstubAllEnvs();
 });
 
 describe("accounts routes", () => {
+  it("requires a matching authenticated identity before revealing account details", async () => {
+    const html = await renderPage("/manage?view=security&redirect_url=https://evil.example");
+    expect(html).toContain("Sign in to manage your account");
+    expect(html).toContain(
+      `/sign-in?${new URLSearchParams({ redirect_url: `${dashboard}/settings` })}`,
+    );
+    clerk.signedIn = true;
+    clerk.userId = "other";
+    const switched = await renderPage("/manage");
+    expect(switched).toContain("Loading account");
+    expect(switched).not.toContain("person@example.com");
+  });
+
+  it("ignores unrecognized or repeated views and binds return links to Settings", async () => {
+    clerk.signedIn = true;
+    const html = await renderPage(`/manage?view=google&view=github&redirect_url=${admin}`);
+    expect(html).toContain("Edit profile");
+    expect(html).toContain(`href="${dashboard}/settings"`);
+    expect(html).not.toContain(admin);
+  });
+
+  it.each([
+    [false, true, true],
+    [true, false, true],
+    [true, true, false],
+  ])(
+    "checks the remaining sign-in method (password %s, verified %s)",
+    async (password, verified, blocked) => {
+      Object.assign(clerk, { signedIn: true, password, verified });
+      const html = await renderPage("/manage?view=github");
+      expect(html).toContain("Disconnect GitHub?");
+      expect(/<button [^>]*disabled[^>]*>Disconnect GitHub/.test(html)).toBe(blocked);
+    },
+  );
+
+  it("checks Clerk state before accepting a claimed OAuth completion", async () => {
+    clerk.signedIn = true;
+    const failed = await renderPage("/manage?view=providers&linked=google");
+    expect(failed).toContain("Authorization was not completed");
+    const success = await renderPage("/manage?view=providers&linked=github");
+    expect(success).toContain("GitHub is connected");
+  });
   it("keeps the approved destination on both actions and off the SDR brand link", async () => {
     vi.stubEnv("VITE_MARKETING_URL", "https://sdr.example");
     const query = new URLSearchParams({ redirect_url: `${admin}/waitlist?filter=new#pending` });

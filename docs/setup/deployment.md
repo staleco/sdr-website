@@ -1,7 +1,7 @@
 # Deployment Guide (Cloudflare Workers)
 
 The four browser apps use **Cloudflare Workers Static Assets**. The standalone waitlist Worker
-has no static assets. [Staging](#waitlist-staging) and production start without public routes.
+has no static assets. Only [staging Marketing](#staging-marketing-domain) declares a hostname.
 
 ## Local commands
 
@@ -72,13 +72,59 @@ CLOUDFLARE_ENV=staging pnpm build --filter=@staleco/sdr-admin --filter=@staleco/
   inputs, default Vite mode and `CLOUDFLARE_ENV` unset. Use Wrangler's top-level configuration
   (`--env ""` for source configs). Both targets write to the same workspace output paths.
 
+### Staging Marketing domain
+
+The first deployment publishes **only the public static Marketing site**. The
+[staging configuration](../../apps/marketing/wrangler.jsonc) attaches `staging.sdr.staleco.com`
+to `sdr-marketing-staging` on deployment. Waitlist intake and analytics stay off. The
+`/waitlist/*` API and the Accounts and Admin sites are separate deployments.
+
+Before publishing, check for a conflicting DNS record, Worker route or Custom Domain on that
+exact hostname. Leave the zone wildcard in place. Cloudflare [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
+create DNS and issue the HTTPS certificate automatically. No parent `sdr.staleco.com` record
+is required.
+
+After [deployment](#github-and-workers-builds), check **Workers & Pages → sdr-marketing-staging
+→ Settings → Domains & Routes**. Confirm the Custom Domain is active, then open
+`https://staging.sdr.staleco.com` in a private window. Verify trusted HTTPS, a direct reload
+of `/access` and no Turnstile, signup or analytics requests on a test submission.
+
+Cloudflare Access for Marketing is deferred. Before adding it, account for the
+[waitlist client](../../apps/marketing/src/lib/waitlist.ts) omitting cookies on `/waitlist/*`.
+The [Admin Access requirement](#provision-and-verify-staging) still applies.
+
 ### GitHub and Workers Builds
 
-After provisioning and approval, connect the same repository separately to each staging
-Worker. Use the [workspace roots above](#waitlist-staging), Node `24.20.0` and the repository's
-`pnpm` pin. Verify the install uses the workspace lockfile. Set each staging Worker's
-deployment branch to the reviewed staging branch. Disable preview triggers and keep production
-publication separate until acceptance. Use these [Workers Builds settings](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/):
+Cloudflare runs the build and Wrangler deployment on its [hosted build image](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/).
+No local Wrangler or `workerd` is needed. For the first Marketing deployment:
+
+1. Check that the reviewed commit is on the intended GitHub branch of `staleco/SDR-website`.
+   Confirm that `apps/marketing/wrangler.jsonc` on that branch declares the staging Custom Domain.
+   Workers Builds cannot see uncommitted changes or local-only commits.
+2. After GitHub connection approval, go to **Workers & Pages → Create application → GitHub**.
+   Authorize the Cloudflare Workers & Pages app for this repository and select it.
+3. Set the Worker name to `sdr-marketing-staging` and root directory to `apps/marketing`.
+   Set **Production branch** to the reviewed branch for this staging Worker. Cloudflare
+   defaults to the repository's default branch. Disable preview builds and use the Marketing
+   commands below. The deploy command's `--env staging` selects the Wrangler environment.
+4. Set these **build variables**. Leave Accounts, Turnstile and PostHog keys unset.
+
+   | Variable | Value |
+   | --- | --- |
+   | `NODE_VERSION` | `24.20.0` |
+   | `PNPM_VERSION` | `12.5.1` (matches the [repository pin](../../package.json)) |
+   | `VITE_WAITLIST_ORIGIN` | `https://staging.sdr.staleco.com` |
+   | `VITE_WAITLIST_INTAKE` | `false` |
+   | `VITE_WAITLIST_ANALYTICS` | `false` |
+
+5. **Save and Deploy** starts publication. Select it only after deployment approval.
+   Check the build log for the expected commit, workspace lockfile and staging Worker name.
+   Verify the [staging domain](#staging-marketing-domain). Subsequent pushes to the selected
+   branch can redeploy this Worker automatically.
+
+Use one [Workers Builds project per Worker](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/)
+with the corresponding [workspace root](#waitlist-staging). Connect the other Workers only
+after their prerequisites and approvals are in place.
 
 | Staging Worker | Build command | Deploy command (publishes) |
 | --- | --- | --- |
@@ -93,11 +139,51 @@ policy sources. Supply only public app inputs to builds. Configure Worker secret
 at runtime. The Admin Vite plugin can copy local secrets into a preview `.dev.vars` file;
 exclude it from artifacts and use clean checkouts for deployment.
 
+### Migrate staging D1
+
+The staging `WAITLIST_DB` binding in [Wrangler configuration](../../apps/waitlist/wrangler.jsonc)
+points to the provisioned `sdr-waitlist-staging` database. Creating the database and building
+the Worker do not apply the schema.
+
+Run these steps from the repository root in an interactive terminal with Wrangler signed in
+to the account that owns `staleco.com`. Wrangler authentication is separate from OpenCode.
+First check the remote database without modifying it:
+
+```bash
+pnpm --filter @staleco/sdr-waitlist exec wrangler d1 info sdr-waitlist-staging --env staging --json
+```
+
+Compare the returned `name` and `uuid` with the staging `database_name` and `database_id`
+in the configuration. Stop on a mismatch. For the first migration, expect an empty database.
+Do not use `d1 migrations list` as a read-only check: Wrangler can create `d1_migrations`.
+
+With D1 write access, apply the [migrations](../../apps/waitlist/migrations) to staging:
+
+```bash
+pnpm --filter @staleco/sdr-waitlist exec wrangler d1 migrations apply sdr-waitlist-staging --env staging --remote
+```
+
+For a new database, confirm only these four files, in order:
+
+1. `0001_waitlist.sql` — registrations
+2. `0002_waitlist_email.sql` — welcome receipts and removal links
+3. `0003_waitlist_verification.sql` — pending requests, resends and confirmation
+4. `0004_waitlist_review.sql` — admin entry IDs, commands and audit records
+
+Verify that Wrangler reports no pending migrations:
+
+```bash
+pnpm --filter @staleco/sdr-waitlist exec wrangler d1 migrations list sdr-waitlist-staging --env staging --remote
+```
+
+If a migration fails, keep intake and dispatch off. Earlier successful migrations remain
+applied. Check the remaining files against the failure before retrying with Wrangler.
+Pasting the SQL into the dashboard would bypass Wrangler's migration history.
+
 ### Provision and verify staging
 
-1. Confirm distinct HTTPS hostnames and create a separate staging D1 database. Replace only
-   the staging placeholder, verify the rate-limit namespace is unused and apply migrations
-   `0001` through `0004` in order. Check the selected database name and ID before each operation.
+1. Confirm distinct HTTPS hostnames, verify the rate-limit namespace is unused and
+   [migrate the staging database](#migrate-staging-d1) before deploying the Worker.
 2. Supply staging-only Turnstile settings, a separate Clerk instance and Admin secrets. Use
    the same staging Clerk instance for Accounts and Admin. Configure the Accounts dashboard
    destination and Admin return origin for staging. Never use production as a redirect fallback.
@@ -106,10 +192,10 @@ exclude it from artifacts and use clean checkouts for deployment.
    substitute a controlled recipient allowlist in the private deployment configuration. Keep
    real recipient addresses out of Git and logs. Verify both the sender and recipient restrictions.
 4. Provision the waitlist Worker before Admin. Configure Cloudflare Access for the entire Admin
-   host before adding its route. Use a separate Access policy for staging. Set explicit staging
-   routes for the browser apps and the marketing host's `/waitlist/*` prefix; the empty staging
-   route lists prevent inheritance. Keep `workers.dev` and preview URLs disabled. Protect the
-   staging site from public submissions during testing.
+   host before adding its route. Follow the [Marketing domain steps](#staging-marketing-domain).
+   Accounts, Admin and Waitlist still have empty staging route lists. Configure separate
+   hostnames for Accounts and Admin. Route `staging.sdr.staleco.com/waitlist/*` to
+   `sdr-waitlist-staging` when ready. Keep `workers.dev` and preview URLs disabled.
 5. Check Access denial, then check `401` without Clerk, `403` for a non-admin and successful
    Admin search through `sdr-waitlist-staging` with an authorized session. Confirm isolation
    using synthetic entries. Complete the [activation checks](#public-activation-prerequisites)
@@ -252,8 +338,8 @@ invalidates the entry's links. Public signup works without starting Admin or Acc
 ### Waitlist operating controls
 
 The [checked-in Worker](../../apps/waitlist/wrangler.jsonc) has no public route, disables
-`workers.dev` and preview URLs, and defaults to **intake off, dispatch off**. Both D1 IDs
-are placeholders. The Node server uses its own loopback policy and preview mailbox.
+`workers.dev` and preview URLs, and defaults to **intake off, dispatch off**. Only the
+production D1 ID is a placeholder. The Node server uses its own loopback policy and preview mailbox.
 
 | Where | Setting | Effect |
 | --- | --- | --- |

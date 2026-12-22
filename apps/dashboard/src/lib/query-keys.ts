@@ -5,6 +5,7 @@ export const bffKeys = {
 export const accountKeys = {
   all: () => ["account"] as const,
   me: (sessionId: string) => [...accountKeys.all(), "me", sessionId] as const,
+  sessions: (sessionId: string) => [...accountKeys.all(), "devices", sessionId] as const,
 };
 
 export const apiKeyKeys = {
