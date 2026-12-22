@@ -4,6 +4,7 @@
     "build": {
       "env": [
         "VITE_WAITLIST_INTAKE",
+        "VITE_TURNSTILE_SITE_KEY",
         "VITE_WAITLIST_ANALYTICS",
         "VITE_POSTHOG_PROJECT_TOKEN",
         "VITE_POSTHOG_REGION"

@@ -1,9 +1,9 @@
-type SignupResult = "submitted" | "error" | "rateLimited" | "unavailable";
-
-export function intakeEnabled() {
-  const local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-  return local && import.meta.env.VITE_WAITLIST_INTAKE === "true";
-}
+export type SignupResult =
+  | "submitted"
+  | "error"
+  | "rateLimited"
+  | "unavailable"
+  | "verificationFailed";
 
 function confirmed(value: unknown): boolean {
   if (!value || typeof value !== "object" || !("data" in value)) return false;
@@ -18,7 +18,11 @@ function confirmed(value: unknown): boolean {
   );
 }
 
-export async function registerEmail(email: string, signal: AbortSignal): Promise<SignupResult> {
+export async function registerEmail(
+  email: string,
+  token: string,
+  signal: AbortSignal,
+): Promise<SignupResult> {
   try {
     const response = await fetch("/waitlist/signup", {
       method: "POST",
@@ -27,10 +31,11 @@ export async function registerEmail(email: string, signal: AbortSignal): Promise
       redirect: "error",
       referrerPolicy: "strict-origin",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, "cf-turnstile-response": token }),
       signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
     });
     if (response.status === 429) return "rateLimited";
+    if (response.status === 403) return "verificationFailed";
     if (response.status === 400) return "error";
     if (response.status !== 200) return "unavailable";
     const type = response.headers.get("Content-Type")?.split(";")[0]?.trim().toLowerCase();

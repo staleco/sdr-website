@@ -30,8 +30,9 @@
 
 - Implemented the [website-owned signup Worker](decisions/0010-waitlist-intake.md), D1 migration,
   rate limiting and footer integration for [local development](setup/deployment.md#local-waitlist-intake).
-- Next: verify Turnstile server-side and test abuse protection with the Cloudflare bindings.
-  Add confirmation emails, unsubscribe handling and retention enforcement before public intake.
+- Added on-demand Turnstile and server-side verification. The local Node adapter uses test
+  keys. Real challenge, replay and Cloudflare binding checks remain [activation prerequisites](setup/deployment.md#public-activation-prerequisites).
+- Next: add confirmation emails, unsubscribe handling and retention enforcement before public intake.
 - Follow with privileged waitlist management in `apps/admin`, then invitations and activation.
   Joining the list does not provision an account.
 

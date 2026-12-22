@@ -43,7 +43,9 @@ authentication. Root `.env.local` supplies browser `VITE_*` vars to the four SPA
 
 For [local waitlist intake](docs/setup/deployment.md#local-waitlist-intake), run the Node
 server separately and enable intake in marketing. SQLite persists registrations across restarts.
-Local signup requires neither Wrangler nor Cloudflare credentials. The default form sends no address.
+The browser and server use Cloudflare's public Turnstile test keys, so manual signup needs an
+internet connection but no account or Wrangler. Automated tests run offline. The default form
+sends no address and loads no challenge.
 
 [Marketing analytics](docs/setup/deployment.md#waitlist-analytics) is optional and off by default.
 Configured builds offer a choice on public product pages and preferences under Cookies.

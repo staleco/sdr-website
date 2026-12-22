@@ -13,6 +13,11 @@ the typefaces on the site. These requests disclose network and browser informati
 
 ## Joining the waitlist
 
+We use Cloudflare Turnstile to protect the waitlist from automated submissions. When you try to
+join, Cloudflare processes your IP address and information about your browser and device to assess
+the request. We check the result with Cloudflare without including your email address in the
+verification request. This security check works independently of your analytics choice.
+
 When you join, we store the email address you submit so we can manage your place on the list, send
 access invitations and tell you about availability. We also use your address to respond to questions
 about your registration. Joining the waitlist does not create an SDR account or subscribe you to

@@ -61,7 +61,7 @@ Use enumerated values from app state, never raw URLs, DOM text or callback paylo
 | `marketing_page_viewed` | Current eligible page on opt-in and each completed page change | Reviewed campaign codes, referring domain and coarse device/browser/OS categories below |
 | `marketing_navigation_clicked` | Selected internal links | `target`: `home`, `developers`, `agents`, `capabilities` |
 | `waitlist_cta_clicked` | Link to the waitlist form | `placement`: `hero`, `navigation` |
-| `waitlist_registration_failed` | Invalid input or unconfirmed submission, including rate limits | `reason`: `invalid`, `unavailable` |
+| `waitlist_registration_failed` | Invalid input or unconfirmed submission, including rate limits and verification failures | `reason`: `invalid`, `unavailable` |
 | `waitlist_registration_completed` | Worker confirms a saved entry, including an existing address | None |
 | `marketing_docs_clicked` | Reserved for an actual documentation handoff | None |
 | `quick_connect_viewed` | First display of the setup options per dashboard visit, to measure reach | None |
@@ -120,6 +120,10 @@ Legal routes can change consent but never emit events.
   receives network metadata. Verify stored properties and project settings before activation.
   Each send has a five-second deadline. A skipped, cancelled or failed action is never retried
   or queued. Cancellation cannot recall an event a receiver already accepted.
+
+Turnstile protects signup independently of analytics consent. Map challenge failures to
+`unavailable`. Never send challenge tokens, widget callbacks, Siteverify payloads or provider
+error codes to PostHog. A successful check alone does not count as registration.
 
 ## Consent and identity
 

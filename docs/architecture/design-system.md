@@ -125,7 +125,9 @@ This entry point keeps homepage art and section styles out of the shared primiti
   dialog; Escape restores trigger focus and following a link closes the drawer.
 - The app controls the footer's email, status, and callbacks. `error` indicates invalid input;
   `rateLimited` asks the visitor to wait a minute. `unavailable` means the app could not confirm
-  signup. `submitting` and `submitted` lock the field and button. The app clears the address and
+  signup. `verifying`, `submitting` and `submitted` lock the field and button. The app supplies
+  the themed security check through the optional `verification` slot. `verificationFailed`
+  keeps the address editable and invites a fresh attempt. The app clears the address and
   shows `submitted` only after [confirmed intake](overview.md#waitlist-intake).
 - The hero accepts a `videoSrc` override. Hero and manifesto refs let the app scope GSAP reveals;
   the `Plate`, `Dial`, and `Disc` props let it supply Motion wrappers. Without these wrappers,

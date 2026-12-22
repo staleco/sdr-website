@@ -1,8 +1,10 @@
 import { Hono } from "hono";
 import { readSubmission } from "./submission.ts";
+import type { VerifyToken } from "./turnstile.ts";
 
 interface Dependencies {
   limit: (key: string) => Promise<{ success: boolean }>;
+  verify: VerifyToken;
   insert: (sql: string, email: string) => Promise<{ success: boolean }>;
 }
 
@@ -10,6 +12,7 @@ interface Dependencies {
 const REGISTER = "INSERT INTO waitlist (email) VALUES (?) ON CONFLICT(email) DO NOTHING";
 const PATH = "/waitlist/signup";
 const unavailable = () => failure(503, "unavailable", "Could not confirm registration");
+const rejected = () => failure(403, "verification_failed", "Please retry verification");
 
 function failure(
   status: 400 | 403 | 404 | 405 | 413 | 415 | 429 | 503,
@@ -22,7 +25,7 @@ function failure(
   return Response.json({ error: { code, message } }, { status, headers });
 }
 
-// No public admission until server-side Turnstile verification is in place.
+// Public admission requires a separately reviewed production origin policy.
 function localAdmission(request: Request) {
   const url = new URL(request.url);
   const origin = request.headers.get("Origin");
@@ -49,6 +52,10 @@ async function signup(request: Request, deps: Dependencies, signal: AbortSignal)
   if (signal.aborted) return unavailable();
   if (result.status === 413) return failure(413, "too_large", "Request too large");
   if (result.status === 400) return failure(400, "invalid_email", "Enter a valid email address");
+  if (result.status === 403) return rejected();
+  const verdict = await deps.verify(result.token, signal);
+  if (signal.aborted || verdict === "unavailable") return unavailable();
+  if (verdict !== "verified") return rejected();
   const saved = await deps.insert(REGISTER, result.email);
   if (saved.success !== true) return unavailable();
   return Response.json(

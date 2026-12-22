@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { SplitTileAction } from "../components/SplitTileAction";
 import { MarketingLink, type NavigationProps } from "./MarketingLink";
 import styles from "./SiteFooter.module.css";
@@ -6,7 +7,16 @@ import { SiteFooterMarquee } from "./SiteFooterMarquee";
 export interface SiteFooterProps extends NavigationProps {
   readonly signInHref: string;
   readonly email: string;
-  readonly status: "idle" | "error" | "unavailable" | "rateLimited" | "submitting" | "submitted";
+  readonly status:
+    | "idle"
+    | "error"
+    | "unavailable"
+    | "rateLimited"
+    | "verifying"
+    | "verificationFailed"
+    | "submitting"
+    | "submitted";
+  readonly verification?: ReactNode;
   readonly onEmailChange: (email: string) => void;
   readonly onSubmit: () => void;
 }
@@ -16,6 +26,8 @@ const feedback = {
   error: "Enter a valid email address.",
   unavailable: "We couldn’t confirm your signup. Please try again.",
   rateLimited: "Too many attempts. Please try again in a minute.",
+  verifying: "Complete the security check to join the waitlist.",
+  verificationFailed: "We couldn’t verify your request. Please try the security check again.",
   submitting: "Adding you to the waitlist…",
   submitted: "You're on the waitlist. We'll notify you when SDR is available.",
 };
@@ -23,13 +35,15 @@ const feedback = {
 function WaitlistForm({
   email,
   status,
+  verification,
   onEmailChange,
   onSubmit,
-}: Pick<SiteFooterProps, "email" | "status" | "onEmailChange" | "onSubmit">) {
-  const pending = status === "submitting";
+}: Pick<SiteFooterProps, "email" | "status" | "verification" | "onEmailChange" | "onSubmit">) {
+  const pending = status === "submitting" || status === "verifying";
   const joined = status === "submitted";
   const locked = pending || joined;
-  const failed = status === "error" || status === "unavailable" || status === "rateLimited";
+  const failed = !locked && status !== "idle";
+  const pendingLabel = status === "verifying" ? "Verifying…" : "Joining…";
   return (
     <form
       className={styles.waitlistForm}
@@ -63,6 +77,7 @@ function WaitlistForm({
           />
         </div>
       </div>
+      {verification}
       <p id="waitlist-feedback" role={failed ? "alert" : "status"} className={styles.waitlistNote}>
         {feedback[status]}
       </p>
@@ -71,7 +86,7 @@ function WaitlistForm({
         type="submit"
         disabled={locked}
         icon={pending ? "···" : joined ? "✓" : "→"}
-        label={pending ? "Joining…" : joined ? "Joined" : "Join Waitlist"}
+        label={pending ? pendingLabel : joined ? "Joined" : "Join Waitlist"}
       />
     </form>
   );

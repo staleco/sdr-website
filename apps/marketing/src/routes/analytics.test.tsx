@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ANALYTICS_PREFERENCE_KEY, createAnalyticsPreferences } from "../lib/analytics/preferences";
+import type { WidgetOptions } from "../lib/turnstile";
 import { routeTree } from "../routeTree.gen";
 
 const token = "phc_syntheticprojecttoken";
@@ -33,6 +34,15 @@ function submit(email: string) {
 
 function enableIntake() {
   vi.stubEnv("VITE_WAITLIST_INTAKE", "true");
+  vi.stubEnv("VITE_TURNSTILE_SITE_KEY", undefined);
+  vi.stubGlobal("turnstile", {
+    render: (_element: HTMLElement, options: WidgetOptions) => {
+      options.callback("synthetic-challenge");
+      return "widget";
+    },
+    reset: vi.fn(),
+    remove: vi.fn(),
+  });
   const intake = vi.fn<typeof fetch>();
   vi.stubGlobal("fetch", (url: RequestInfo | URL, init?: RequestInit) =>
     url === "/waitlist/signup" ? intake(url, init) : receive(url, init),
@@ -139,7 +149,7 @@ describe("waitlist analytics", () => {
     await visit("/access?utm_source=github");
     await waitFor(() => expect(receive).toHaveBeenCalledTimes(1));
     submit("reader@example.test");
-    expect(screen.getByRole("button", { name: "Joining…" })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: "Joining…" })).toBeDisabled();
     expect(intake).toHaveBeenCalledWith(
       "/waitlist/signup",
       expect.objectContaining({
@@ -148,7 +158,10 @@ describe("waitlist analytics", () => {
         mode: "same-origin",
         redirect: "error",
         referrerPolicy: "strict-origin",
-        body: JSON.stringify({ email: "reader@example.test" }),
+        body: JSON.stringify({
+          email: "reader@example.test",
+          "cf-turnstile-response": "synthetic-challenge",
+        }),
       }),
     );
     expect(receive).toHaveBeenCalledTimes(1);
@@ -159,7 +172,7 @@ describe("waitlist analytics", () => {
       "marketing_page_viewed",
       "waitlist_registration_completed",
     ]);
-    expect(JSON.stringify(events())).not.toMatch(/reader|example\.test|email/i);
+    expect(JSON.stringify(events())).not.toMatch(/reader|example\.test|email|challenge|turnstile/i);
   });
 
   it("accepts signups independently of analytics consent", async () => {
@@ -176,6 +189,7 @@ describe("waitlist analytics", () => {
     const intake = enableIntake();
     intake
       .mockResolvedValueOnce(new Response(null, { status: 400 }))
+      .mockResolvedValueOnce(new Response(null, { status: 403 }))
       .mockResolvedValueOnce(new Response(null, { status: 429 }))
       .mockResolvedValueOnce(new Response(null, { status: 503 }))
       .mockResolvedValueOnce(new Response("<html>SPA fallback</html>"))
@@ -185,7 +199,8 @@ describe("waitlist analytics", () => {
     await visit("/access");
     await waitFor(() => expect(receive).toHaveBeenCalledTimes(1));
     const retry = /couldn’t confirm/i;
-    for (const message of [/valid email/i, /in a minute/i, retry, retry, retry, retry]) {
+    const messages = [/valid email/i, /security check/i, /in a minute/i, ...Array(4).fill(retry)];
+    for (const message of messages) {
       submit("reader@example.test");
       expect(await screen.findByRole("alert")).toHaveTextContent(message);
     }
@@ -194,12 +209,14 @@ describe("waitlist analytics", () => {
         .slice(1)
         .map(({ event, properties }) => [event, properties.reason]),
     ).toEqual(
-      ["invalid", ...Array(5).fill("unavailable")].map((reason) => [
+      ["invalid", ...Array(6).fill("unavailable")].map((reason) => [
         "waitlist_registration_failed",
         reason,
       ]),
     );
-    expect(JSON.stringify(events())).not.toMatch(/reader|example\.test|email|response lost/i);
+    expect(JSON.stringify(events())).not.toMatch(
+      /reader|example\.test|email|response lost|challenge|turnstile/i,
+    );
   });
 
   it("counts each completed page once, excluding hash changes and legal routes", async () => {

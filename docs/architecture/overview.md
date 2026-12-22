@@ -53,29 +53,40 @@ POST /waitlist/signup HTTP/1.1
 Origin: http://localhost:5173
 Content-Type: application/json
 
-{"email":"reader@example.test"}
+{"email":"reader@example.test","cf-turnstile-response":"synthetic-token"}
 ```
 
-Send only `email`, with no query string, in up to 1,024 bytes of uncompressed UTF-8 JSON.
+Send exactly `email` and `cf-turnstile-response` with no query string, in up to 4,096 bytes
+of uncompressed UTF-8 JSON. The example illustrates the shape; use a fresh widget token
+(1–2,048 printable ASCII characters without spaces) for each submission.
 The handler trims whitespace and accepts ASCII addresses up to 254 characters with an unquoted
 local part of at most 64 characters and a dotted domain. It lowercases the domain, preserves
 the first local-part spelling and compares the whole address case-insensitively. It does not
 strip dots or `+` tags. The [migration](../../apps/waitlist/migrations/0001_waitlist.sql)
 defaults new entries to `pending` with a UTC timestamp.
 
-Both new and existing entries return `200 {"data":{"registered":true}}` after the database confirms the write.
+After origin, rate-limit and input checks, the handler sends only the response token and
+server key to [Siteverify](../../apps/waitlist/src/turnstile.ts). The Worker requires
+`success: true`, action `waitlist_signup` and an exact configured hostname. Only the
+[Node adapter](../../apps/waitlist/scripts/local-server.ts) accepts Cloudflare's test response.
+The token is never stored with a registration. Verification failure prevents all writes.
+
+Both new and existing entries return `200 {"data":{"registered":true}}` after the database
+confirms the write.
 Responses specify `Cache-Control: no-store`. Errors use `{"error":{"code":"…","message":"…"}}`.
 
 | Status | Code | Recovery |
 | --- | --- | --- |
 | `400` | `invalid_email`, `invalid_request` | Correct the body or remove query parameters. |
 | `403` | `forbidden` | Check the local host and origin. Public intake is closed. |
+| `403` | `verification_failed` | Repeat the security check for a fresh token. |
 | `404`, `405` | `not_found`, `method_not_allowed` | Use the exact path and `POST`. |
-| `413`, `415` | `too_large`, `unsupported_type` | Send only the address as uncompressed JSON. |
+| `413`, `415` | `too_large`, `unsupported_type` | Send only the two required fields as uncompressed JSON. |
 | `429` | `rate_limited` | Wait for `Retry-After: 60` before retrying. |
-| `503` | `unavailable` | Retry later. The limiter, storage or request deadline prevented confirmation. |
+| `503` | `unavailable` | Retry later. The limiter, verifier, configuration, database or request deadline prevented confirmation. |
 
-The handler stops waiting after six seconds and the client after eight. A write already in
+The handler's six-second deadline includes Siteverify. The client allows eight seconds for
+the POST after the challenge completes. A write already in
 progress may still commit. Network failures, unexpected responses and timeouts never confirm
 signup. Repeating the submission is safe. See [ADR-0010](../decisions/0010-waitlist-intake.md).
 

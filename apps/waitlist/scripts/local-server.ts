@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { getRequestListener } from "@hono/node-server";
 import { createWaitlistApp } from "../src/app.ts";
+import { siteverify } from "../src/turnstile.ts";
 
 function openDatabase(path: string) {
   const db = new DatabaseSync(path);
@@ -37,10 +38,21 @@ function localLimit(now: () => number) {
   };
 }
 
-export function createLocalServer(path: string, now = () => performance.now()) {
+interface LocalOptions {
+  now?: () => number;
+  send?: typeof fetch;
+}
+
+export function createLocalServer(path: string, options: LocalOptions = {}) {
   const db = openDatabase(path);
   const app = createWaitlistApp({
-    limit: localLimit(now),
+    limit: localLimit(options.now ?? (() => performance.now())),
+    // Cloudflare's published test fixture returns example.com with no action.
+    verify: siteverify(
+      "1x0000000000000000000000000000000AA",
+      (host, action) => host === "example.com" && action === undefined,
+      options.send,
+    ),
     insert: async (sql, email) => {
       db.prepare(sql).run(email);
       return { success: true };

@@ -3,9 +3,11 @@ import { Outlet, createRootRoute, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { MarketingAnalytics, useMarketingInteraction } from "../components/MarketingAnalytics";
 import { MarketingLink } from "../components/MarketingLink";
+import { type Challenge, WaitlistTurnstile } from "../components/WaitlistTurnstile";
 import { buildAccountsHref } from "../lib/accounts-url";
 import { registrationAction } from "../lib/analytics/events";
-import { intakeEnabled, registerEmail } from "../lib/waitlist";
+import { waitlistSiteKey } from "../lib/turnstile";
+import { registerEmail } from "../lib/waitlist";
 import styles from "./__root.module.css";
 
 export const Route = createRootRoute({
@@ -17,6 +19,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function useWaitlist() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<SiteFooterProps["status"]>("idle");
+  const [challenge, setChallenge] = useState<Challenge>();
   const pending = useRef<AbortController | null>(null);
   const track = useMarketingInteraction();
   const router = useRouter();
@@ -26,7 +29,8 @@ function useWaitlist() {
     if (pending.current || status === "submitted") return;
     const address = email.trim();
     const valid = address.length <= 254 && EMAIL_PATTERN.test(address);
-    if (!valid || !intakeEnabled()) {
+    const sitekey = waitlistSiteKey();
+    if (!valid || !sitekey) {
       const result = valid ? "unavailable" : "error";
       setStatus(result);
       track?.(registrationAction(result));
@@ -35,28 +39,35 @@ function useWaitlist() {
     const location = router.state.location;
     const request = new AbortController();
     pending.current = request;
-    setStatus("submitting");
-    const result = await registerEmail(address, request.signal);
+    setStatus("verifying");
+    const token = await new Promise<string | undefined>((finish) =>
+      setChallenge({ sitekey, finish }),
+    );
+    if (request.signal.aborted) return;
+    if (token) setStatus("submitting");
+    const result = token
+      ? await registerEmail(address, token, request.signal)
+      : "verificationFailed";
     pending.current = null;
     if (request.signal.aborted) return;
+    setChallenge(undefined);
     setStatus(result);
     if (result === "submitted") setEmail("");
-    if (router.state.location === location) {
-      track?.(registrationAction(result === "rateLimited" ? "unavailable" : result));
-    }
+    if (router.state.location === location) track?.(registrationAction(result));
   }
 
-  return { email, status, setEmail, setStatus, submit };
+  return { email, status, setEmail, setStatus, submit, challenge };
 }
 
 function WaitlistFooter({ signInHref }: { signInHref: string }) {
-  const { email, status, setEmail, setStatus, submit } = useWaitlist();
+  const { email, status, setEmail, setStatus, submit, challenge } = useWaitlist();
   return (
     <SiteFooter
       Link={MarketingLink}
       signInHref={signInHref}
       email={email}
       status={status}
+      verification={challenge && <WaitlistTurnstile challenge={challenge} />}
       onEmailChange={(value) => {
         setEmail(value);
         setStatus("idle");

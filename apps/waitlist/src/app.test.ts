@@ -3,6 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { URL } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWaitlistApp } from "./app";
+import type { VerifyToken } from "./turnstile";
 
 const url = "http://localhost:5173/waitlist/signup";
 const headers = {
@@ -10,15 +11,19 @@ const headers = {
   "Content-Type": "application/json",
   "CF-Connecting-IP": "192.0.2.8",
 };
-const body = JSON.stringify({ email: "reader@example.test" });
+const address = "reader@example.test";
+const payload = (email: string, token: unknown = "synthetic-token") =>
+  JSON.stringify({ email, "cf-turnstile-response": token });
+const body = payload(address);
 
 function setup() {
   const limit = vi.fn(async (_key: string) => ({ success: true }));
   const insert = vi.fn(async (_sql: string, _email: string) => ({ success: true }));
-  const app = createWaitlistApp({ limit, insert });
+  const verify = vi.fn<VerifyToken>().mockResolvedValue("verified");
+  const app = createWaitlistApp({ limit, verify, insert });
   const post = (content = body, overrides = {}) =>
     app.request(url, { method: "POST", headers: { ...headers, ...overrides }, body: content });
-  return { app, limit, insert, post };
+  return { app, limit, verify, insert, post };
 }
 
 describe("POST /waitlist/signup", () => {
@@ -31,12 +36,12 @@ describe("POST /waitlist/signup", () => {
     const db = new DatabaseSync(":memory:");
     try {
       db.exec(readFileSync(new URL("../migrations/0001_waitlist.sql", import.meta.url), "utf8"));
-      const { insert, post } = setup();
+      const { insert, post, verify } = setup();
       insert.mockImplementation(async (sql, email) => {
         db.prepare(sql).run(email);
         return { success: true };
       });
-      const first = await post(JSON.stringify({ email: " Reader@EXAMPLE.test " }));
+      const first = await post(payload(" Reader@EXAMPLE.test "));
       const entry = db.prepare("SELECT * FROM waitlist").get();
       expect(entry).toEqual({
         email: "Reader@example.test",
@@ -44,7 +49,15 @@ describe("POST /waitlist/signup", () => {
         status: "pending",
       });
       db.exec("UPDATE waitlist SET status = 'invited', registered_at = '2026-01-01 00:00:00'");
-      const retries = await Promise.all([post(), post()]);
+      const retries = await Promise.all([
+        post(payload(address, "retry-1")),
+        post(payload(address, "retry-2")),
+      ]);
+      expect(verify.mock.calls.map(([token]) => token)).toEqual([
+        "synthetic-token",
+        "retry-1",
+        "retry-2",
+      ]);
       for (const response of [first, ...retries]) {
         expect(response.status).toBe(200);
         expect(response.headers.get("Cache-Control")).toBe("no-store");
@@ -82,10 +95,10 @@ describe("POST /waitlist/signup", () => {
 
   it("limits actual bytes independently of the declared size", async () => {
     const { post, insert } = setup();
-    const padded = `${body}${" ".repeat(1024)}`;
+    const padded = `${body}${" ".repeat(4096)}`;
     expect((await post(padded)).status).toBe(413);
     expect((await post(padded, { "Content-Length": "10" })).status).toBe(413);
-    expect((await post(body, { "Content-Length": "1025" })).status).toBe(413);
+    expect((await post(body, { "Content-Length": "4097" })).status).toBe(413);
     expect((await post(body, { "Content-Type": "text/plain" })).status).toBe(415);
     expect((await post(body, { "Content-Encoding": "gzip" })).status).toBe(415);
     expect(insert).not.toHaveBeenCalled();
@@ -104,7 +117,7 @@ describe("POST /waitlist/signup", () => {
   });
 
   it("limits attempts before parsing the body and fails closed on a limiter outage", async () => {
-    const { limit, insert, post } = setup();
+    const { limit, insert, post, verify } = setup();
     limit.mockResolvedValueOnce({ success: false });
     const denied = await post("{");
     expect(limit).toHaveBeenCalledWith("192.0.2.8");
@@ -112,6 +125,49 @@ describe("POST /waitlist/signup", () => {
     expect(denied.headers.get("Retry-After")).toBe("60");
     limit.mockRejectedValueOnce(new Error("limiter failed"));
     expect((await post()).status).toBe(503);
+    expect(verify).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("checks the token before Siteverify and accepts its maximum length", async () => {
+    const { verify, insert, post } = setup();
+    expect((await post(JSON.stringify({ email: address }))).status).toBe(403);
+    for (const token of [false, null, "", "  ", "a\nb", "x".repeat(2049)]) {
+      expect((await post(payload(address, token))).status).toBe(403);
+    }
+    expect(verify).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+    expect((await post(payload(address, "x".repeat(2048)))).status).toBe(200);
+  });
+
+  it("never writes or leaks tokens when verification fails", async () => {
+    const { verify, insert, post } = setup();
+    verify.mockResolvedValueOnce("rejected").mockResolvedValueOnce("unavailable");
+    verify.mockRejectedValueOnce(new Error("synthetic-token"));
+    for (const expected of [403, 503, 503]) {
+      const response = await post();
+      expect(response.status).toBe(expected);
+      expect(await response.text()).not.toMatch(/synthetic-token|reader@/);
+    }
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("aborts a stalled verification and discards a late success", async () => {
+    vi.useFakeTimers();
+    const { verify, insert, post } = setup();
+    let finish = () => {};
+    verify.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve("verified");
+        }),
+    );
+    const response = post();
+    await vi.advanceTimersByTimeAsync(6000);
+    expect((await response).status).toBe(503);
+    expect(verify.mock.calls[0]?.[1].aborted).toBe(true);
+    finish();
+    await Promise.resolve();
     expect(insert).not.toHaveBeenCalled();
   });
 

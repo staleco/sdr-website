@@ -1,3 +1,5 @@
+import type { SignupResult } from "../waitlist";
+
 export type MarketingPage = "home" | "capabilities" | "access";
 
 export type Interaction =
@@ -11,9 +13,10 @@ export type Interaction =
 
 export type MarketingAction = Interaction & { readonly page: MarketingPage };
 
-export function registrationAction(status: "submitted" | "error" | "unavailable"): Interaction {
+export function registrationAction(status: SignupResult): Interaction {
   if (status === "submitted") return { name: "waitlist_registration_completed" };
-  return { name: "waitlist_registration_failed", reason: status === "error" ? "invalid" : status };
+  const reason = status === "error" ? "invalid" : "unavailable";
+  return { name: "waitlist_registration_failed", reason };
 }
 
 export type MarketingEvent = MarketingAction & {

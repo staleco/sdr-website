@@ -66,6 +66,16 @@ should confirm, with one row and the original timestamp. The marketing switch re
 `true` and a loopback hostname. The [shared handler](../architecture/overview.md#waitlist-intake)
 separately checks the origin and host. Analytics is independent.
 
+Manual registration requires internet access. After the first valid submission attempt, Vite
+development builds load Turnstile with Cloudflare's public success test sitekey by default.
+The Node adapter calls Siteverify with the matching public test secret. This response uses
+`example.com` and omits the action. To exercise the failure or interactive widget, start
+marketing with `VITE_TURNSTILE_SITE_KEY` set to Cloudflare's visible failure test key
+`2x00000000000000000000AB` or interactive test key `3x00000000000000000000FF`.
+Use test keys only with the local Node adapter. The [offline tests](../../apps/waitlist/src/turnstile.test.ts)
+simulate expiry, replay and mismatched actions and hosts. Test keys cannot validate a real
+widget's domain restrictions or demonstrate production replay protection.
+
 The server applies the [initial D1 migration](../../apps/waitlist/migrations/0001_waitlist.sql)
 to a new SQLite database at `apps/waitlist/.local/waitlist.sqlite`. This Git-ignored file
 persists across restarts and is separate from Cloudflare D1. All local clients share a rolling
@@ -78,8 +88,13 @@ without touching the development database.
 The [Worker configuration](../../apps/waitlist/wrangler.jsonc) disables `workers.dev` and
 preview URLs. The zero database ID is a local placeholder. Public activation requires:
 
-1. Implement Turnstile with server-side verification before writes and review the production
-   origin allowlist. Replace both local-only gates together. A build flag alone cannot open intake.
+1. Register a managed widget for the reviewed marketing hosts. Supply the public
+   `VITE_TURNSTILE_SITE_KEY` at build time and `TURNSTILE_SECRET` as a Worker secret.
+   Set `TURNSTILE_HOSTNAMES` on the Worker to a comma-separated list of exact frontend
+   hostnames without schemes, ports, wildcards or loopback names. The Worker rejects dummy
+   secrets. Review the site's `script-src` and `frame-src` rules for `https://challenges.cloudflare.com`.
+   Replace the client and server loopback restrictions together with reviewed production
+   origin checks. Configuration alone cannot open public intake.
 2. Bind a dedicated D1 database per environment, apply the [migration](../../apps/waitlist/migrations/0001_waitlist.sql)
    and confirm a unique `SIGNUP_LIMIT` namespace. The limit is ten attempts per 60 seconds per
    key per Cloudflare location, not a global quota. The Worker uses `CF-Connecting-IP` solely
@@ -88,8 +103,9 @@ preview URLs. The zero database ID is a local placeholder. Public activation req
 3. Verify [legal publication](#legal-publication), confirmation messages, monitored removals,
    entry deletion and database recovery procedures. Keep test and production records separate.
 4. Route the signup path on the marketing host to `sdr-waitlist` ahead of the static SPA.
-   Verify new and duplicate entries, rejected challenges, rate limits, storage outages and
-   retries in a test environment before accepting public submissions.
+   Verify the `waitlist_signup` action and hostname with a real challenge. Check one successful
+   redemption and a subsequent replay rejection, allowing for Cloudflare's propagation delay.
+   Test duplicate entries, rate limits, outages and retries before accepting public submissions.
 
 After changing Worker bindings, regenerate the checked-in declarations on a Wrangler-capable
 host with `pnpm --filter @staleco/sdr-waitlist exec wrangler types --include-runtime=false --include-main-module=false`.

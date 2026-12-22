@@ -16,10 +16,14 @@ no email address or visitor identifier. It stays until you change it or clear si
 
 ## Site delivery and security
 
-Cloudflare helps deliver the site and protect it from automated abuse. A security check may use a
-cookie to remember that your browser passed the check. Its lifetime depends on the check. Google
-Fonts supplies the typefaces through requests from your browser. Our Privacy Policy describes the
-technical information involved in loading the site.
+Cloudflare helps deliver the site and protect it from automated abuse. When you try to join the
+waitlist, Cloudflare Turnstile provides a short-lived verification token. We use it to check that
+request and do not save it in cookies or local storage. This check applies even if you decline
+optional analytics.
+
+Other Cloudflare security checks may use a cookie to remember that your browser passed a check.
+Its lifetime depends on the check. Google Fonts supplies the typefaces through requests from your
+browser. Our Privacy Policy describes the technical information involved in loading the site.
 
 ## Analytics and advertising
 

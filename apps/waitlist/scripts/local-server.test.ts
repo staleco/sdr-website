@@ -7,7 +7,10 @@ import { expect, it } from "vitest";
 import { createLocalServer } from "./local-server.ts";
 
 async function serve(path: string, now?: () => number) {
-  const server = createLocalServer(path, now);
+  const server = createLocalServer(path, {
+    now,
+    send: async () => Response.json({ success: true, hostname: "example.com", "error-codes": [] }),
+  });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const address = server.address();
@@ -22,7 +25,7 @@ async function serve(path: string, now?: () => number) {
           "Content-Type": "application/json",
           ...headers,
         },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, "cf-turnstile-response": "test-response" }),
         signal: AbortSignal.timeout(2000),
       }),
     close: async () => {

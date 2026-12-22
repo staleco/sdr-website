@@ -169,11 +169,13 @@
   flex: 1;
 }
 
+.waitlistForm[data-status="verifying"] .submitAction,
 .waitlistForm[data-status="submitting"] .submitAction {
   opacity: 0.78;
 }
 
 .waitlistForm[data-status="error"],
+.waitlistForm[data-status="verificationFailed"] .waitlistNote,
 .waitlistForm[data-status="rateLimited"] .waitlistNote,
 .waitlistForm[data-status="unavailable"] .waitlistNote {
   --field-color: var(--sdr-color-danger);
