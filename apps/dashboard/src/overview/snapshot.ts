@@ -1,7 +1,6 @@
 import type { BarPoint } from "@staleco/sdr-components";
 import type { KeyRow, KeySnapshot } from "../keys/model";
-
-export type Range = "24H" | "7D" | "30D";
+import type { Range } from "../usage/model";
 
 // Presentation data only, not a wire contract or a source of account defaults.
 export interface OverviewSnapshot {
@@ -21,5 +20,3 @@ export interface OverviewSnapshot {
 export interface OverviewProps {
   snapshot: OverviewSnapshot | null;
 }
-
-export const formatNumber = (count: number) => count.toLocaleString("en-US");

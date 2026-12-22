@@ -20,11 +20,18 @@ interface PageHeaderProps {
   description: string;
   actions?: ReactNode;
   compact?: boolean;
+  stackActions?: boolean;
 }
 
-export function PageHeader({ title, description, actions, compact }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  description,
+  actions,
+  compact,
+  stackActions,
+}: PageHeaderProps) {
   return (
-    <header className={styles.heading} data-compact={compact}>
+    <header className={styles.heading} data-compact={compact} data-stack={stackActions}>
       <div>
         <h1>{title}</h1>
         {description}

@@ -23,9 +23,10 @@ repository.
 - **`apps/dashboard`:** Authenticated React + Vite + TanStack Router + TanStack Query + Clerk SPA
   (`dashboard.<domain>`) bundled with a thin Web-standard Hono BFF Worker (`/api/*`) via
   `@cloudflare/vite-plugin`. The root route verifies the signed-in identity through `/api/me`
-  for Overview, `/keys` and `/keys/new`. The key screens take masked inventory data and action
-  callbacks. Only tests supply those inputs while the [key endpoints](bff-api.md) are pending.
-  Dedicated Usage and Settings routes are [planned](../roadmap.md).
+  for Overview, `/keys`, `/keys/new` and `/usage`. The key screens take masked inventory data
+  and action callbacks. Usage takes aggregate counters, daily quota and masked per-key totals.
+  Only tests supply those inputs while the [key and usage endpoints](bff-api.md) are pending.
+  Settings is [planned](../roadmap.md).
 - **`apps/admin`:** Isolated internal admin SPA (`admin.<domain>`) bundled with an Admin Hono BFF
   Worker (`/api/admin/*`) enforcing both Clerk session verification and server-side admin
   authorization, intended to sit behind Cloudflare Access at the edge.
@@ -124,6 +125,15 @@ account completion or a verified removal request. After stopping intake and disp
 authorized operator can use `purgeClosedBatch` with `waitlist-closed` until it returns zero
 (up to 100 entries per call). These internal operations have no public route; account
 integration and operational execution are deferred. See [ADR-0011](../decisions/0011-waitlist-email-and-retention.md).
+
+### Waitlist email verification (planned)
+
+[ADR-0012](../decisions/0012-waitlist-email-verification.md) changes when new visitors join.
+The signup response will acknowledge a request, not membership. Only explicit confirmation
+with a valid email link will register the visitor, queue a welcome receipt and qualify for
+consented registration analytics. The current local flow above still registers on submission.
+See the [verification deadlines](../decisions/0012-waitlist-email-verification.md#confirmation-and-expiry)
+and [resend and retention rules](../decisions/0012-waitlist-email-verification.md#resends-and-retention).
 
 ## BFF & Cloudflare Service Binding design
 

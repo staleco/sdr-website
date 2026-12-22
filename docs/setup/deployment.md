@@ -132,6 +132,14 @@ preview URLs. The zero database ID is a local placeholder. Public activation req
    Verify the `waitlist_signup` action and hostname with a real challenge. Check one successful
    redemption and a subsequent replay rejection, allowing for Cloudflare's propagation delay.
    Test duplicate entries, rate limits, outages and retries before accepting public submissions.
+6. Before public intake, implement and verify [email confirmation](../decisions/0012-waitlist-email-verification.md).
+   Test just before and exactly at expiry, delayed delivery, resend limits, replacement links,
+   concurrent confirmation and cleanup of unconfirmed requests. Opening a link must not enroll
+   anyone. Verify that only confirmed members receive invitations.
+7. Assign an owner to `support@sdr.stale.com` and verify inbound delivery and handling of
+   verification and removal requests. Check the [contact addresses](../decisions/0012-waitlist-email-verification.md#contact-addresses)
+   in error screens and waitlist policies. Replace instructions to reply to automated messages
+   before enabling signup. Confirm that neither automated email sets `Reply-To`.
 
 For rollback, pause signup and scheduled dispatch first. Keep the upgraded schema and
 removal endpoint available. Review outstanding claims before resuming. Rolling back to

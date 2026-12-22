@@ -17,7 +17,8 @@ This directory records the durable architectural decisions made for **SDR Websit
 | [0008](0008-posthog-analytics-and-data-policy.md)                 | Use PostHog for opt-in product analytics and experiments                               | Superseded in part by 0009 | 2026-12-21 |
 | [0009](0009-waitlist-analytics.md)                                | Allow opt-in marketing analytics during the waitlist                                   | Accepted | 2026-12-21 |
 | [0010](0010-waitlist-intake.md)                                   | Store waitlist registrations in a dedicated website Worker                             | Superseded in part by 0011 | 2026-12-21 |
-| [0011](0011-waitlist-email-and-retention.md)                      | Queue waitlist receipts and remove registrations by private link                        | Accepted | 2026-12-21 |
+| [0011](0011-waitlist-email-and-retention.md)                      | Queue waitlist receipts and remove registrations by private link                        | Superseded in part by 0012 | 2026-12-21 |
+| [0012](0012-waitlist-email-verification.md)                      | Require email confirmation before joining the waitlist                                 | Accepted | 2026-12-22 |
 
 ## Adding or superseding a decision
 

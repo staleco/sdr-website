@@ -60,4 +60,11 @@
   .actions {
     display: none;
   }
+  .heading[data-stack="true"] {
+    gap: var(--sdr-space-2-5);
+  }
+  .heading[data-stack="true"] .actions {
+    display: block;
+    width: 100%;
+  }
 }

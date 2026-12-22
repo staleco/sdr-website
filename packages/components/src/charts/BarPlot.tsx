@@ -1,4 +1,4 @@
-import { Badge } from "../display/Display";
+import { Badge, CapacityBar } from "../display/Display";
 import styles from "./Charts.module.css";
 import type { ChartTone } from "./Dials";
 
@@ -19,6 +19,7 @@ export interface BarPlotProps {
   maximum?: number;
   empty?: string;
   indexed?: boolean;
+  tickLabels?: readonly string[];
 }
 
 function stack(point: BarPoint, series: readonly Series[]) {
@@ -41,6 +42,7 @@ export function BarPlot({
   maximum,
   empty = "No activity",
   indexed,
+  tickLabels,
 }: BarPlotProps) {
   const bars = points.map((point) => stack(point, series));
   const peak = bars.reduce<(typeof bars)[number] | undefined>(
@@ -49,7 +51,12 @@ export function BarPlot({
   );
   const scale = Math.max(1, peak?.total ?? 0, maximum && Number.isFinite(maximum) ? maximum : 0);
   return (
-    <figure className={styles.plot} aria-label={label} data-indexed={indexed}>
+    <figure
+      className={styles.plot}
+      aria-label={label}
+      data-indexed={indexed}
+      data-labeled={!!tickLabels}
+    >
       <div className={styles.axis} aria-hidden="true">
         <span>{indexed ? axisLabel(scale) : scale}</span>
         <span>{indexed ? axisLabel(scale / 2) : scale / 2}</span>
@@ -84,8 +91,14 @@ export function BarPlot({
         })}
       </div>
       <figcaption>
-        <span>{bars[0]?.label}</span>
-        {bars.length > 1 && <span>{bars.at(-1)?.label}</span>}
+        {tickLabels ? (
+          tickLabels.map((tick) => <span key={tick}>{tick}</span>)
+        ) : (
+          <>
+            <span>{bars[0]?.label}</span>
+            {bars.length > 1 && <span>{bars.at(-1)?.label}</span>}
+          </>
+        )}
       </figcaption>
     </figure>
   );
@@ -94,13 +107,26 @@ export function BarPlot({
 export function ChartLegend({
   items,
   stacked,
-}: { items: readonly (Series & { value?: string })[]; stacked?: boolean }) {
+  label,
+}: {
+  items: readonly (Series & { value?: string; percent?: number })[];
+  stacked?: boolean;
+  label?: string;
+}) {
   return (
-    <ul className={styles.legend} data-stacked={stacked}>
+    <ul className={styles.legend} data-stacked={stacked} aria-label={label}>
       {items.map((item) => (
         <li key={item.label} data-tone={item.tone}>
           {item.label}
           <strong>{item.value ?? "—"}</strong>
+          {item.percent !== undefined && (
+            <CapacityBar
+              label={`${item.label} share`}
+              value={item.percent}
+              max={100}
+              tone={item.tone}
+            />
+          )}
         </li>
       ))}
     </ul>

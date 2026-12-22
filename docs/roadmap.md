@@ -33,9 +33,12 @@
 - Added on-demand Turnstile and server-side verification. The local Node adapter uses test
   keys. Real challenge, replay and Cloudflare binding checks remain [activation prerequisites](setup/deployment.md#public-activation-prerequisites).
 - Added [confirmation receipts and removal](decisions/0011-waitlist-email-and-retention.md),
-  local mail previews and internal cleanup operations. Live delivery, monitored replies,
+  local mail previews and internal cleanup operations. Live delivery, monitored support,
   scheduling, backup retention and recovery checks remain activation prerequisites.
-- Next: privileged waitlist management in `apps/admin`, then invitations and activation.
+- Next: implement [email verification before membership](decisions/0012-waitlist-email-verification.md),
+  including link expiry, resend limits and pending-request cleanup. Update the signup feedback,
+  completion event, error contacts and public waitlist policies alongside the new flow.
+- Then add privileged waitlist management in `apps/admin`, invitations and activation.
   Connect verified account completion to removal when activation is implemented.
   Joining the list does not provision an account.
 
@@ -45,8 +48,8 @@
 - Implemented the responsive Dashboard shell and Overview at `/`. The root `beforeLoad` guard
   sends signed-out users to Accounts and verifies Clerk identity via `/api/me`. The router and
   query cache are scoped to the current session. Live cross-subdomain handoff still needs verification.
-- Usage currently links to an Overview section. The active and day-zero layouts use
-  synthetic data only in tests. Complete Settings and connect live workspace status and limits.
+- Complete Settings and connect live workspace status and limits. Active and day-zero
+  Dashboard layouts use synthetic data only in tests.
 - Wire account provisioning in `apps/dashboard` and account status operations in `apps/admin`
   through the `SDR_API` Cloudflare Service Binding.
 
@@ -55,8 +58,10 @@
 - Implemented protected `/keys` and `/keys/new` screens. The dedicated creation page keeps
   configuration and one-time reveal together on desktop and stacks them on narrow screens.
   Filtering, revocation confirmation, creation and copying use synthetic data in tests only.
-- Confirm scopes, expiration choices and limits. Implement BFF routes (`/api/keys`, `/api/usage`)
-  backed by `SDR_API`, connect live key actions and add usage/rate-limit views with TanStack Query.
+- Implemented protected `/usage` with 24-hour, 7-day and 30-day reporting windows, surface
+  filters, daily quota and per-key totals. Missing telemetry shows an unavailable state.
+- Confirm scopes, expiration choices, limits and aggregate telemetry fields. Implement BFF routes
+  (`/api/keys`, `/api/usage`) backed by `SDR_API` and connect live data and actions with TanStack Query.
 - Complete the [launch policy review](setup/deployment.md#legal-publication) and publish the four
   launch documents. Finalize backend activity metrics and dashboard consent and event contracts, then validate
   authenticated analytics, interface flags and experiments with synthetic data.

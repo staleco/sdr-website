@@ -162,12 +162,20 @@
   height: var(--sdr-space-1);
   background: var(--sdr-border-strong);
 }
-.plot[data-indexed="true"] .bar:not(:nth-last-child(-n + 2)) [data-treatment="peak"] {
+.plot[data-indexed="true"]:not([data-labeled="true"])
+  .bar:not(:nth-last-child(-n + 2))
+  [data-treatment="peak"] {
   align-self: center;
   transform: translateX(calc(50% + var(--sdr-space-1)));
 }
 .plot[data-indexed="true"] .bar:nth-last-child(-n + 2) [data-treatment="peak"] {
   align-self: flex-end;
+}
+.plot[data-labeled="true"] .bar:nth-child(-n + 2) [data-treatment="peak"] {
+  align-self: flex-start;
+}
+.plot[data-labeled="true"] .empty {
+  text-align: center;
 }
 .legend {
   padding: 0;
@@ -195,4 +203,11 @@
   margin-inline-start: auto;
   color: var(--sdr-ink-primary);
   font: var(--sdr-type-mono-emphasis-12);
+}
+.legend li:has([role="meter"]) {
+  flex-wrap: wrap;
+}
+.legend [role="meter"] {
+  width: 100%;
+  height: 3px;
 }

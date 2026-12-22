@@ -1,0 +1,186 @@
+.keys {
+  padding: var(--sdr-space-7) var(--edge) var(--sdr-space-4);
+  min-height: 22.125rem;
+  font: var(--sdr-type-body-reading-14);
+  color: var(--sdr-ink-secondary);
+}
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sdr-space-2);
+  padding-bottom: var(--sdr-space-2-5);
+  border-bottom: var(--sdr-rule) solid var(--sdr-ink-primary);
+  font: var(--sdr-type-mono-data-11);
+}
+.empty {
+  max-width: 35rem;
+  margin-top: var(--sdr-space-9);
+}
+.empty h3 {
+  margin: 0;
+  color: var(--sdr-ink-primary);
+  font: var(--sdr-type-heading-section-18);
+  text-transform: uppercase;
+}
+.empty p {
+  margin: var(--sdr-space-2) 0 var(--sdr-space-4);
+}
+.keys table {
+  table-layout: fixed;
+  width: 100%;
+}
+.keys table thead th {
+  padding: var(--sdr-space-3) 0 var(--sdr-space-1-5);
+  border: none;
+}
+.keys table thead tr th:nth-child(1) {
+  width: 26.2%;
+}
+.keys table thead tr th:nth-child(2) {
+  width: 20.8%;
+}
+.keys table thead tr th:nth-child(3) {
+  width: 13.6%;
+}
+.keys table thead tr th:nth-child(4) {
+  width: 18.1%;
+}
+.keys table thead tr th:nth-child(5) {
+  width: 10.9%;
+}
+.keys table tbody :is(th, td) {
+  padding: var(--sdr-space-3) var(--sdr-space-2) var(--sdr-space-3) 0;
+  height: 3.75rem;
+}
+.keys strong {
+  color: var(--sdr-ink-primary);
+  font: var(--sdr-type-mono-emphasis-12);
+}
+.keys strong span {
+  display: none;
+}
+.share {
+  display: flex;
+  gap: var(--sdr-space-2-5);
+  align-items: center;
+  max-width: 80%;
+}
+.share [role="meter"] {
+  flex: 1;
+}
+.warning {
+  color: var(--sdr-accent-ochre-ink);
+}
+.keys tr[data-state="muted"] {
+  opacity: 0.65;
+}
+@media (width < 75rem) {
+  .keys {
+    min-height: 21.5rem;
+    padding-top: var(--sdr-space-6);
+  }
+  .keys[data-empty="true"] {
+    min-height: 15.25rem;
+  }
+  .empty {
+    margin-top: var(--sdr-space-7);
+  }
+  .keys table {
+    font: var(--sdr-type-mono-data-11);
+  }
+  .keys table thead tr th:nth-child(1) {
+    width: 30.5%;
+  }
+  .keys table thead tr th:nth-child(2) {
+    width: 25%;
+  }
+  .keys table thead tr th:nth-child(3) {
+    width: 12%;
+  }
+  .keys table tbody :is(th, td) {
+    height: 3.625rem;
+    padding-block: var(--sdr-space-2-5);
+  }
+  .keys table :is(th, td):nth-child(5) {
+    display: none;
+  }
+  .keys td span[data-treatment] {
+    padding-inline: var(--sdr-space-1-5);
+    font: var(--sdr-type-mono-emphasis-10);
+  }
+}
+@media (width < 48rem) {
+  .keys {
+    min-height: 27.75rem;
+  }
+  .keys[data-empty="true"] {
+    min-height: 14.375rem;
+  }
+  .heading {
+    font: var(--sdr-type-mono-micro-10);
+    padding-bottom: var(--sdr-space-2);
+  }
+  .heading span span {
+    display: none;
+  }
+  .empty {
+    margin-top: var(--sdr-space-5);
+    font: var(--sdr-type-body-small-13);
+  }
+}
+@container (max-width: 40rem) {
+  .keys table tbody tr {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+    grid-template-areas: "key count" "key status" "share share" "used used";
+    min-height: 5.75rem;
+    padding-block: var(--sdr-space-2);
+    align-content: center;
+  }
+  .keys table tbody :is(th, td) {
+    padding: 0;
+    height: auto;
+    font: var(--sdr-type-mono-micro-10);
+  }
+  .keys table tbody th {
+    grid-area: key;
+  }
+  .keys table tbody td:nth-child(2),
+  .keys table tbody td:not(:nth-child(5)) > span,
+  .share > span {
+    display: none;
+  }
+  .keys table tbody td:nth-child(3) {
+    grid-area: count;
+    justify-content: end;
+  }
+  .keys strong {
+    font: var(--sdr-type-mono-emphasis-11);
+  }
+  .keys strong span {
+    display: inline;
+  }
+  .keys table tbody td:nth-child(4) {
+    grid-area: share;
+    display: block;
+    margin-block: var(--sdr-space-2-5);
+  }
+  .share {
+    max-width: none;
+  }
+  .keys table tbody td:nth-child(5) {
+    display: flex;
+    grid-area: used;
+    gap: var(--sdr-space-1);
+    justify-content: start;
+  }
+  .keys table tbody td:nth-child(5) > span {
+    text-transform: none;
+    font: inherit;
+  }
+  .keys table tbody td:nth-child(6) {
+    grid-area: status;
+    justify-content: end;
+  }
+}

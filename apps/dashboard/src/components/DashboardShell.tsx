@@ -24,9 +24,9 @@ interface ShellProps {
 
 function Navigation({ count, tablet }: { count?: number; tablet: boolean }) {
   const docs = documentationUrl();
-  const overview = useLinkProps({ to: "/", activeOptions: { exact: true, includeHash: true } });
+  const overview = useLinkProps({ to: "/", activeOptions: { exact: true } });
   const keys = useLinkProps({ to: "/keys" });
-  const usage = useLinkProps({ to: "/", hash: "usage", activeOptions: { includeHash: true } });
+  const usage = useLinkProps({ to: "/usage" });
   return (
     <>
       <NavigationItem {...overview} href={overview.href ?? "/"} active={!!overview["aria-current"]}>
@@ -40,7 +40,7 @@ function Navigation({ count, tablet }: { count?: number; tablet: boolean }) {
       >
         API Keys
       </NavigationItem>
-      <NavigationItem {...usage} href={usage.href ?? "/#usage"} active={!!usage["aria-current"]}>
+      <NavigationItem {...usage} href={usage.href ?? "/usage"} active={!!usage["aria-current"]}>
         Usage
       </NavigationItem>
       <NavigationItem href="/settings" disabled>
@@ -53,9 +53,16 @@ function Navigation({ count, tablet }: { count?: number; tablet: boolean }) {
   );
 }
 
-function MobileAction() {
-  const creating = useLocation({ select: (location) => location.pathname === "/keys/new" });
-  return creating ? (
+function MobileAction({ path }: { path: string }) {
+  if (path === "/usage") {
+    const docs = documentationUrl();
+    return docs ? (
+      <a href={docs} className={styles.back}>
+        Docs ↗
+      </a>
+    ) : null;
+  }
+  return path === "/keys/new" ? (
     <Link to="/keys" className={styles.back}>
       ← Keys
     </Link>
@@ -106,6 +113,8 @@ export function DashboardShell({ name, detail, keyCount, onSignOut, children }: 
   const desktop = useMediaQuery("(min-width: 75rem)");
   const mobile = useMediaQuery("(max-width: 47.99rem)");
   const wide = useMediaQuery("(min-width: 100rem)");
+  const path = useLocation({ select: (location) => location.pathname });
+  const usage = path === "/usage";
   const actions = <AccountActions onSignOut={onSignOut} />;
   const footer = (
     <AccountFooter name={name} detail={detail}>
@@ -114,19 +123,19 @@ export function DashboardShell({ name, detail, keyCount, onSignOut, children }: 
   );
   const nav = <Navigation count={keyCount} tablet={!mobile && !desktop} />;
   return (
-    <div className={styles.shell} data-sdr-artwork="" id="overview">
+    <div className={styles.shell} data-usage={usage} data-sdr-artwork="" id="overview">
       <a className={styles.skip} href="#content">
         Skip to content
       </a>
       {desktop ? (
-        <NavigationRail label="Dashboard" wide={wide} actions={footer}>
+        <NavigationRail label="Dashboard" wide={wide && !usage} actions={footer}>
           {nav}
         </NavigationRail>
       ) : (
         <TopBar
           label="Dashboard"
           menuIcon="menu-lines"
-          actions={mobile ? <MobileAction /> : actions}
+          actions={mobile ? <MobileAction path={path} /> : actions}
         >
           {nav}
           {mobile && footer}

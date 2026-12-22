@@ -60,6 +60,18 @@ span.badge {
   flex: none;
   background: var(--sdr-mint);
 }
+.capacity[data-tone="pink"] span:only-child {
+  background: var(--sdr-pink);
+}
+.capacity[data-tone="gold"] span:only-child {
+  background: var(--sdr-accent-gold);
+}
+.capacity[data-tone="neutral"] span:only-child {
+  background: var(--sdr-ink-secondary);
+}
+.capacity[data-tone="danger"] span:only-child {
+  background: var(--sdr-danger-ink);
+}
 .capacity span[data-warning="true"] {
   background: var(--sdr-accent-gold);
 }

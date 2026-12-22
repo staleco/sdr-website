@@ -28,9 +28,10 @@ export interface CapacityBarProps {
   max: number;
   slots?: boolean;
   warning?: boolean;
+  tone?: "mint" | "pink" | "gold" | "neutral" | "danger";
 }
 
-export function CapacityBar({ label, value, max, slots, warning }: CapacityBarProps) {
+export function CapacityBar({ label, value, max, slots, warning, tone }: CapacityBarProps) {
   const limit = Number.isFinite(max) && max > 0 ? max : 1;
   const used = Number.isFinite(value) ? Math.max(0, Math.min(limit, value)) : 0;
   const segmented = slots && Number.isInteger(limit) && limit > 1 && limit <= 50;
@@ -41,6 +42,7 @@ export function CapacityBar({ label, value, max, slots, warning }: CapacityBarPr
       aria-valuemin={0}
       aria-valuemax={limit}
       aria-valuenow={used}
+      data-tone={tone}
       className={styles.capacity}
     >
       {segmented ? (

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as KeysRouteImport } from './routes/keys'
+import { Route as UsageRouteImport } from './routes/usage'
 import { Route as KeysNewRouteImport } from './routes/keys_.new'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const KeysRoute = KeysRouteImport.update({
   path: '/keys',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UsageRoute = UsageRouteImport.update({
+  id: '/usage',
+  path: '/usage',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KeysNewRoute = KeysNewRouteImport.update({
   id: '/keys_/new',
   path: '/keys/new',
@@ -32,30 +38,34 @@ const KeysNewRoute = KeysNewRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/keys': typeof KeysRoute
+  '/usage': typeof UsageRoute
   '/keys/new': typeof KeysNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/keys': typeof KeysRoute
+  '/usage': typeof UsageRoute
   '/keys/new': typeof KeysNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/keys': typeof KeysRoute
+  '/usage': typeof UsageRoute
   '/keys_/new': typeof KeysNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/keys' | '/keys/new'
+  fullPaths: '/' | '/keys' | '/usage' | '/keys/new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/keys' | '/keys/new'
-  id: '__root__' | '/' | '/keys' | '/keys_/new'
+  to: '/' | '/keys' | '/usage' | '/keys/new'
+  id: '__root__' | '/' | '/keys' | '/usage' | '/keys_/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   KeysRoute: typeof KeysRoute
+  UsageRoute: typeof UsageRoute
   KeysNewRoute: typeof KeysNewRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KeysRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/usage': {
+      id: '/usage'
+      path: '/usage'
+      fullPath: '/usage'
+      preLoaderRoute: typeof UsageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/keys_/new': {
       id: '/keys_/new'
       path: '/keys/new'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   KeysRoute: KeysRoute,
+  UsageRoute: UsageRoute,
   KeysNewRoute: KeysNewRoute,
 }
 export const routeTree = rootRouteImport

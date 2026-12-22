@@ -27,7 +27,8 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/wa
 - [x] On-demand Turnstile challenge and server-side verification before each registration attempt reaches storage
 - [x] [Confirmation receipts and removal](architecture/overview.md#waitlist-receipts-and-removal) with local previews, bounded retries, private unsubscribe links and internal retention operations
 - [ ] Verify analytics provider settings and production activation separately
-- [ ] Verify real Turnstile challenges and replay handling, production bindings, routing, scheduled mail, monitored replies and recovery before public intake
+- [ ] Implement [email verification before membership](decisions/0012-waitlist-email-verification.md), resend limits and pending-request cleanup
+- [ ] Verify real Turnstile challenges and replay handling, production bindings, routing, scheduled mail, monitored support and recovery before public intake
 - [ ] Public capabilities & documentation handoff links (`Docs ↗`, `Sign In` via `VITE_ACCOUNTS_URL`)
 
 ## `v0.2` — Auth, Dashboard Gating & Admin (`apps/accounts`, `apps/dashboard`, `apps/admin`)

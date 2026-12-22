@@ -62,8 +62,8 @@ instance for the dashboard and admin Workers, keeping `CLERK_SECRET_KEY` server-
 
 For [SDR Dashboard](apps/dashboard), configure `VITE_ACCOUNTS_URL` for sign-in and sign-out and
 `VITE_DASHBOARD_URL` in Accounts for the return origin. With the same publishable key, visit `/`
-on port `5175`. Overview, API Keys (`/keys`) and Mint API Key (`/keys/new`) check the Clerk user
-against `GET /api/me` before showing the workspace. The optional `VITE_MARKETING_URL` supplies
+on port `5175`. Overview, API Keys (`/keys`), Mint API Key (`/keys/new`) and Usage (`/usage`)
+check the Clerk user against `GET /api/me` before showing the workspace. The optional `VITE_MARKETING_URL` supplies
 the documentation link to `/capabilities`. Inventory, key actions, limits and telemetry show
 unavailable states until the [planned APIs](docs/roadmap.md) exist.
 

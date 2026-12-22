@@ -109,6 +109,23 @@ it("guards deep links and navigates between unavailable key screens without requ
   expect(request).toHaveBeenCalledWith("/api/me", expect.anything());
 });
 
+it("guards the Usage deep link and routes back from Overview without fetching telemetry", async () => {
+  history.replaceState(null, "", "/usage");
+  request.mockImplementation(async () => me("user_a"));
+  render(<DashboardApp />);
+  expect(await screen.findByRole("heading", { name: "Usage" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Usage" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("radio", { name: "30d" })).toBeDisabled();
+  expect(screen.getByRole("radio", { name: "CLI" })).toBeDisabled();
+  expect(screen.queryByRole("meter")).toBeNull();
+  expect(screen.queryByText(/No requests|Mint First Key/)).toBeNull();
+  fireEvent.click(screen.getByRole("link", { name: "Overview" }));
+  fireEvent.click(await screen.findByRole("link", { name: "Request Volume" }));
+  expect(await screen.findByText("Per-key usage is unavailable.")).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(request).toHaveBeenCalledWith("/api/me", expect.anything());
+});
+
 it("discards a verified match on session switch and rejects an identity mismatch", async () => {
   request.mockImplementation(async () => me("user_a"));
   const view = render(<DashboardApp />);

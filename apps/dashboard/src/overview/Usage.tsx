@@ -5,23 +5,22 @@ import {
   RangeSelector,
   useMediaQuery,
 } from "@staleco/sdr-components";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { type Range, ranges, series } from "../usage/model";
 import styles from "./Overview.module.css";
-import type { OverviewProps, Range } from "./snapshot";
+import type { OverviewProps } from "./snapshot";
 
-const series = [
-  { label: "CLI", tone: "mint" },
-  { label: "MCP", tone: "pink" },
-  { label: "HTTP", tone: "gold" },
-] as const;
-const ranges = (["24H", "7D", "30D"] as const).map((value) => ({ label: value, value }));
+const options = ranges.map((value) => ({ label: value, value }));
 
 export function Quota({ snapshot }: OverviewProps) {
   const surfaces = snapshot?.surfaces;
   return (
     <section className={styles.quota}>
       <div className={styles.title}>
-        <h2>Quota &amp; Surface</h2>
+        <h2>
+          <Link to="/usage">Quota &amp; Surface</Link>
+        </h2>
         Today
       </div>
       {snapshot && surfaces ? (
@@ -50,10 +49,12 @@ export function Volume({ snapshot }: OverviewProps) {
   return (
     <section id="usage" className={styles.volume} tabIndex={-1}>
       <div className={styles.title}>
-        <h2>Request Volume</h2>
+        <h2>
+          <Link to="/usage">Request Volume</Link>
+        </h2>
         <RangeSelector
           label="Request volume range"
-          options={ranges}
+          options={options}
           value={range}
           onChange={setRange}
           disabled={!volume}

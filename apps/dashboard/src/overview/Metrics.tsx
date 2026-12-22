@@ -1,6 +1,8 @@
 import { MetricCard, useMediaQuery } from "@staleco/sdr-components";
+import { DailyQuota } from "../usage/DailyQuota";
+import { formatNumber } from "../usage/model";
 import styles from "./Overview.module.css";
-import { type OverviewProps, type OverviewSnapshot, formatNumber } from "./snapshot";
+import type { OverviewProps, OverviewSnapshot } from "./snapshot";
 
 function keyDetail({ keys, keyLimit }: OverviewSnapshot, mobile: boolean) {
   const warnings = keys.filter((key) => key.expiring);
@@ -30,26 +32,9 @@ function usageDetails(snapshot: OverviewSnapshot, mobile: boolean) {
 }
 
 function Capacity({ snapshot, mobile }: OverviewProps & { mobile: boolean }) {
-  const quota = snapshot?.quota;
-  const limit =
-    quota &&
-    (mobile && quota.limit >= 1000 && quota.limit % 1000 === 0
-      ? `${quota.limit / 1000}k`
-      : formatNumber(quota.limit));
   return (
     <>
-      <MetricCard
-        treatment="ledger"
-        label="Daily Quota"
-        value={quota ? formatNumber(quota.used) : "—"}
-        unit={quota && `/ ${limit}`}
-        meter={quota && { value: quota.used, max: quota.limit }}
-        detail={
-          quota
-            ? `Resets ${mobile ? quota.reset.replace(/^(in|daily at) /, "") : quota.reset}`
-            : "Unavailable"
-        }
-      />
+      <DailyQuota quota={snapshot?.quota} mobile={mobile} />
       <MetricCard
         treatment="ledger"
         label="Active Keys"

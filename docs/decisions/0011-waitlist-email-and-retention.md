@@ -1,6 +1,6 @@
 # 0011: Queue waitlist receipts and remove registrations by private link
 
-- **Status:** Accepted
+- **Status:** Superseded in part by [0012](0012-waitlist-email-verification.md)
 - **Date:** 2026-12-21
 
 ## Context

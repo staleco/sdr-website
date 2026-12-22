@@ -93,7 +93,10 @@
     --inner: var(--sdr-space-12);
     grid-template-columns: 16.5rem minmax(0, 1fr);
   }
-  .shell > aside[data-wide] {
+  .shell[data-usage="true"] {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+  .shell > aside[data-wide="true"] {
     width: 100%;
     padding: var(--sdr-space-9) var(--sdr-space-7) var(--sdr-space-8) var(--sdr-space-8);
     gap: var(--sdr-space-10);

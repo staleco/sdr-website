@@ -94,7 +94,7 @@ Keep a newly minted key only in the owner's in-memory state. `SecretReveal` copi
 request. Its required `onDismiss` callback must clear that state and unmount the reveal.
 Never put a secret in a URL, storage, logs, or an example.
 
-## Dashboard Overview and API Keys
+## Dashboard Overview, API Keys and Usage
 
 The [shell](../../apps/dashboard/src/components/DashboardShell.tsx) uses `NavigationRail` at
 75rem and above and `TopBar` below it, with the `menu-lines` disclosure under 48rem. Import
@@ -120,6 +120,14 @@ The reveal accepts a warning, connection examples and a dismissal hint. Examples
 literal `${SDR_API_KEY}` placeholder. The secret belongs to the mounted creation screen only;
 dismissal, leaving the screen, a session change or a browser `pagehide` clears the reveal.
 The [sample policy and responses](../../apps/dashboard/src/test/key-fixtures.ts) are test-only.
+
+[Usage](../../apps/dashboard/src/usage/Usage.tsx) shares the daily quota metric with Overview.
+`RangeSelector` changes the reporting window for request metrics, surface shares and per-key
+totals. Today's quota stays fixed. `SeriesFilter` changes only the plotted series. `BarPlot`
+accepts optional axis labels so narrow layouts can show fewer ticks without dropping buckets.
+`ChartLegend` can pair counts with percentage meters. The distribution table reuses masked
+key identities and scope badges. Only a confirmed first-key state offers onboarding;
+[synthetic telemetry](../../apps/dashboard/src/test/usage-fixtures.ts) stays in tests.
 
 ## Marketing collection
 
