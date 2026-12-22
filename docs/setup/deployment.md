@@ -3,11 +3,44 @@
 The four browser apps use **Cloudflare Workers Static Assets**. The standalone waitlist Worker
 has no static assets or public route.
 
+## Local commands
+
+Requires Node.js `>=22` (developed on Node `v24.20.0`) and `pnpm` `12.5.1` (pinned in
+[`package.json`](../../package.json)). The bundled `workerd` runtime requires macOS `13.5+` or
+Linux with glibc `2.35+`. Run these from the repository root:
+
+```bash
+pnpm install        # Install workspace dependencies
+pnpm lint           # Run Biome lint & formatting checks
+pnpm typecheck      # Run strict TypeScript checks across workspaces
+pnpm build          # Build all workspaces (also generates TanStack route trees)
+pnpm test           # Run all workspace Vitest suites
+pnpm dev            # Run marketing (5173), accounts (5174), dashboard (5175), admin (5176) locally
+```
+
+Copy [`.env.example`](../../.env.example) to root `.env.local` for browser `VITE_*` variables and to
+`apps/<app>/.dev.vars` for Worker secrets. Only `VITE_*` values reach the client. `pnpm dev` runs
+the dashboard and admin BFFs on `workerd` where the host supports it and falls back to Node
+elsewhere; set `SDR_DEV_RUNTIME=workerd` or `SDR_DEV_RUNTIME=node` to force either. Edits to
+`.env.local` or `.dev.vars` are picked up on the next request without restarting the dev server.
+
+Conventional Commits and synchronized monorepo versioning use Python Commitizen configured in
+[`.cz.toml`](../../.cz.toml):
+
+```bash
+uvx --from commitizen cz commit                              # Interactive Conventional Commit
+uvx --from commitizen cz check --rev-range origin/main..HEAD # Validate commit messages
+uvx --from commitizen cz bump --dry-run                      # Preview SemVer bump & changelog
+```
+
+Using `uvx --from commitizen cz` avoids collisions with any global Node `cz` binary on `PATH`.
+
 ## `apps/marketing` (`sdr-marketing`, `<domain>`)
 
 - Config: [`apps/marketing/wrangler.jsonc`](../../apps/marketing/wrangler.jsonc)
 - Serves static Vite output (`./dist`) with SPA fallback (`not_found_handling: "single-page-application"`).
 - Public build-time variable: `VITE_ACCOUNTS_URL` (defaults to `http://localhost:5174`).
+- Configure [public waitlist inputs](#waitlist-operating-controls) at build time.
 - Requires no Clerk keys or Worker secrets.
 
 ### Waitlist analytics
@@ -134,43 +167,63 @@ an invitation. Inspect the private HTML preview, confirm on `/verify`, then refr
 Check that the entry moves from pending to confirmed. **Remove** requires confirmation and
 invalidates the entry's links. Public signup works without starting Admin or Accounts.
 
+### Waitlist operating controls
+
+The [checked-in Worker](../../apps/waitlist/wrangler.jsonc) has no public route, disables
+`workers.dev` and preview URLs, and defaults to **intake off, dispatch off**. Its zero D1 ID
+is a placeholder. The Node server uses its own loopback policy and preview mailbox.
+
+| Where | Setting | Effect |
+| --- | --- | --- |
+| Marketing build | `VITE_WAITLIST_ORIGIN` | Exact HTTPS origin of this deployment, e.g. `https://sdr.example`. Required even when only verifying or unsubscribing. |
+| Marketing build | `VITE_WAITLIST_INTAKE`, `VITE_TURNSTILE_SITE_KEY` | Only `true` with a non-test public site key enables signup and public resends. |
+| Worker | `WAITLIST_ORIGIN` | Same origin as the build. Used for request admission and email links. Use lowercase DNS names without a port, path or trailing slash. |
+| Worker | `TURNSTILE_HOSTNAMES`, `TURNSTILE_SECRET` | Exact hostname list and a Worker secret for server-side verification. Never put the secret in a browser build. |
+| Worker | `WAITLIST_INTAKE` | Only `true` accepts public signup and resends, including from cached pages. |
+| Worker | `WAITLIST_DISPATCH` | Only `true` enables scheduled sending. Pausing also blocks public signup, admin additions, invitations and resends. |
+
+Set the public values in the build environment so [Turbo](../../apps/marketing/turbo.json)
+hashes them. Rebuild to change them. Keep both origin settings in place during pauses.
+Verification and unsubscribe use neither the signup flags nor Turnstile. They still need
+the correct routes, origin, D1 and rate limiter. A confirmation queues its welcome receipt
+even when dispatch is paused. Admin search and removal remain available through the private binding.
+
 ### Public activation prerequisites
 
-The [Worker configuration](../../apps/waitlist/wrangler.jsonc) disables `workers.dev` and
-preview URLs. The zero database ID is a local placeholder. Public activation requires:
+Complete the following in an isolated environment with controlled recipients before enabling
+public intake. The [offline tests](../../apps/waitlist/src/production.test.ts) exercise the
+configuration and pause behavior with SQLite and simulated providers.
 
 1. Register a managed widget for the reviewed marketing hosts. Supply the public
    `VITE_TURNSTILE_SITE_KEY` at build time and `TURNSTILE_SECRET` as a Worker secret.
    Set `TURNSTILE_HOSTNAMES` on the Worker to a comma-separated list of exact frontend
-   hostnames without schemes, ports, wildcards or loopback names. The Worker rejects dummy
-   secrets. Review the site's `script-src` and `frame-src` rules for `https://challenges.cloudflare.com`.
-   Replace the client and server loopback restrictions together with reviewed production
-   origin checks. Configuration alone cannot open public intake.
+   hostnames without schemes, ports, wildcards or loopback names. Include the hostname of
+   `WAITLIST_ORIGIN`. The Worker rejects dummy secrets and tokens for other listed hosts.
+   Review the site's `script-src` and `frame-src` rules for `https://challenges.cloudflare.com`.
 2. Bind a dedicated D1 database per environment, apply all four [migrations](../../apps/waitlist/migrations) in order
    and confirm a unique `SIGNUP_LIMIT` namespace. The limit is ten attempts per 60 seconds per
    key per Cloudflare location, not a global quota. The Worker uses `CF-Connecting-IP` solely
-   as a limiter key, falling back to a shared local key. Keep request bodies, email addresses
-   and IPs out of application logs. Check platform logging and retention independently.
+   as a limiter key, falling back to one shared key if absent. Keep request bodies, addresses,
+   link credentials and IPs out of logs. Check platform logging and retention independently.
 3. Confirm Cloudflare Email Sending eligibility for external recipients and verify the sending
-   domain `sdr.stale.com` and its DNS records. Restrict the `send_email` binding `WAITLIST_MAIL`
-   to the configured `WAITLIST_FROM` address, `no-reply@sdr.stale.com`. Set `WAITLIST_ORIGIN`
-   to the exact HTTPS marketing origin without a trailing slash. Check provider retention,
+   domain `sdr.stale.com` and its DNS records. Check that `WAITLIST_MAIL` allows only the
+   `WAITLIST_FROM` address, `no-reply@sdr.stale.com`. Check provider retention,
    suppression and link rewriting. Keep tracking disabled. In a separate environment, verify
    the sender `Stale Co. <no-reply@sdr.stale.com>`, the absence of a `Reply-To` header and
-    the automated email notice in HTML and plain text. Check inline images, light and dark
-    layouts, blocked images and intact link fragments in real desktop and mobile mail clients.
-    Test removal and delivery failures.
-4. Route `/waitlist/signup`, `/waitlist/verify` and `/waitlist/unsubscribe` on the marketing
-   host to `sdr-waitlist` ahead of the SPA. Keep `/verify` and `/unsubscribe` on the static
-   site. Preserve the original host for same-origin checks. Review browser loopback checks
-   and the Worker origin policy. Keep removal available when signup is paused.
+   the automated email notice in HTML and plain text. Check inline images, light and dark
+   layouts, blocked images and intact link fragments in real desktop and mobile mail clients.
+   Test removal and delivery failures.
+4. Route the reviewed marketing host's `/waitlist/*` path to `sdr-waitlist` ahead of the SPA
+   (e.g. `https://sdr.example/waitlist/*`). Preserve the original host. Verify that signup,
+   verification and unsubscribe reach the Worker, query strings are rejected and all other
+   paths under that prefix return `404`. Keep `/verify` and `/unsubscribe` on the static site.
+   Never route admin operations through this host. Check the [private binding](#appsadmin-sdr-admin-admindomain).
    Verify [legal publication](#legal-publication), monitored removal, deletion and restore
    procedures, including reapplying removals before resuming delivery after a restore.
-5. Only after verifying the links, add a Cron Trigger for the scheduled handler. Size the
-   schedule for [ten messages per run](../architecture/overview.md#waitlist-receipts-and-removal)
-   and [bounded cleanup](../architecture/overview.md#waitlist-email-verification). Monitor
-   queue age, failed counts and overdue deletions without personal data. The trigger and email
-   binding are deliberately absent from the local configuration.
+5. Verify that the configured one-minute Cron Trigger runs [bounded cleanup](../architecture/overview.md#waitlist-email-verification)
+   with dispatch off. Check capacity for [ten messages per run](../architecture/overview.md#waitlist-receipts-and-removal).
+   Monitor scheduled failures, queue age, failed counts and overdue deletions without personal data.
+   Enable dispatch only after checking the link destinations and outstanding queue.
    Verify the `waitlist_signup` action and hostname with a real challenge. Check one successful
    redemption and a subsequent replay rejection, allowing for Cloudflare's propagation delay.
    Test duplicate entries, rate limits, outages and retries before accepting public submissions.
@@ -183,12 +236,26 @@ preview URLs. The zero database ID is a local placeholder. Public activation req
    verification and removal requests. Check the [contact addresses](../decisions/0012-waitlist-email-verification.md#contact-addresses)
    in error screens and waitlist policies. Confirm that no automated email sets `Reply-To`.
 
-For rollback, pause signup and dispatch first. Keep cleanup, the upgraded schema and removal
-available. Review outstanding claims before resuming. Do not restore an older signup handler:
-it would bypass verification. Roll out the new signup acknowledgement and client together.
+For an authorized launch, verify the route and schedule with intake off. Enable dispatch,
+then Worker intake, then publish the matching marketing build with signup enabled.
+Check a controlled signup through confirmation and removal. Analytics is optional.
+
+### Pause, recovery and rollback
+
+- **Pause public signup:** set `WAITLIST_INTAKE` to `false` first. Check for `503` on signup
+  from an older page. Disable `VITE_WAITLIST_INTAKE` on the next build. Queued mail and
+  admin invitations can continue.
+- **Stop sending:** set `WAITLIST_DISPATCH` to `false` too. Leave the Cron Trigger running
+  for retention. In-flight sends may finish. Verify confirmation and removal still work.
+  Do not change the origin or disable the whole `/waitlist/*` route.
+- **Recover:** keep intake and dispatch off. Retain the upgraded schema. For a restore,
+  reconcile removals and consumed or replaced links before serving restored data. Check
+  queue age, expiry, provider acceptance and outstanding claims before restarting dispatch.
+  Existing verification deadlines do not move. Recheck the private pages, then reopen in
+  launch order. Never roll back to a handler that bypasses double opt-in.
 
 After changing Worker bindings, regenerate the checked-in declarations on a Wrangler-capable
-host with `pnpm --filter @staleco/sdr-waitlist exec wrangler types --include-runtime=false --include-main-module=false`.
+host with `pnpm --filter @staleco/sdr-waitlist exec wrangler types --include-runtime=false --include-main-module=false --strict-vars=false`.
 
 ## `apps/accounts` (`sdr-accounts`, `accounts.<domain>`)
 
@@ -250,5 +317,6 @@ host with `pnpm --filter @staleco/sdr-waitlist exec wrangler types --include-run
 
 Deployments are developer-owned (`wrangler deploy`). Roll back faulty releases with
 `wrangler rollback` for the affected Worker (`sdr-marketing`, `sdr-waitlist`, `sdr-accounts`,
-`sdr-dashboard` or `sdr-admin`). For intake, close the route first. Rolling back Worker code
-does not undo D1 migrations or remove registrations. Check schema compatibility before reopening.
+`sdr-dashboard` or `sdr-admin`). Follow the [waitlist pause procedure](#pause-recovery-and-rollback)
+first. Rolling back Worker code does not undo D1 migrations or remove registrations.
+Check schema compatibility and deployed settings before reopening.

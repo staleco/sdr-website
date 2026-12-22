@@ -36,7 +36,7 @@ public marketing site, Accounts, Dashboard, and Admin.
 | Workspace | Package | Purpose |
 | --- | --- | --- |
 | [`apps/marketing`](apps/marketing) | `@staleco/sdr-marketing` | Public static marketing site (React, Vite, TanStack Router, CSS Modules) |
-| [`apps/waitlist`](apps/waitlist) | `@staleco/sdr-waitlist` | Waitlist email verification, receipts and removal (Hono, D1; local intake only) |
+| [`apps/waitlist`](apps/waitlist) | `@staleco/sdr-waitlist` | Waitlist verification, receipts and removal (Hono, D1; [public intake off by default](docs/setup/deployment.md#public-activation-prerequisites)) |
 | [`apps/accounts`](apps/accounts) | `@staleco/sdr-accounts` | Dedicated Clerk Sign-In / Sign-Up static SPA (`accounts.*`) |
 | [`apps/dashboard`](apps/dashboard) | `@staleco/sdr-dashboard` | Authenticated user dashboard + thin Web-standard Hono BFF Worker (`/api/*`) |
 | [`apps/admin`](apps/admin) | `@staleco/sdr-admin` | Isolated internal admin portal + Admin Hono BFF Worker (`/api/admin/*`) |
@@ -44,55 +44,6 @@ public marketing site, Accounts, Dashboard, and Admin.
 | [`packages/components`](packages/components) | `@staleco/sdr-components` | Shared React primitives and a `/marketing` collection built on SDR styles |
 | [`packages/api-client`](packages/api-client) | `@staleco/sdr-api-client` | Typed HTTP clients and shared DTOs for same-origin `/api/*` BFF calls |
 | [`packages/dev-runtime`](packages/dev-runtime) | `@staleco/sdr-dev-runtime` | Vite-config helpers that pick the local BFF runtime (`workerd` or Node) for dashboard and admin |
-
-## Quick start
-
-### Requirements
-
-- Node.js `>=22` (developed on Node `v24.20.0`)
-- `pnpm` `12.5.1` (pinned in [`package.json`](package.json))
-- The bundled `workerd` runtime requires macOS `13.5+` or Linux with glibc `2.35+`
-
-### Commands
-
-```bash
-pnpm install        # Install workspace dependencies
-pnpm lint           # Run Biome lint & formatting checks
-pnpm typecheck      # Run strict TypeScript checks across workspaces
-pnpm build          # Build all workspaces (also generates TanStack route trees)
-pnpm test           # Run all workspace Vitest suites
-pnpm dev            # Run marketing (5173), accounts (5174), dashboard (5175), admin (5176) locally
-```
-
-Copy [`.env.example`](.env.example) to root `.env.local` for the browser `VITE_*` variables and to
-`apps/<app>/.dev.vars` for Worker secrets. Only `VITE_*` values reach the client; the
-[deployment guide](docs/setup/deployment.md) lists what each app needs.
-
-## Running locally
-
-| App | Port | Needs |
-| --- | --- | --- |
-| Marketing + waitlist | 5173 | Node for [local intake](docs/setup/deployment.md#local-waitlist-intake); Turnstile test keys by default |
-| Accounts | 5174 | `VITE_CLERK_PUBLISHABLE_KEY`, `VITE_DASHBOARD_URL` |
-| Dashboard | 5175 | `VITE_ACCOUNTS_URL` for sign-in and sign-out; the Clerk user must pass `GET /api/me` |
-| Admin | 5176 | The same Clerk instance plus the `ADMIN_USER_IDS` allowlist; [local waitlist management](docs/setup/deployment.md#local-waitlist-administration) uses Node |
-
-The public waitlist form is at [sdr.staleco.com/#waitlist](https://sdr.staleco.com/#waitlist).
-`pnpm dev` runs the dashboard and admin BFFs on `workerd` where the host supports it and falls back
-to Node elsewhere; set `SDR_DEV_RUNTIME=workerd` or `SDR_DEV_RUNTIME=node` to force either.
-Per-app variables, bindings, deploy steps, waitlist verification, mail previews, and analytics are
-in the [deployment guide](docs/setup/deployment.md).
-
-## Commits and versioning
-
-Conventional Commits and synchronized monorepo versioning use Python Commitizen configured in
-[`.cz.toml`](.cz.toml). Start an interactive Conventional Commit:
-
-```bash
-uvx --from commitizen cz commit
-```
-
-Check and bump commands are in [Contributing](docs/README.md#contributing).
 
 ## Documentation
 
@@ -113,3 +64,7 @@ Check and bump commands are in [Contributing](docs/README.md#contributing).
 The separate `SDR` repository owns the SDR DS&A/systems reference catalog, the authenticated
 `/api/v1/*` HTTP API, the Go CLI, and the MCP server. This repository consumes them and does not
 contain that catalog or API implementation.
+
+## License
+
+Proprietary. Copyright © 2026 Stale Co. All rights reserved. See [LICENSE](LICENSE).

@@ -44,17 +44,3 @@ before switching documents.
 
 - [Features Matrix](FEATURES.md) — release-gated feature list across `v0.1`–`v1.0` and deferred capabilities
 - [Roadmap](roadmap.md) — phased delivery plan across marketing, accounts, API keys, telemetry, and hardening
-
-## Contributing
-
-Conventional Commits and synchronized monorepo versioning use Python Commitizen configured in
-[`.cz.toml`](../.cz.toml) with root [`package.json`](../package.json) as the version provider
-across all workspace manifests:
-
-```bash
-uvx --from commitizen cz commit                              # Interactive Conventional Commit
-uvx --from commitizen cz check --rev-range origin/main..HEAD # Validate commit messages
-uvx --from commitizen cz bump --dry-run                      # Preview SemVer bump & changelog
-```
-
-Using `uvx --from commitizen cz` avoids collisions with any global Node `cz` binary on `PATH`.
