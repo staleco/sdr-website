@@ -1,6 +1,5 @@
+import { marketingHost } from "../origins.ts";
 import type { Query } from "../registrations.ts";
-import { normalizeEmail } from "../submission.ts";
-import { publicHostname } from "../turnstile.ts";
 import { cleanVerification } from "../verification.ts";
 import { type Receipt, confirmation } from "./confirmation.ts";
 import { type Outcome, claimReceipt, expireClaims, finishReceipt } from "./outbox.ts";
@@ -16,17 +15,12 @@ export interface Delivery {
   send: (receipt: Receipt) => Promise<void>;
 }
 
-export interface MailConfig {
-  WAITLIST_MAIL?: SendEmail;
-  WAITLIST_FROM?: string;
-  WAITLIST_ORIGIN?: string;
-}
+type MailConfig = Partial<Pick<Env, "WAITLIST_MAIL" | "WAITLIST_FROM" | "WAITLIST_ORIGIN">>;
 
 export function workerDelivery(config: MailConfig): Delivery | undefined {
-  const { WAITLIST_MAIL: mail, WAITLIST_ORIGIN: origin } = config;
-  const from = normalizeEmail(config.WAITLIST_FROM ?? "");
-  if (!mail || !from || !origin?.startsWith("https://")) return;
-  if (!publicHostname(origin.slice("https://".length))) return;
+  const { WAITLIST_MAIL: mail, WAITLIST_ORIGIN: origin, WAITLIST_FROM: from } = config;
+  if (typeof mail?.send !== "function" || from !== "no-reply@sdr.stale.com") return;
+  if (!origin || !marketingHost(origin)) return;
   return {
     origin,
     async send(receipt) {

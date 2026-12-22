@@ -44,12 +44,18 @@ repository.
 
 The [marketing client](../../apps/marketing/src/lib/waitlist.ts) submits to the
 [signup handler](../../apps/waitlist/src/app.ts) without cookies or Clerk authentication.
-[Local development](../setup/deployment.md#local-waitlist-intake) is the only enabled path.
-The [Node adapter](../../apps/waitlist/scripts/local-server.ts) injects SQLite and an in-memory
-rate limiter. The [Worker entry point](../../apps/waitlist/src/index.ts) uses Cloudflare D1 and
-the rate limit binding. Both run the same Hono routes and parameterized SQL.
-The handler requires an HTTP loopback host and an `Origin` of `http://localhost:5173` or
-`http://127.0.0.1:5173`. It does not enable CORS.
+The [local Node adapter](../setup/deployment.md#local-waitlist-intake) injects SQLite, an
+in-memory limiter and an HTTP loopback policy for `http://localhost:5173` or `http://127.0.0.1:5173`.
+The [Worker entry point](../../apps/waitlist/src/index.ts) injects D1, the rate limit binding
+and a [production policy](../../apps/waitlist/src/production.ts). Both use the same Hono
+routes and parameterized SQL without CORS.
+
+Production uses one configured HTTPS origin per deployment. The browser checks its own origin
+before requesting a challenge or submitting any data. The Worker checks the request URL,
+`Origin` and any `Host` header against the origin used in email links. Public signup and
+resends require enabled intake, configured delivery and Turnstile. Verification and removal
+still require an allowed origin, storage and rate limiting during a pause. See
+[operating controls](../setup/deployment.md#waitlist-operating-controls).
 
 ```http
 POST /waitlist/signup HTTP/1.1
@@ -70,7 +76,8 @@ uses `pending` and `invited` for invitation status only.
 
 After origin, rate-limit and input checks, the handler sends only the response token and
 server key to [Siteverify](../../apps/waitlist/src/turnstile.ts). The Worker requires
-`success: true`, action `waitlist_signup` and an exact configured hostname. Only the
+`success: true`, action `waitlist_signup` and the exact marketing hostname, which must also
+appear in the configured Turnstile allowlist. A token for another listed host fails. Only the
 [Node adapter](../../apps/waitlist/scripts/local-server.ts) accepts Cloudflare's test response.
 The token is never stored with a registration. Verification failure prevents all writes.
 
@@ -82,12 +89,12 @@ Responses specify `Cache-Control: no-store`. Errors use `{"error":{"code":"…",
 | Status | Code | Recovery |
 | --- | --- | --- |
 | `400` | `invalid_email`, `invalid_request` | Correct the body or remove query parameters. |
-| `403` | `forbidden` | Check the local host and origin. Public intake is closed. |
+| `403` | `forbidden` | Check the request host, origin and environment configuration. |
 | `403` | `verification_failed` | Repeat the security check for a fresh token. |
 | `404`, `405` | `not_found`, `method_not_allowed` | Use the exact path and `POST`. |
 | `413`, `415` | `too_large`, `unsupported_type` | Send only the two required fields as uncompressed JSON. |
 | `429` | `rate_limited` | Wait for `Retry-After: 60` before retrying. |
-| `503` | `unavailable` | Retry later. The limiter, verifier, configuration, database or request deadline prevented confirmation. |
+| `503` | `unavailable` | Retry later. Intake may be paused, a dependency unavailable or the request deadline exceeded. |
 
 The handler's six-second deadline includes Siteverify. The client allows eight seconds for
 the POST after the challenge completes. A write already in

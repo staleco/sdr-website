@@ -6,8 +6,20 @@
   "workers_dev": false,
   "preview_urls": false,
   "vars": {
+    "WAITLIST_INTAKE": "false",
+    "WAITLIST_DISPATCH": "false",
+    "WAITLIST_ORIGIN": "",
+    "TURNSTILE_HOSTNAMES": "",
     "WAITLIST_FROM": "no-reply@sdr.stale.com"
   },
+  "secrets": { "required": ["TURNSTILE_SECRET"] },
+  "send_email": [
+    {
+      "name": "WAITLIST_MAIL",
+      "allowed_sender_addresses": ["no-reply@sdr.stale.com"]
+    }
+  ],
+  "triggers": { "crons": ["* * * * *"] },
   "d1_databases": [
     {
       "binding": "WAITLIST_DB",
@@ -25,6 +37,7 @@
   ],
   "observability": {
     "enabled": true,
+    "redact_query_string": true,
     "logs": { "enabled": true, "invocation_logs": false },
     "traces": { "enabled": false }
   }

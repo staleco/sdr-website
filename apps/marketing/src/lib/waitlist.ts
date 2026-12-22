@@ -1,3 +1,6 @@
+import { waitlistSiteKey } from "./turnstile";
+import { onWaitlistOrigin } from "./waitlist-origin";
+
 export type SignupResult =
   | "submitted"
   | "error"
@@ -54,15 +57,11 @@ function verificationStatus(value: unknown) {
   }
 }
 
-function local() {
-  return location.hostname === "localhost" || location.hostname === "127.0.0.1";
-}
-
 export async function verifyEmail(
   token: string,
   signal: AbortSignal,
 ): Promise<VerificationStatus | "error"> {
-  if (!local()) return "error";
+  if (!onWaitlistOrigin()) return "error";
   try {
     const response = await post("/waitlist/verify", { token }, signal);
     if (!isJsonSuccess(response)) return "error";
@@ -73,7 +72,7 @@ export async function verifyEmail(
 }
 
 export async function removeFromWaitlist(token: string, signal: AbortSignal) {
-  if (!local()) return false;
+  if (!onWaitlistOrigin()) return false;
   try {
     const response = await post("/waitlist/unsubscribe", { token }, signal);
     return response.status === 204;
@@ -87,6 +86,7 @@ export async function requestVerification(
   token: string,
   signal: AbortSignal,
 ): Promise<SignupResult> {
+  if (!waitlistSiteKey()) return "unavailable";
   try {
     const payload = { email, "cf-turnstile-response": token };
     const response = await post("/waitlist/signup", payload, signal);

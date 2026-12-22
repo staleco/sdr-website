@@ -6,15 +6,16 @@ import { unsubscribe } from "./unsubscribe.ts";
 import { confirmEmail, requestVerification } from "./verification.ts";
 
 interface Dependencies {
+  admits: (request: Request) => boolean;
   limit: (key: string) => Promise<{ success: boolean }>;
-  verify: VerifyToken;
+  verify: VerifyToken | undefined;
   query: Query;
 }
 
 const SIGNUP = "/waitlist/signup";
 const VERIFY = "/waitlist/verify";
 const UNSUBSCRIBE = "/waitlist/unsubscribe";
-const unavailable = () => failure(503, "unavailable", "Could not confirm request");
+export const unavailable = () => failure(503, "unavailable", "Could not confirm request");
 const rejected = () => failure(403, "verification_failed", "Please retry verification");
 
 function failure(
@@ -28,25 +29,15 @@ function failure(
   return Response.json({ error: { code, message } }, { status, headers });
 }
 
-// Public admission requires a separately reviewed production origin policy.
-function localAdmission(request: Request) {
-  const url = new URL(request.url);
-  const origin = request.headers.get("Origin");
-  return (
-    url.protocol === "http:" &&
-    (url.hostname === "localhost" || url.hostname === "127.0.0.1") &&
-    (url.pathname !== VERIFY || origin === url.origin) &&
-    (origin === "http://localhost:5173" || origin === "http://127.0.0.1:5173")
-  );
-}
-
 async function submit(request: Request, deps: Dependencies, signal: AbortSignal) {
-  if (!localAdmission(request)) return failure(403, "forbidden", "Request not permitted");
+  if (!deps.admits(request)) return failure(403, "forbidden", "Request not permitted");
+  const { pathname: path, search } = new URL(request.url);
+  if (path === SIGNUP && !deps.verify) return unavailable();
   const key = request.headers.get("CF-Connecting-IP") || "local";
   const limit = await deps.limit(key);
   if (limit.success !== true) return failure(429, "rate_limited", "Try again in a minute");
   if (signal.aborted) return unavailable();
-  if (new URL(request.url).search) return failure(400, "invalid_request", "Unexpected query");
+  if (search) return failure(400, "invalid_request", "Unexpected query");
   const type = request.headers.get("Content-Type")?.split(";")[0]?.trim().toLowerCase();
   if (type !== "application/json" || request.headers.has("Content-Encoding")) {
     return failure(415, "unsupported_type", "Expected uncompressed JSON");
@@ -56,7 +47,6 @@ async function submit(request: Request, deps: Dependencies, signal: AbortSignal)
   if (signal.aborted) return unavailable();
   if (body.status === 413) return failure(413, "too_large", "Request too large");
   if (body.status === 400) return failure(400, "invalid_request", "Expected JSON");
-  const path = new URL(request.url).pathname;
   if (path === UNSUBSCRIBE) {
     const accepted = await unsubscribe(deps.query, body.value, signal);
     if (!accepted) return failure(400, "invalid_request", "Invalid link");
@@ -67,21 +57,22 @@ async function submit(request: Request, deps: Dependencies, signal: AbortSignal)
     if (!status) return failure(400, "invalid_request", "Invalid link");
     return success({ status });
   }
-  return signup(deps, body.value, signal);
+  if (path !== SIGNUP || !deps.verify) return unavailable();
+  return signup(deps.query, deps.verify, body.value, signal);
 }
 
 function success(data: { accepted: true } | { status: string }) {
   return Response.json({ data }, { headers: { "Cache-Control": "no-store" } });
 }
 
-async function signup(deps: Dependencies, value: unknown, signal: AbortSignal) {
+async function signup(query: Query, verify: VerifyToken, value: unknown, signal: AbortSignal) {
   const result = parseSubmission(value);
   if (result.status === 400) return failure(400, "invalid_email", "Enter a valid email address");
   if (result.status === 403) return rejected();
-  const verdict = await deps.verify(result.token, signal);
+  const verdict = await verify(result.token, signal);
   if (signal.aborted || verdict === "unavailable") return unavailable();
   if (verdict !== "verified") return rejected();
-  await requestVerification(deps.query, result.email);
+  await requestVerification(query, result.email);
   return success({ accepted: true });
 }
 

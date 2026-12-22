@@ -134,6 +134,8 @@ eligibility by message type; time limits still apply. Example `200`:
 Changes return `200 {"data":{"ok":true}}` for a committed write, not proof of delivery.
 Addresses follow [signup validation](overview.md#waitlist-intake). A recipient must
 [confirm](overview.md#waitlist-email-verification) before joining.
+When [Worker mail dispatch](../setup/deployment.md#waitlist-operating-controls) is paused
+or unconfigured, add, invite and resend return `503`. Search and removal stay available.
 
 | Status | Code and recovery |
 | --- | --- |

@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { getRequestListener } from "@hono/node-server";
 import { createWaitlistApp } from "../src/app.ts";
 import type { Delivery } from "../src/email/delivery.ts";
+import { localAdmission } from "../src/origins.ts";
 import type { Query } from "../src/registrations.ts";
 import { siteverify } from "../src/turnstile.ts";
 import { startMail } from "./local-mail.ts";
@@ -61,6 +62,7 @@ export function createLocalServer(path: string, options: LocalOptions = {}) {
   const db = openDatabase(path);
   const query: Query = async (sql, ...args) => db.prepare(sql).all(...args);
   const app = createWaitlistApp({
+    admits: localAdmission,
     limit: localLimit(options.now ?? (() => performance.now())),
     // Cloudflare's published test fixture returns example.com with no action.
     verify: siteverify(

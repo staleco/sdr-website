@@ -34,7 +34,7 @@
   keys. Real challenge, replay and Cloudflare binding checks remain [activation prerequisites](setup/deployment.md#public-activation-prerequisites).
 - Added [confirmation receipts and removal](decisions/0011-waitlist-email-and-retention.md),
   local mail previews and internal cleanup operations. Live delivery, monitored support,
-  scheduling, backup retention and recovery checks remain activation prerequisites.
+  schedule verification, backup retention and recovery checks remain activation prerequisites.
 - Implemented the [email verification API](architecture/overview.md#waitlist-email-verification),
   link expiry, resend limits and pending-request cleanup. The form now asks visitors to check
   their inbox. Signup no longer emits a registration completion event.
@@ -44,6 +44,9 @@
 - Implemented [admin waitlist management](architecture/overview.md#waitlist-administration):
   search, filters, optional invitations to join, verification requests, resends and removal.
   Public signup requires email confirmation only after the abuse checks.
+- Added [production controls](setup/deployment.md#waitlist-operating-controls) for same-origin
+  requests, scheduled maintenance and independent signup and mail pauses. Intake and delivery
+  default to off. Live [activation checks](setup/deployment.md#public-activation-prerequisites) remain open.
 - Next: verify the private binding and admin access in the target environment. Connect verified
   account completion to removal when activation is implemented. Joining does not provision an account.
 

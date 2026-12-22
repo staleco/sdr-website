@@ -1,11 +1,7 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
-import { createWaitlistApp } from "./app";
-import { type MailConfig, processMail, workerDelivery } from "./email/delivery";
+import { canSend, handlePublicRequest, runMaintenance } from "./production";
 import type { Query } from "./registrations";
 import { reviewWaitlist } from "./review";
-import { type TurnstileConfig, workerVerifier } from "./turnstile";
-
-type WaitlistEnv = Env & TurnstileConfig & MailConfig;
 
 function database(db: D1Database): Query {
   return async (sql, ...args) => {
@@ -17,10 +13,15 @@ function database(db: D1Database): Query {
 }
 
 // Only a binding to this named entrypoint can reach review operations.
-export class WaitlistAdmin extends WorkerEntrypoint<WaitlistEnv> {
+export class WaitlistAdmin extends WorkerEntrypoint<Env> {
   async review(command: unknown) {
     try {
-      return await reviewWaitlist(database(this.env.WAITLIST_DB), command);
+      return await reviewWaitlist(
+        database(this.env.WAITLIST_DB),
+        command,
+        Date.now(),
+        canSend(this.env),
+      );
     } catch {
       throw new Error("Waitlist review unavailable");
     }
@@ -28,18 +29,19 @@ export class WaitlistAdmin extends WorkerEntrypoint<WaitlistEnv> {
 }
 
 export default {
-  fetch(request: Request, env: WaitlistEnv) {
-    return createWaitlistApp({
-      verify: workerVerifier(env),
-      limit: (key) => env.SIGNUP_LIMIT.limit({ key }),
-      query: database(env.WAITLIST_DB),
-    }).fetch(request);
+  fetch(request: Request, env: Env) {
+    const db = env.WAITLIST_DB;
+    return handlePublicRequest(
+      request,
+      env,
+      typeof db?.prepare === "function" ? database(db) : undefined,
+    );
   },
-  async scheduled(_event, env: WaitlistEnv) {
+  async scheduled(_event, env: Env) {
     try {
-      await processMail(database(env.WAITLIST_DB), workerDelivery(env));
+      await runMaintenance(env, database(env.WAITLIST_DB));
     } catch {
       throw new Error("Waitlist mail processing unavailable");
     }
   },
-} satisfies ExportedHandler<WaitlistEnv>;
+} satisfies ExportedHandler<Env>;

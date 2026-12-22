@@ -1,10 +1,11 @@
+import { marketingHost, publicHostname } from "./origins.ts";
+
 type Verdict = "verified" | "rejected" | "unavailable";
 export type VerifyToken = (token: string, signal: AbortSignal) => Promise<Verdict>;
 
-export interface TurnstileConfig {
-  TURNSTILE_SECRET?: string;
-  TURNSTILE_HOSTNAMES?: string;
-}
+type TurnstileConfig = Partial<
+  Pick<Env, "WAITLIST_ORIGIN" | "TURNSTILE_SECRET" | "TURNSTILE_HOSTNAMES">
+>;
 
 function classify(value: unknown, matches: (host: string, action: unknown) => boolean): Verdict {
   if (!value || typeof value !== "object" || !("success" in value)) return "unavailable";
@@ -44,26 +45,19 @@ export function siteverify(
   };
 }
 
-export function publicHostname(host: string) {
-  const label = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
-  return (
-    host.length <= 253 &&
-    host.split(".").every((part) => label.test(part)) &&
-    /\.[a-z]{2,}$/.test(host) &&
-    !host.endsWith(".localhost")
-  );
-}
-
-export function workerVerifier(config: TurnstileConfig): VerifyToken {
+export function workerVerifier(config: TurnstileConfig): VerifyToken | undefined {
+  const expected = marketingHost(config.WAITLIST_ORIGIN);
   const secret = config.TURNSTILE_SECRET;
-  const hosts = config.TURNSTILE_HOSTNAMES?.split(",").map((host) => host.trim().toLowerCase());
+  if (!expected || typeof config.TURNSTILE_HOSTNAMES !== "string") return;
+  const hosts = config.TURNSTILE_HOSTNAMES.split(",").map((host) => host.trim().toLowerCase());
   if (
-    !secret ||
-    /\s/.test(secret) ||
+    typeof secret !== "string" ||
+    !/^[!-~]{1,256}$/.test(secret) ||
     /^[123]x0+AA$/.test(secret) ||
-    !hosts?.every(publicHostname)
+    !hosts.every(publicHostname) ||
+    !hosts.includes(expected)
   ) {
-    return async () => "unavailable";
+    return;
   }
-  return siteverify(secret, (host, action) => action === "waitlist_signup" && hosts.includes(host));
+  return siteverify(secret, (host, action) => action === "waitlist_signup" && host === expected);
 }

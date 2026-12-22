@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDatabase } from "../scripts/local-server";
 import { createWaitlistApp } from "./app";
+import { localAdmission } from "./origins";
 import type { Query } from "./registrations";
 import type { VerifyToken } from "./turnstile";
 
@@ -19,7 +20,7 @@ function setup() {
   const limit = vi.fn(async (_key: string) => ({ success: true }));
   const insert = vi.fn<Query>().mockResolvedValue([]);
   const verify = vi.fn<VerifyToken>().mockResolvedValue("verified");
-  const app = createWaitlistApp({ limit, verify, query: insert });
+  const app = createWaitlistApp({ admits: localAdmission, limit, verify, query: insert });
   const post = (content = body, overrides = {}) =>
     app.request(url, { method: "POST", headers: { ...headers, ...overrides }, body: content });
   return { app, limit, verify, insert, post };

@@ -137,13 +137,14 @@ describe("confirmation delivery and retention", () => {
     });
     const config = {
       WAITLIST_MAIL: { send: mail },
-      WAITLIST_FROM: "no-reply@example.test",
+      WAITLIST_FROM: "no-reply@sdr.stale.com",
       WAITLIST_ORIGIN: origin,
     };
     for (const value of ["https://localhost", "http://sdr.example", `${origin}/path`, ""]) {
       expect(workerDelivery({ ...config, WAITLIST_ORIGIN: value })).toBeUndefined();
     }
     expect(workerDelivery({ ...config, WAITLIST_FROM: "" })).toBeUndefined();
+    expect(workerDelivery({ ...config, WAITLIST_FROM: "other@example.test" })).toBeUndefined();
     const delivery = workerDelivery(config);
     if (!delivery) throw new Error("Expected mail configuration");
     await processMail(query, delivery);

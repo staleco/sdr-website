@@ -67,9 +67,15 @@ const CHANGE = `INSERT INTO waitlist_commands (actor, action, email, target, iss
     LEFT JOIN waitlist_requests p ON p.email = r.request
   RETURNING result`;
 
-export async function reviewWaitlist(query: Query, input: unknown, now = Date.now()) {
+export async function reviewWaitlist(
+  query: Query,
+  input: unknown,
+  now = Date.now(),
+  canSend = true,
+) {
   if (!isReviewCommand(input)) throw new Error("Invalid review command");
   if (input.action === "search") return search(query, input.filter);
+  if (input.action !== "remove" && !canSend) throw new Error("Waitlist mail unavailable");
   return change(query, input, now);
 }
 

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { workerVerifier } from "./turnstile";
 
 const config = {
+  WAITLIST_ORIGIN: "https://sdr.example",
   TURNSTILE_SECRET: "synthetic-server-secret",
   TURNSTILE_HOSTNAMES: "sdr.example, www.sdr.example",
 };
@@ -15,7 +16,7 @@ describe("Worker Turnstile verification", () => {
   it("sends only the token and secret, requiring the expected action and exact host", async () => {
     const send = vi.fn<typeof fetch>().mockResolvedValue(Response.json(success));
     vi.stubGlobal("fetch", send);
-    expect(await workerVerifier(config)(token, signal)).toBe("verified");
+    expect(await workerVerifier(config)?.(token, signal)).toBe("verified");
     expect(send).toHaveBeenCalledOnce();
     const call = send.mock.calls[0];
     expect(call?.[0]).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
@@ -26,6 +27,7 @@ describe("Worker Turnstile verification", () => {
   });
 
   it.each([
+    { ...success, hostname: "www.sdr.example" },
     { ...success, hostname: "other.sdr.example" },
     { ...success, action: "login" },
     { success: true, hostname: "sdr.example" },
@@ -34,7 +36,7 @@ describe("Worker Turnstile verification", () => {
     { success: false, "error-codes": ["invalid-input-response"] },
   ])("rejects unrelated, expired or spent challenges (case %#)", async (result) => {
     vi.stubGlobal("fetch", async () => Response.json(result));
-    expect(await workerVerifier(config)(token, signal)).toBe("rejected");
+    expect(await workerVerifier(config)?.(token, signal)).toBe("rejected");
   });
 
   it("fails closed on provider outages, inconsistent replies and invalid secrets", async () => {
@@ -50,7 +52,7 @@ describe("Worker Turnstile verification", () => {
       );
     vi.stubGlobal("fetch", send);
     const verify = workerVerifier(config);
-    for (let i = 0; i < 6; i++) expect(await verify(token, signal)).toBe("unavailable");
+    for (let i = 0; i < 6; i++) expect(await verify?.(token, signal)).toBe("unavailable");
   });
 
   it("rejects unconfigured, dummy and loopback Worker settings before dispatch", async () => {
@@ -64,8 +66,9 @@ describe("Worker Turnstile verification", () => {
       { ...config, TURNSTILE_HOSTNAMES: "sdr.example,localhost" },
       { ...config, TURNSTILE_HOSTNAMES: "127.0.0.1" },
       { ...config, TURNSTILE_HOSTNAMES: "*.sdr.example" },
+      { ...config, TURNSTILE_HOSTNAMES: "other.example" },
     ]) {
-      expect(await workerVerifier(settings)(token, signal)).toBe("unavailable");
+      expect(workerVerifier(settings)).toBeUndefined();
     }
     expect(send).not.toHaveBeenCalled();
   });

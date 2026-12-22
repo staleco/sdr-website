@@ -1,4 +1,5 @@
 import type { SdrTheme } from "@staleco/sdr-style";
+import { onWaitlistOrigin } from "./waitlist-origin";
 
 export interface WidgetOptions {
   sitekey: string;
@@ -26,8 +27,7 @@ declare global {
 }
 
 export function waitlistSiteKey() {
-  if (import.meta.env.VITE_WAITLIST_INTAKE !== "true") return;
-  if (location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return;
+  if (import.meta.env.VITE_WAITLIST_INTAKE !== "true" || !onWaitlistOrigin()) return;
   const key: unknown = import.meta.env.VITE_TURNSTILE_SITE_KEY;
   if (import.meta.env.DEV && !key) return "1x00000000000000000000AA";
   if (typeof key !== "string" || !/^[a-zA-Z0-9_-]{3,100}$/.test(key)) return;

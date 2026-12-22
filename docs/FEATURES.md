@@ -29,6 +29,7 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/wa
 - [ ] Verify analytics provider settings and production activation separately
 - [x] [Email verification API](architecture/overview.md#waitlist-email-verification), inbox feedback, resend limits and pending-request cleanup
 - [x] Responsive verification and removal pages, verification and welcome emails, consented completion for new members and updated waitlist policies
+- [x] [Production controls](setup/deployment.md#waitlist-operating-controls) for exact HTTPS origins, public intake, scheduled mail and cleanup during pauses
 - [ ] Verify real Turnstile challenges and replay handling, production bindings, routing, scheduled mail, monitored support and recovery before public intake
 - [ ] Public capabilities & documentation handoff links (`Docs ↗`, `Sign In` via `VITE_ACCOUNTS_URL`)
 
