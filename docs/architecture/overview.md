@@ -90,6 +90,39 @@ the POST after the challenge completes. A write already in
 progress may still commit. Network failures, unexpected responses and timeouts never confirm
 signup. Repeating the submission is safe. See [ADR-0010](../decisions/0010-waitlist-intake.md).
 
+### Waitlist receipts and removal
+
+The [second migration](../../apps/waitlist/migrations/0002_waitlist_email.sql) adds delivery
+state separately from invitation status. The [signup insert](../../apps/waitlist/src/registrations.ts)
+queues a receipt only for a new member. `legacy` entries keep their original data and do not
+receive mail. A receipt confirms registration, not control of the mailbox.
+
+The [processor](../../apps/waitlist/src/email/delivery.ts) handles up to ten receipts per run.
+An [atomic update](../../apps/waitlist/src/email/outbox.ts) claims one due row for two minutes.
+Before sending, the processor stores the new link digest only if it still owns the claim.
+It waits up to ten seconds for acceptance. Transient failures become eligible after one and
+then five minutes. The third failure or an expired third claim ends retries. Suppression and
+validation errors stop immediately. `sent` records provider acceptance or local preview
+creation, not inbox delivery. A stale acknowledgement cannot modify a new claim.
+
+`GET /unsubscribe#<token>` opens a [static page](../../apps/marketing/src/routes/unsubscribe.tsx).
+The fragment stays out of HTTP requests. The page replaces the history entry and holds the
+token in memory until confirmation or navigation. Opening the link alone changes no records.
+
+`POST /waitlist/unsubscribe` takes exactly `{"token":"<64 lowercase hexadecimal characters>"}`.
+It shares signup's origin, size, content type, rate and deadline checks. The private link
+authorizes removal without Turnstile or a session. Malformed input returns `400 invalid_request`.
+For a well-formed token, a successful [delete](../../apps/waitlist/src/unsubscribe.ts) returns
+`204` with `Cache-Control: no-store`, including unknown and already-used links. An unconfirmed
+write returns `503`. Retrying is safe. No email or delivery status is returned.
+
+Deletion cancels queued work and cascades to every link. Mail already in flight can arrive.
+There is no age-based expiration. Trusted code can call `removeRegistration` after verified
+account completion or a verified removal request. After stopping intake and dispatch, an
+authorized operator can use `purgeClosedBatch` with `waitlist-closed` until it returns zero
+(up to 100 entries per call). These internal operations have no public route; account
+integration and operational execution are deferred. See [ADR-0011](../decisions/0011-waitlist-email-and-retention.md).
+
 ## BFF & Cloudflare Service Binding design
 
 1. Browser requests in `apps/dashboard` and `apps/admin` call same-origin `/api/*` via

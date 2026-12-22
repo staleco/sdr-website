@@ -1,0 +1,41 @@
+.page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: var(--sdr-space-4);
+}
+
+.panel {
+  width: min(100%, 32rem);
+  display: grid;
+  justify-items: start;
+  gap: var(--sdr-space-4);
+  overflow-wrap: anywhere;
+}
+
+.panel h1 {
+  margin: var(--sdr-space-2) 0 0;
+  font-size: var(--sdr-text-2xl);
+  line-height: 1.15;
+}
+
+.panel output:empty {
+  display: none;
+}
+
+.panel output,
+.panel p {
+  margin: 0;
+  color: var(--sdr-color-text-secondary);
+}
+
+.panel [role="alert"] {
+  color: var(--sdr-color-danger);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sdr-space-4);
+}

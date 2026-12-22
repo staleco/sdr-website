@@ -18,22 +18,37 @@ function confirmed(value: unknown): boolean {
   );
 }
 
+function post(path: string, body: Record<string, string>, signal: AbortSignal) {
+  return fetch(path, {
+    method: "POST",
+    mode: "same-origin",
+    credentials: "omit",
+    redirect: "error",
+    referrerPolicy: "strict-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
+  });
+}
+
+export async function removeFromWaitlist(token: string, signal: AbortSignal) {
+  if (location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return false;
+  try {
+    const response = await post("/waitlist/unsubscribe", { token }, signal);
+    return response.status === 204;
+  } catch {
+    return false;
+  }
+}
+
 export async function registerEmail(
   email: string,
   token: string,
   signal: AbortSignal,
 ): Promise<SignupResult> {
   try {
-    const response = await fetch("/waitlist/signup", {
-      method: "POST",
-      mode: "same-origin",
-      credentials: "omit",
-      redirect: "error",
-      referrerPolicy: "strict-origin",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, "cf-turnstile-response": token }),
-      signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
-    });
+    const payload = { email, "cf-turnstile-response": token };
+    const response = await post("/waitlist/signup", payload, signal);
     if (response.status === 429) return "rateLimited";
     if (response.status === 403) return "verificationFailed";
     if (response.status === 400) return "error";

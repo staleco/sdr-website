@@ -5,7 +5,8 @@ import { defineConfig } from "vite";
 export default defineConfig({
   envDir: "../..",
   server: {
-    proxy: { "^/waitlist/signup$": "http://127.0.0.1:8788" },
+    proxy: { "^/waitlist/(signup|unsubscribe)$": "http://127.0.0.1:8788" },
+    fs: { deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/waitlist/.local/**"] },
   },
   plugins: [
     tanstackRouter({

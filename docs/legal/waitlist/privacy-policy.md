@@ -18,13 +18,15 @@ join, Cloudflare processes your IP address and information about your browser an
 the request. We check the result with Cloudflare without including your email address in the
 verification request. This security check works independently of your analytics choice.
 
-When you join, we store the email address you submit so we can manage your place on the list, send
-access invitations and tell you about availability. We also use your address to respond to questions
-about your registration. Joining the waitlist does not create an SDR account or subscribe you to
-unrelated marketing.
+When you join, we store the email address you submit so we can confirm your registration, manage
+your place on the list, send access invitations and tell you about availability. We record when
+you join, whether we have invited you and the status of your confirmation email. We also use your
+address to respond to questions about your registration. Joining the waitlist does not create an
+SDR account or subscribe you to unrelated marketing.
 
-We rely on your choice to receive waitlist messages. You can leave at any time by replying to a
-waitlist email and asking us to remove you. You do not need to give a reason.
+We rely on your choice to receive waitlist messages. You can leave at any time. Follow the
+unsubscribe link in your confirmation email and confirm your choice, or reply to a waitlist
+email and ask us to remove you. You do not need to give a reason.
 
 ## Browser preferences
 
@@ -62,10 +64,11 @@ service. Where information crosses borders, we use the safeguards required by ap
 
 ## How long we keep information
 
-We keep your waitlist entry until you leave the list, complete registration or the list closes.
-We remove entries that are no longer needed. We may retain a limited record of an opt-out to avoid
-contacting you again. We keep technical records only as needed to investigate faults, prevent abuse
-or meet legal obligations. We delete or de-identify analytics events when we no longer need them
+We keep your waitlist entry until you leave the list, complete account registration or the list
+closes. When we remove your entry, we also remove its confirmation records and deactivate its
+unsubscribe links. An email already on its way may still arrive. We keep technical records only
+as needed to investigate faults, prevent abuse or meet legal obligations. We delete or
+de-identify analytics events when we no longer need them
 to evaluate how visitors discover SDR and use the waitlist.
 
 ## Your rights and requests

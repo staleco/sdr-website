@@ -76,12 +76,24 @@ Use test keys only with the local Node adapter. The [offline tests](../../apps/w
 simulate expiry, replay and mismatched actions and hosts. Test keys cannot validate a real
 widget's domain restrictions or demonstrate production replay protection.
 
-The server applies the [initial D1 migration](../../apps/waitlist/migrations/0001_waitlist.sql)
-to a new SQLite database at `apps/waitlist/.local/waitlist.sqlite`. This Git-ignored file
+The server applies the [D1 migrations](../../apps/waitlist/migrations) in order to SQLite
+at `apps/waitlist/.local/waitlist.sqlite`. It upgrades older databases in one transaction,
+preserving registrations and invitations without sending backdated receipts. This Git-ignored file
 persists across restarts and is separate from Cloudflare D1. All local clients share a rolling
 limit of ten attempts per minute. Restarting the server resets only the in-memory limit.
 The [HTTP tests](../../apps/waitlist/scripts/local-server.test.ts) exercise this adapter
 without touching the development database.
+
+For a new address, open the newest HTML file in `apps/waitlist/.local/mail/`. The Node
+server checks for queued receipts every second. Use a fresh synthetic address if the entry
+already exists. Repeating signup does not create another preview. The [local mailbox](../../apps/waitlist/scripts/local-mail.ts)
+writes files only; it does not contact an email provider. Treat previews as private because
+each contains a working link. Discard them when finished.
+
+Follow **Unsubscribe** to `http://localhost:5173/unsubscribe`. Opening the page leaves the
+entry intact. Confirm removal to send `POST /waitlist/unsubscribe` through the Vite proxy.
+Reopen the original email after a refresh because the page clears the URL fragment. A fresh
+signup after removal creates a new receipt; the old link no longer applies.
 
 ### Public activation prerequisites
 
@@ -95,17 +107,33 @@ preview URLs. The zero database ID is a local placeholder. Public activation req
    secrets. Review the site's `script-src` and `frame-src` rules for `https://challenges.cloudflare.com`.
    Replace the client and server loopback restrictions together with reviewed production
    origin checks. Configuration alone cannot open public intake.
-2. Bind a dedicated D1 database per environment, apply the [migration](../../apps/waitlist/migrations/0001_waitlist.sql)
+2. Bind a dedicated D1 database per environment, apply both [migrations](../../apps/waitlist/migrations) in order
    and confirm a unique `SIGNUP_LIMIT` namespace. The limit is ten attempts per 60 seconds per
    key per Cloudflare location, not a global quota. The Worker uses `CF-Connecting-IP` solely
    as a limiter key, falling back to a shared local key. Keep request bodies, email addresses
    and IPs out of application logs. Check platform logging and retention independently.
-3. Verify [legal publication](#legal-publication), confirmation messages, monitored removals,
-   entry deletion and database recovery procedures. Keep test and production records separate.
-4. Route the signup path on the marketing host to `sdr-waitlist` ahead of the static SPA.
+3. Confirm Cloudflare Email Sending eligibility for external recipients, verify the sending
+   domain and DNS, and restrict the `send_email` binding `WAITLIST_MAIL` to the reviewed sender.
+   Set Worker variables `WAITLIST_FROM`, `WAITLIST_REPLY_TO` (monitored) and `WAITLIST_ORIGIN`
+   (the exact HTTPS marketing origin without a trailing slash). Check mail provider retention,
+   suppression and link rewriting. Keep tracking disabled. Test HTML, plain text, replies,
+   removal and delivery failures in a separate environment.
+4. Route `/waitlist/signup` and `/waitlist/unsubscribe` on the marketing host to `sdr-waitlist`
+   ahead of the SPA. Keep `/unsubscribe` on the static site. Review both browser loopback
+   checks and the Worker origin policy. Keep removal available when signup is paused.
+   Verify [legal publication](#legal-publication), monitored removal, deletion and restore
+   procedures, including reapplying removals before resuming delivery after a restore.
+5. Only after verifying the links, add a Cron Trigger for the scheduled handler. Size the
+   schedule for [ten receipts per run](../architecture/overview.md#waitlist-receipts-and-removal)
+   and monitor queue age and failed counts without personal data. The trigger and email
+   binding are deliberately absent from the local configuration.
    Verify the `waitlist_signup` action and hostname with a real challenge. Check one successful
    redemption and a subsequent replay rejection, allowing for Cloudflare's propagation delay.
    Test duplicate entries, rate limits, outages and retries before accepting public submissions.
+
+For rollback, pause signup and scheduled dispatch first. Keep the upgraded schema and
+removal endpoint available. Review outstanding claims before resuming. Rolling back to
+the original signup insert would silently create entries without receipts.
 
 After changing Worker bindings, regenerate the checked-in declarations on a Wrangler-capable
 host with `pnpm --filter @staleco/sdr-waitlist exec wrangler types --include-runtime=false --include-main-module=false`.

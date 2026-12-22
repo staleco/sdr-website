@@ -2,7 +2,7 @@ const MAX_BYTES = 4096;
 const LOCAL_PART = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+$/;
 const LABEL = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/;
 
-function normalizeEmail(input: string) {
+export function normalizeEmail(input: string) {
   const email = input.trim();
   const [local, domain, extra] = email.split("@");
   if (email.length > 254 || !local || !domain || extra !== undefined) return;
@@ -13,14 +13,8 @@ function normalizeEmail(input: string) {
   return `${local}@${domain.toLowerCase()}`;
 }
 
-function parseSubmission(bytes: Uint8Array) {
+export function parseSubmission(value: unknown) {
   const invalid = { status: 400 } as const;
-  let value: unknown;
-  try {
-    value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-  } catch {
-    return invalid;
-  }
   if (!value || typeof value !== "object" || !("email" in value)) return invalid;
   if (Object.keys(value).some((key) => key !== "email" && key !== "cf-turnstile-response")) {
     return invalid;
@@ -54,7 +48,13 @@ export async function readSubmission(request: Request, signal: AbortSignal) {
       bytes.set(value, size);
       size += value.length;
     }
-    return parseSubmission(bytes.subarray(0, size));
+    try {
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, size));
+      const value: unknown = JSON.parse(text);
+      return { status: 200, value } as const;
+    } catch {
+      return { status: 400 } as const;
+    }
   } finally {
     signal.removeEventListener("abort", cancel);
     reader.releaseLock();

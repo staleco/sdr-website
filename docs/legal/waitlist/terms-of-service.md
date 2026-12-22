@@ -11,8 +11,9 @@ the site without signing up.
 ## Waitlist registration
 
 Use an email address you control and have permission to register. We use it to send information
-about access and availability. You can leave the list by replying to a waitlist message and asking
-to be removed. Our Privacy Policy explains how we handle your information.
+about access and availability. To leave the list, use the unsubscribe link in your confirmation
+email and confirm your choice, or reply to a waitlist message and ask to be removed. Our Privacy
+Policy explains how we handle your information.
 
 Joining the list is free. It does not create an account, reserve a particular place in an invitation
 order or guarantee access, a release date, a price or a specific feature. We may limit invitations

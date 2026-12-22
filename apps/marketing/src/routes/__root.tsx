@@ -1,5 +1,5 @@
 import { SiteFooter, type SiteFooterProps, SiteHeader } from "@staleco/sdr-components/marketing";
-import { Outlet, createRootRoute, useRouter } from "@tanstack/react-router";
+import { Outlet, createRootRoute, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { MarketingAnalytics, useMarketingInteraction } from "../components/MarketingAnalytics";
 import { MarketingLink } from "../components/MarketingLink";
@@ -78,6 +78,10 @@ function WaitlistFooter({ signInHref }: { signInHref: string }) {
 }
 
 export function RootLayout() {
+  const standalone = useRouterState({
+    select: (state) => state.location.pathname === "/unsubscribe",
+  });
+  if (standalone) return <Outlet />;
   const signInHref = buildAccountsHref("/sign-in");
   return (
     <div className={styles.layout}>

@@ -4,20 +4,26 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { getRequestListener } from "@hono/node-server";
 import { createWaitlistApp } from "../src/app.ts";
+import type { Delivery } from "../src/email/delivery.ts";
+import type { Query } from "../src/registrations.ts";
 import { siteverify } from "../src/turnstile.ts";
+import { startMail } from "./local-mail.ts";
 
-function openDatabase(path: string) {
+const migrations = ["0001_waitlist.sql", "0002_waitlist_email.sql"];
+
+export function openDatabase(path: string) {
   const db = new DatabaseSync(path);
   try {
+    db.exec("PRAGMA foreign_keys = ON");
     db.exec("BEGIN IMMEDIATE");
     const version = db.prepare("PRAGMA user_version").get()?.user_version;
-    if (version === 0) {
-      const migration = join(import.meta.dirname, "../migrations/0001_waitlist.sql");
-      db.exec(readFileSync(migration, "utf8"));
-      db.exec("PRAGMA user_version = 1");
-    } else if (version !== 1) {
+    if (typeof version !== "number" || version < 0 || version > migrations.length) {
       throw new Error("Unsupported local waitlist schema version");
     }
+    for (const file of migrations.slice(version)) {
+      db.exec(readFileSync(join(import.meta.dirname, "../migrations", file), "utf8"));
+    }
+    db.exec(`PRAGMA user_version = ${migrations.length}`);
     db.exec("COMMIT");
     return db;
   } catch (error) {
@@ -41,10 +47,12 @@ function localLimit(now: () => number) {
 interface LocalOptions {
   now?: () => number;
   send?: typeof fetch;
+  mail?: Delivery;
 }
 
 export function createLocalServer(path: string, options: LocalOptions = {}) {
   const db = openDatabase(path);
+  const query: Query = async (sql, ...args) => db.prepare(sql).all(...args);
   const app = createWaitlistApp({
     limit: localLimit(options.now ?? (() => performance.now())),
     // Cloudflare's published test fixture returns example.com with no action.
@@ -53,13 +61,14 @@ export function createLocalServer(path: string, options: LocalOptions = {}) {
       (host, action) => host === "example.com" && action === undefined,
       options.send,
     ),
-    insert: async (sql, email) => {
-      db.prepare(sql).run(email);
-      return { success: true };
-    },
+    query,
   });
   const listener = getRequestListener(app.fetch, { overrideGlobalObjects: false });
   const server = createServer({ headersTimeout: 8000, requestTimeout: 10_000 }, listener);
-  server.once("close", () => db.close());
+  const stopMail = options.mail && startMail(query, options.mail);
+  server.once("close", async () => {
+    if (stopMail) await stopMail();
+    db.close();
+  });
   return server;
 }

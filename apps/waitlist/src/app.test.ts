@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
-import { URL } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { openDatabase } from "../scripts/local-server";
 import { createWaitlistApp } from "./app";
+import type { Query } from "./registrations";
 import type { VerifyToken } from "./turnstile";
 
 const url = "http://localhost:5173/waitlist/signup";
@@ -18,13 +17,49 @@ const body = payload(address);
 
 function setup() {
   const limit = vi.fn(async (_key: string) => ({ success: true }));
-  const insert = vi.fn(async (_sql: string, _email: string) => ({ success: true }));
+  const insert = vi.fn<Query>().mockResolvedValue([]);
   const verify = vi.fn<VerifyToken>().mockResolvedValue("verified");
-  const app = createWaitlistApp({ limit, verify, insert });
+  const app = createWaitlistApp({ limit, verify, query: insert });
   const post = (content = body, overrides = {}) =>
     app.request(url, { method: "POST", headers: { ...headers, ...overrides }, body: content });
   return { app, limit, verify, insert, post };
 }
+
+describe("POST /waitlist/unsubscribe", () => {
+  const endpoint = "http://localhost:5173/waitlist/unsubscribe";
+  const token = "a".repeat(64);
+  const init = { method: "POST", headers, body: JSON.stringify({ token }) };
+
+  it("denies GET, cross-origin, oversized and malformed removal requests before storage", async () => {
+    const { app, insert, limit } = setup();
+    expect((await app.request(endpoint)).status).toBe(405);
+    expect((await app.request(`${endpoint}?token=test`, init)).status).toBe(400);
+    const foreign = { ...headers, Origin: "https://other.example" };
+    expect((await app.request(endpoint, { ...init, headers: foreign })).status).toBe(403);
+    for (const value of [{ token, email: address }, { token: "bad" }, { email: address }, null]) {
+      const response = await app.request(endpoint, { ...init, body: JSON.stringify(value) });
+      expect(response.status).toBe(400);
+    }
+    const oversized = await app.request(endpoint, { ...init, body: "x".repeat(4097) });
+    expect(oversized.status).toBe(413);
+    limit.mockResolvedValueOnce({ success: false });
+    expect((await app.request(endpoint, init)).status).toBe(429);
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("accepts unknown links privately, requiring a successful database response", async () => {
+    const { app, insert, verify } = setup();
+    const response = await app.request(endpoint, init);
+    expect(response.status).toBe(204);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(verify).not.toHaveBeenCalled();
+    expect(insert.mock.calls[0]?.[1]).not.toBe(token);
+    insert.mockRejectedValueOnce(new Error(token));
+    const failed = await app.request(endpoint, init);
+    expect(failed.status).toBe(503);
+    expect(await failed.text()).not.toContain(token);
+  });
+});
 
 describe("POST /waitlist/signup", () => {
   afterEach(() => {
@@ -33,20 +68,18 @@ describe("POST /waitlist/signup", () => {
   });
 
   it("executes the migration and preserves one original entry across concurrent retries", async () => {
-    const db = new DatabaseSync(":memory:");
+    const db = openDatabase(":memory:");
     try {
-      db.exec(readFileSync(new URL("../migrations/0001_waitlist.sql", import.meta.url), "utf8"));
       const { insert, post, verify } = setup();
-      insert.mockImplementation(async (sql, email) => {
-        db.prepare(sql).run(email);
-        return { success: true };
-      });
+      insert.mockImplementation(async (sql, ...args) => db.prepare(sql).all(...args));
       const first = await post(payload(" Reader@EXAMPLE.test "));
       const entry = db.prepare("SELECT * FROM waitlist").get();
-      expect(entry).toEqual({
+      expect(entry).toMatchObject({
         email: "Reader@example.test",
         registered_at: expect.any(String),
         status: "pending",
+        confirmation: "queued",
+        due_at: expect.any(Number),
       });
       db.exec("UPDATE waitlist SET status = 'invited', registered_at = '2026-01-01 00:00:00'");
       const retries = await Promise.all([
@@ -64,7 +97,7 @@ describe("POST /waitlist/signup", () => {
         expect(await response.json()).toEqual({ data: { registered: true } });
       }
       expect(db.prepare("SELECT * FROM waitlist").all()).toEqual([
-        { email: "Reader@example.test", status: "invited", registered_at: "2026-01-01 00:00:00" },
+        { ...entry, status: "invited", registered_at: "2026-01-01 00:00:00" },
       ]);
     } finally {
       db.close();
@@ -175,11 +208,9 @@ describe("POST /waitlist/signup", () => {
     const { insert, post } = setup();
     const log = vi.spyOn(console, "error");
     insert.mockRejectedValueOnce(new Error("reader@example.test"));
-    insert.mockResolvedValueOnce({ success: false });
-    for (const response of [await post(), await post()]) {
-      expect(response.status).toBe(503);
-      expect(await response.text()).not.toContain("reader@example.test");
-    }
+    const response = await post();
+    expect(response.status).toBe(503);
+    expect(await response.text()).not.toContain("reader@example.test");
     expect(log).not.toHaveBeenCalled();
   });
 

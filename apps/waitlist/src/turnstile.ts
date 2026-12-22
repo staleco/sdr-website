@@ -44,7 +44,7 @@ export function siteverify(
   };
 }
 
-function publicHostname(host: string) {
+export function publicHostname(host: string) {
   const label = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
   return (
     host.length <= 253 &&

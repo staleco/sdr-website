@@ -32,8 +32,11 @@
   rate limiting and footer integration for [local development](setup/deployment.md#local-waitlist-intake).
 - Added on-demand Turnstile and server-side verification. The local Node adapter uses test
   keys. Real challenge, replay and Cloudflare binding checks remain [activation prerequisites](setup/deployment.md#public-activation-prerequisites).
-- Next: add confirmation emails, unsubscribe handling and retention enforcement before public intake.
-- Follow with privileged waitlist management in `apps/admin`, then invitations and activation.
+- Added [confirmation receipts and removal](decisions/0011-waitlist-email-and-retention.md),
+  local mail previews and internal cleanup operations. Live delivery, monitored replies,
+  scheduling, backup retention and recovery checks remain activation prerequisites.
+- Next: privileged waitlist management in `apps/admin`, then invitations and activation.
+  Connect verified account completion to removal when activation is implemented.
   Joining the list does not provision an account.
 
 ## Phase 3 — Clerk Auth & Account Profile (In Progress)

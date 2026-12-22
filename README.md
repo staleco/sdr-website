@@ -11,7 +11,7 @@ repository.
 | Workspace                                      | Package                       | Purpose                                                                           |
 | ---------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------- |
 | [`apps/marketing`](apps/marketing)             | `@staleco/sdr-marketing`      | Public static marketing site (React, Vite, TanStack Router, CSS Modules)          |
-| [`apps/waitlist`](apps/waitlist)               | `@staleco/sdr-waitlist`       | Waitlist signup Worker (Hono, D1, rate limiting; local intake only)              |
+| [`apps/waitlist`](apps/waitlist)               | `@staleco/sdr-waitlist`       | Waitlist signup, receipts and removal (Hono, D1; local intake only)             |
 | [`apps/accounts`](apps/accounts)               | `@staleco/sdr-accounts`       | Dedicated Clerk Sign-In / Sign-Up static SPA (`accounts.*`)                       |
 | [`apps/dashboard`](apps/dashboard)             | `@staleco/sdr-dashboard`      | Authenticated user dashboard + thin Web-standard Hono BFF Worker (`/api/*`)       |
 | [`apps/admin`](apps/admin)                     | `@staleco/sdr-admin`          | Isolated internal admin portal + Admin Hono BFF Worker (`/api/admin/*`)           |
@@ -46,6 +46,10 @@ server separately and enable intake in marketing. SQLite persists registrations 
 The browser and server use Cloudflare's public Turnstile test keys, so manual signup needs an
 internet connection but no account or Wrangler. Automated tests run offline. The default form
 sends no address and loads no challenge.
+
+New local registrations produce an HTML receipt in `apps/waitlist/.local/mail/`. Open the
+newest file and follow **Unsubscribe** to test removal. The preview contains a working link;
+use synthetic addresses only. The Node server never sends real email.
 
 [Marketing analytics](docs/setup/deployment.md#waitlist-analytics) is optional and off by default.
 Configured builds offer a choice on public product pages and preferences under Cookies.

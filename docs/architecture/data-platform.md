@@ -37,7 +37,7 @@ not authorize it.
 | Owner | Responsibility |
 | --- | --- |
 | `apps/marketing` | Send approved public interactions to PostHog after opt-in, including during the waitlist. Keep the site static and free of Clerk and BFF dependencies. |
-| `apps/waitlist` | Store [registrations](overview.md#waitlist-intake) in D1 without visit IDs or attribution. Never forward form data or database results to PostHog. |
+| `apps/waitlist` | Store [registrations](overview.md#waitlist-intake), receipt state and unsubscribe digests in D1 without visit IDs or attribution. Never forward form data or database results to PostHog. |
 | `apps/dashboard` | Send approved interactions through `packages/api-client` to the same-origin dashboard BFF. The BFF verifies the session, active status, consent and schema before forwarding. |
 | `apps/accounts`, `apps/admin` | Keep sign-in, signup, callbacks, redirects and administrative workflows outside PostHog. |
 | SDR backend | Enforce quotas and produce usage counters and approved activity aggregates. Keep request content out of reporting. |
@@ -86,6 +86,9 @@ The [marketing provider](../../apps/marketing/src/components/MarketingAnalytics.
 configuration it renders only the site. Otherwise it shows a banner on eligible pages for
 undecided visitors and keeps preferences available on `/cookies`, linked from the footer.
 Legal routes can change consent but never emit events.
+The [unsubscribe page](overview.md#waitlist-receipts-and-removal) runs outside the analytics
+provider, even with consent. Never track email opens, delivery, unsubscribe links, tokens,
+digests or removals. Registration completion still means a confirmed database write.
 
 - The [validator](../../apps/marketing/src/lib/analytics/events.ts) checks the exact action
   shape and matches `page` to `/` (`home`), `/capabilities` or `/access`. The local navigation
