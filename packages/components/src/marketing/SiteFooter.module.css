@@ -110,6 +110,16 @@
   flex-direction: column;
 }
 
+@media (min-width: 1024px) {
+  .footer[data-compact="true"] .columns {
+    grid-template-columns: 1fr minmax(24rem, 32.5rem);
+  }
+
+  .footer[data-compact="true"] .navSummaryCol {
+    gap: var(--sdr-space-6);
+  }
+}
+
 .waitlistForm {
   min-height: 15rem;
   display: flex;
@@ -198,6 +208,11 @@
 }
 
 @media (max-width: 1023px) {
+  .footer[data-compact="true"] .columns {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "brand" "nav" "summary";
+  }
+
   .footer {
     border-top: var(--sdr-rule) solid var(--sdr-line-section);
   }

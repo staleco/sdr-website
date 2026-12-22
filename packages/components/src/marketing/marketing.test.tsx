@@ -80,6 +80,14 @@ describe("standalone marketing components", () => {
     expect(props.onSubmit).toHaveBeenCalledOnce();
   });
 
+  it("keeps footer navigation without a second waitlist form on private link pages", () => {
+    render(<SiteFooter signInHref="/sign-in" hideSignup />);
+    expect(screen.getByRole("link", { name: "PRIVACY" })).toHaveAttribute("href", "/privacy");
+    expect(screen.getByRole("link", { name: "SIGN IN" })).toHaveAttribute("href", "/sign-in");
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(document.getElementById("waitlist")).toBeNull();
+  });
+
   it("replaces the bundled illustration with an optional hero video", () => {
     const { container, rerender } = render(<HeroSection />);
     expect(screen.getByRole("img", { name: /studio illustration/i })).toBeInTheDocument();

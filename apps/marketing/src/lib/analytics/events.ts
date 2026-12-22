@@ -1,9 +1,10 @@
 import type { SignupResult } from "../waitlist";
 
-export type MarketingPage = "home" | "capabilities" | "access";
+export type MarketingPage = "home" | "capabilities" | "access" | "verify";
 
 export type Interaction =
   | { name: "marketing_page_viewed" | "marketing_docs_clicked" }
+  | { name: "waitlist_registration_completed" }
   | {
       name: "marketing_navigation_clicked";
       target: "home" | "developers" | "agents" | "capabilities";
@@ -19,7 +20,7 @@ export function registrationFailure(status: Exclude<SignupResult, "submitted">):
 }
 
 export type MarketingEvent = MarketingAction & {
-  readonly schema_version: 2;
+  readonly schema_version: 3;
   readonly source: "marketing";
   readonly occurred_at: string;
   readonly session_id: string;
@@ -33,15 +34,21 @@ export function marketingPage(pathname: string): MarketingPage | undefined {
       return "capabilities";
     case "/access":
       return "access";
+    case "/verify":
+      return "verify";
     default:
       return undefined;
   }
 }
 
-function readInteraction(input: object): Interaction | undefined {
+function readInteraction(input: object, page: MarketingPage): Interaction | undefined {
   const field = (key: string): unknown => Object.getOwnPropertyDescriptor(input, key)?.value;
   const name = field("name");
   const count = Reflect.ownKeys(input).length;
+  if (page === "verify") {
+    if (count === 2 && name === "waitlist_registration_completed") return { name };
+    return;
+  }
   if (count === 2 && (name === "marketing_page_viewed" || name === "marketing_docs_clicked")) {
     return { name };
   }
@@ -77,6 +84,6 @@ export function readMarketingAction(input: unknown, pathname: string): Marketing
   if (Object.getPrototypeOf(input) !== Object.prototype) return;
   const requestedPage: unknown = Object.getOwnPropertyDescriptor(input, "page")?.value;
   if (requestedPage !== page) return;
-  const interaction = readInteraction(input);
+  const interaction = readInteraction(input, page);
   if (interaction) return { ...interaction, page };
 }

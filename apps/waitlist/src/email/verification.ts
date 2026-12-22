@@ -1,13 +1,18 @@
+import { notice, renderMail, verifyButton } from "./layout.ts";
+
 const subject = "Confirm your email to join the SDR waitlist";
-const notice = "This is an automated email. Please do not reply.";
+const intro =
+  "You're almost on the SDR waitlist. Confirm your email address to receive early access invitations and updates.";
 const help = "support@sdr.stale.com";
-const ignore = "If you didn’t request this email, you can ignore it. You won’t be added.";
+const ignore = "If you didn't request this, you can safely ignore this email.";
 
 export function verification(origin: string, token: string, expiresAt: number) {
   const link = `${origin}/verify#${token}`;
   const privacy = `${origin}/privacy`;
-  const expiry = `This link expires ${new Date(expiresAt).toUTCString()}. Use your newest link.`;
+  const expiry = `This link expires 24 hours after issue, at ${new Date(expiresAt).toUTCString()}. Use your newest link.`;
   const text = `${subject}
+
+${intro}
 
 Confirm my email: ${link}
 
@@ -21,20 +26,15 @@ Having trouble? Contact ${help} without sharing your link.
 
 ${notice}
 Privacy Policy: ${privacy}`;
-  const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>${subject}</title></head>
-<body style="font-family:system-ui,sans-serif;line-height:1.6">
-  <main style="max-width:34em;margin:auto;padding:1.5em">
-    <strong style="font-family:monospace;letter-spacing:.12em">SDR / SYSTEM DESIGN RECORD</strong>
-    <h1 style="line-height:1.2">${subject}</h1>
-    <p><a href="${link}">Confirm my email</a></p>
-    <p>${expiry}</p><p>${ignore}</p>
-    <p>Having trouble? Contact <a href="mailto:${help}">${help}</a> without sharing your link.</p>
-    <p>— Stale Co.</p>
-    <hr>
-    <p>${notice}</p>
-    <a href="${privacy}">Privacy Policy</a>
-  </main>
-</body></html>`;
-  return { subject, html, text };
+  const message = renderMail({
+    subject,
+    icon: "verify",
+    heading: "Confirm<br>your email.",
+    content: `<p style="margin:0 0 24px">${intro}</p>${verifyButton(link)}
+      <p style="margin:24px 0 0">${expiry}<br>${ignore}</p>
+      <p style="margin:16px 0 0">Having trouble? Contact
+        <a style="color:inherit" href="mailto:${help}">${help}</a> without sharing your link.</p>`,
+    privacy,
+  });
+  return { ...message, text };
 }

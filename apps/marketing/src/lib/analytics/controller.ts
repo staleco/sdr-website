@@ -71,7 +71,7 @@ export function createMarketingAnalytics(options: MarketingAnalyticsOptions) {
 
       const event: MarketingEvent = {
         ...action,
-        schema_version: 2,
+        schema_version: 3,
         source: "marketing",
         session_id: visit.id,
         occurred_at: new Date().toISOString(),

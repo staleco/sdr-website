@@ -78,20 +78,23 @@ function WaitlistFooter({ signInHref }: { signInHref: string }) {
 }
 
 export function RootLayout() {
-  const standalone = useRouterState({
-    select: (state) => state.location.pathname === "/unsubscribe",
+  const path = useRouterState({
+    select: (state) => state.location.pathname.replace(/\/$/, ""),
   });
-  if (standalone) return <Outlet />;
+  const privateLink = path === "/unsubscribe" || path === "/verify";
   const signInHref = buildAccountsHref("/sign-in");
-  return (
+  const page = (
     <div className={styles.layout}>
-      <MarketingAnalytics>
-        <SiteHeader Link={MarketingLink} signInHref={signInHref} />
-        <main className={styles.main}>
-          <Outlet />
-        </main>
+      <SiteHeader Link={MarketingLink} signInHref={signInHref} />
+      <main className={styles.main}>
+        <Outlet />
+      </main>
+      {privateLink ? (
+        <SiteFooter Link={MarketingLink} signInHref={signInHref} hideSignup />
+      ) : (
         <WaitlistFooter signInHref={signInHref} />
-      </MarketingAnalytics>
+      )}
     </div>
   );
+  return path === "/unsubscribe" ? page : <MarketingAnalytics>{page}</MarketingAnalytics>;
 }

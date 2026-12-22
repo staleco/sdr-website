@@ -16,7 +16,7 @@ async function openLink(fragment: string) {
       <RouterProvider router={router} />
     </StrictMode>,
   );
-  await screen.findByRole("heading", { name: "Leave the SDR waitlist" });
+  await screen.findByRole("heading", { level: 1 });
   await waitFor(() => expect(history.location.href).toBe("/unsubscribe"));
   return view;
 }
@@ -50,10 +50,12 @@ describe("waitlist removal", () => {
     expect(document.body.innerHTML).not.toContain(token);
     expect(JSON.stringify(localStorage)).not.toContain(token);
     expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.getByRole("navigation", { name: "Footer" })).toBeInTheDocument();
     const button = screen.getByRole("button", { name: "Unsubscribe" });
     fireEvent.click(button);
-    expect(button).toBeDisabled();
-    fireEvent.click(button);
+    const pending = screen.getByRole("button", { name: "Unsubscribing…" });
+    expect(pending).toBeDisabled();
+    fireEvent.click(pending);
     expect(receive).toHaveBeenCalledWith(
       "/waitlist/unsubscribe",
       expect.objectContaining({
@@ -64,15 +66,19 @@ describe("waitlist removal", () => {
       }),
     );
     await act(async () => resolve(new Response(null, { status: 204 })));
-    expect(screen.getByRole("status")).toHaveTextContent(/has been removed/i);
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByRole("heading", { name: "You're off the waitlist." })).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Unsubscribe" })).toBeNull();
     expect(receive).toHaveBeenCalledOnce();
   });
 
   it.each(["", "#bad", `#${token}0`])("handles an invalid link (%#)", async (hash) => {
     await openLink(hash);
-    expect(screen.getByText(/open the full unsubscribe link/i)).toBeVisible();
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByText(/open the original unsubscribe link/i)).toBeVisible();
+    expect(screen.getByRole("link", { name: "support@sdr.stale.com" })).toHaveAttribute(
+      "href",
+      "mailto:support@sdr.stale.com",
+    );
+    expect(screen.queryByRole("button", { name: "Unsubscribe" })).toBeNull();
     expect(receive).not.toHaveBeenCalled();
   });
 
@@ -84,7 +90,7 @@ describe("waitlist removal", () => {
     const button = screen.getByRole("button", { name: "Unsubscribe" });
     fireEvent.click(button);
     expect(await screen.findByRole("alert")).toHaveTextContent(/try again/i);
-    fireEvent.click(button);
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     view.unmount();
     expect(receive.mock.calls[1]?.[1]?.signal?.aborted).toBe(true);
     expect(receive).toHaveBeenCalledTimes(2);

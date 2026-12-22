@@ -21,6 +21,10 @@ waitlist, Cloudflare Turnstile provides a short-lived verification token. We use
 request and do not save it in cookies or local storage. This check applies even if you decline
 optional analytics.
 
+The verification and unsubscribe pages remove the private token from the address bar and
+keep it in memory while you make your choice. We do not save these tokens in cookies or
+local storage. If you refresh, reopen the link from your email.
+
 Other Cloudflare security checks may use a cookie to remember that your browser passed a check.
 Its lifetime depends on the check. Google Fonts supplies the typefaces through requests from your
 browser. Our Privacy Policy describes the technical information involved in loading the site.
@@ -31,7 +35,9 @@ Optional analytics is off unless you accept it. When you agree, we use PostHog t
 visitors find SDR, which product pages and links they use and whether they join the waitlist.
 We group these events with a random identifier held in memory for this visit. We discard the
 identifier when the visit ends, consent expires or you withdraw it. We do not link it to your
-email address or an account.
+email address or an account. A new membership counts only if you confirm in a browser where
+you have allowed analytics. We do not track email opens, visits to the verification page or
+unsubscribe activity.
 
 We do not use analytics cookies, advertising cookies, tracking pixels or session replay on the
 waitlist site. Joining the waitlist does not give permission to track your browsing.
@@ -55,4 +61,5 @@ retry when storage is available.
 Use your browser’s privacy settings to view, block or delete cookies and local storage for this
 site. Blocking storage can prevent the site from remembering your theme or cause a security check
 to repeat. Clearing site data does not remove your email address from the waitlist. To leave the
-list, reply to a waitlist message and ask to be removed.
+list, follow the unsubscribe link in your welcome email and confirm removal. For help, contact
+support@sdr.stale.com without sharing your private link.

@@ -28,7 +28,7 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/wa
 - [x] [Confirmation receipts and removal](architecture/overview.md#waitlist-receipts-and-removal) with local previews, bounded retries, private unsubscribe links and internal retention operations
 - [ ] Verify analytics provider settings and production activation separately
 - [x] [Email verification API](architecture/overview.md#waitlist-email-verification), inbox feedback, resend limits and pending-request cleanup
-- [ ] Build the verification page, connect consented completion to new memberships and align email, removal and policy copy
+- [x] Responsive verification and removal pages, verification and welcome emails, consented completion for new members and updated waitlist policies
 - [ ] Verify real Turnstile challenges and replay handling, production bindings, routing, scheduled mail, monitored support and recovery before public intake
 - [ ] Public capabilities & documentation handoff links (`Docs ↗`, `Sign In` via `VITE_ACCOUNTS_URL`)
 

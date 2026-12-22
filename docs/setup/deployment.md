@@ -30,6 +30,9 @@ Complete [legal publication](#legal-publication) and the [provider checks](../ar
 before enabling production. Confirm the ingest host in the site's `connect-src` policy, anonymous
 capture, IP suppression, disabled geolocation and permitted properties on received events.
 Use separate test and production projects. Review campaign codes before distributing links.
+Check the [version 3 event contract](../architecture/data-platform.md#initial-event-contract):
+only a new confirmation with current consent sends `waitlist_registration_completed`.
+Verify that neither private page sends page views, navigation clicks or private links.
 
 ### Legal publication
 
@@ -92,10 +95,15 @@ The Node server runs cleanup and checks both queues every second. A permitted re
 the link. The [local mailbox](../../apps/waitlist/scripts/local-mail.ts) writes private HTML
 files without contacting an email provider. Discard previews when finished.
 
-The static `/verify` page is pending. To exercise the [confirmation API](../architecture/overview.md#waitlist-email-verification),
+Follow **Confirm my email** in the preview. Check that `/verify` clears the fragment and waits
+for a second click before sending `POST /waitlist/verify`. Confirm and look for a new welcome
+preview. Reopen the verification link and confirm again before expiry: the page should report
+an existing membership without another receipt. For expired or replaced links, use **Request
+a new link** to return to the form and enter the address again.
+
+For an offline check of the [confirmation API](../architecture/overview.md#waitlist-email-verification),
 run `pnpm --filter @staleco/sdr-waitlist exec vitest run scripts/local-server.test.ts`.
 The test uses a temporary database, synthetic HTML previews and a loopback HTTP server.
-It confirms via POST, checks replay, then follows the welcome email's removal flow.
 
 For an existing welcome preview, follow **Unsubscribe** to `http://localhost:5173/unsubscribe`. Opening the page leaves the
 entry intact. Confirm removal to send `POST /waitlist/unsubscribe` through the Vite proxy.
@@ -125,7 +133,9 @@ preview URLs. The zero database ID is a local placeholder. Public activation req
    to the exact HTTPS marketing origin without a trailing slash. Check provider retention,
    suppression and link rewriting. Keep tracking disabled. In a separate environment, verify
    the sender `Stale Co. <no-reply@sdr.stale.com>`, the absence of a `Reply-To` header and
-   the automated email notice in HTML and plain text. Test removal and delivery failures.
+    the automated email notice in HTML and plain text. Check inline images, light and dark
+    layouts, blocked images and intact link fragments in real desktop and mobile mail clients.
+    Test removal and delivery failures.
 4. Route `/waitlist/signup`, `/waitlist/verify` and `/waitlist/unsubscribe` on the marketing
    host to `sdr-waitlist` ahead of the SPA. Keep `/verify` and `/unsubscribe` on the static
    site. Preserve the original host for same-origin checks. Review browser loopback checks
@@ -140,14 +150,13 @@ preview URLs. The zero database ID is a local placeholder. Public activation req
    Verify the `waitlist_signup` action and hostname with a real challenge. Check one successful
    redemption and a subsequent replay rejection, allowing for Cloudflare's propagation delay.
    Test duplicate entries, rate limits, outages and retries before accepting public submissions.
-6. Complete the verification page and verify [email confirmation](../decisions/0012-waitlist-email-verification.md) on D1.
+6. Verify [email confirmation](../decisions/0012-waitlist-email-verification.md) on D1.
    Test just before and exactly at expiry, delayed delivery, resend limits, replacement links,
    concurrent confirmation and cleanup of unconfirmed requests. Opening a link must not enroll
    anyone. Verify that only confirmed members receive invitations.
 7. Assign an owner to `support@sdr.stale.com` and verify inbound delivery and handling of
    verification and removal requests. Check the [contact addresses](../decisions/0012-waitlist-email-verification.md#contact-addresses)
-   in error screens and waitlist policies. Replace instructions to reply to automated messages
-   before enabling signup. Confirm that neither automated email sets `Reply-To`.
+    in error screens and waitlist policies. Confirm that neither automated email sets `Reply-To`.
 
 For rollback, pause signup and dispatch first. Keep cleanup, the upgraded schema and removal
 available. Review outstanding claims before resuming. Do not restore an older signup handler:

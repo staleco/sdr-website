@@ -55,7 +55,7 @@ describe("marketing analytics", () => {
     expect(send.mock.calls[0]?.[0]).toEqual({
       ...click,
       source: "marketing",
-      schema_version: 2,
+      schema_version: 3,
       occurred_at: new Date().toISOString(),
       session_id: expect.any(String),
     });

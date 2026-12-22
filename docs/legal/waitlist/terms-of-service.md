@@ -10,10 +10,15 @@ the site without signing up.
 
 ## Waitlist registration
 
-Use an email address you control and have permission to register. We use it to send information
-about access and availability. To leave the list, use the unsubscribe link in your confirmation
-email and confirm your choice, or reply to a waitlist message and ask to be removed. Our Privacy
-Policy explains how we handle your information.
+Use an email address you control. Follow the verification link and choose Confirm my email
+to join. Opening a link alone does not register you. Links expire 24 hours after issue.
+To request a replacement, submit the form again after 60 seconds. We allow up to five resends
+in any 24 hours. Use the newest link and keep it private.
+
+After confirmation, we send a welcome email and information about access and availability.
+To leave, use the unsubscribe link in your welcome email and confirm your choice. The 24-hour
+verification limit does not apply to unsubscribe links. If you need help, email
+support@sdr.stale.com. Our Privacy Policy explains how we handle your information.
 
 Joining the list is free. It does not create an account, reserve a particular place in an invitation
 order or guarantee access, a release date, a price or a specific feature. We may limit invitations
@@ -46,5 +51,5 @@ liability or limits rights that applicable law protects.
 ## Changes to these terms
 
 We publish changes here and give notice of material changes where required by law. You can stop
-using the site and leave the waitlist at any time. For questions about your registration or an
-invitation, reply to the message you received.
+using the site and leave the waitlist at any time. For help with verification, registration or
+an invitation, contact support@sdr.stale.com. For general enquiries, contact hello@sdr.stale.com.

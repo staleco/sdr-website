@@ -31,8 +31,49 @@ function post(path: string, body: Record<string, string>, signal: AbortSignal) {
   });
 }
 
+type VerificationStatus = "joined" | "already_confirmed" | "expired" | "invalid";
+
+function isJsonSuccess(response: Response) {
+  const type = response.headers.get("Content-Type")?.split(";")[0]?.trim().toLowerCase();
+  return response.status === 200 && type === "application/json";
+}
+
+function verificationStatus(value: unknown) {
+  if (!value || typeof value !== "object" || !("data" in value)) return "error";
+  const { data } = value;
+  if (!data || typeof data !== "object" || !("status" in data)) return "error";
+  if (Object.keys(value).length !== 1 || Object.keys(data).length !== 1) return "error";
+  switch (data.status) {
+    case "joined":
+    case "already_confirmed":
+    case "expired":
+    case "invalid":
+      return data.status;
+    default:
+      return "error";
+  }
+}
+
+function local() {
+  return location.hostname === "localhost" || location.hostname === "127.0.0.1";
+}
+
+export async function verifyEmail(
+  token: string,
+  signal: AbortSignal,
+): Promise<VerificationStatus | "error"> {
+  if (!local()) return "error";
+  try {
+    const response = await post("/waitlist/verify", { token }, signal);
+    if (!isJsonSuccess(response)) return "error";
+    return verificationStatus(await response.json());
+  } catch {
+    return "error";
+  }
+}
+
 export async function removeFromWaitlist(token: string, signal: AbortSignal) {
-  if (location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return false;
+  if (!local()) return false;
   try {
     const response = await post("/waitlist/unsubscribe", { token }, signal);
     return response.status === 204;
@@ -52,9 +93,7 @@ export async function requestVerification(
     if (response.status === 429) return "rateLimited";
     if (response.status === 403) return "verificationFailed";
     if (response.status === 400) return "error";
-    if (response.status !== 200) return "unavailable";
-    const type = response.headers.get("Content-Type")?.split(";")[0]?.trim().toLowerCase();
-    if (type !== "application/json") return "unavailable";
+    if (!isJsonSuccess(response)) return "unavailable";
     return accepted(await response.json()) ? "submitted" : "unavailable";
   } catch {
     // A lost response does not establish whether the write committed. Retrying is safe.

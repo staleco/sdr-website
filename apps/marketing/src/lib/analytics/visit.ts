@@ -19,6 +19,7 @@ export function createVisit(location: () => { pathname: string; searchStr: strin
   function track(interaction: Interaction, consent: AnalyticsConsent) {
     const page = marketingPage(navigation.pathname);
     if (!page || location().pathname !== navigation.pathname || consent.state !== "granted") return;
+    if (page === "verify" && interaction.name !== "waitlist_registration_completed") return;
     // A storage event may not have reached this tab yet.
     const saved = store.read();
     if (saved.state !== "granted" || saved.expiresAt !== consent.expiresAt) return saved;

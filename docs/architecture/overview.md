@@ -111,8 +111,11 @@ Each maintenance run removes up to 100 unconfirmed requests at least seven days 
 from the last accepted request, including their digests, resend history and queued work.
 
 The [verification email](../../apps/waitlist/src/email/verification.ts) targets `/verify#<token>`.
-The static page is [next](../roadmap.md#waitlist-intake-v01-in-progress). It must clear the
-fragment and wait for **Confirm my email**. Opening a link does not register anyone.
+The [static page](../../apps/marketing/src/routes/verify.tsx) clears the fragment and waits for
+**Confirm my email**. Both private pages use the [same link handling](../../apps/marketing/src/lib/use-waitlist-link.ts)
+and shared navigation and footer without the form. They allow one outstanding request, abort
+it on navigation and offer a retry after an uncertain response. Expired or invalid verification
+links lead back to the signup form. Opening a link never sends a signup or confirmation.
 
 `POST /waitlist/verify` requires a matching origin and exactly
 `{"token":"<64 lowercase hexadecimal characters>"}`. It shares signup's request bounds,
@@ -128,14 +131,20 @@ return `200 {"data":{"status":"…"}}` with one of these results:
 
 Expiry is checked on every confirmation, independently of cleanup. The replay marker stores
 only a digest, member reference and deadline. Each run deletes up to 100 expired markers.
-Removal deletes the marker immediately. Only `joined` qualifies for a future consented
-completion event. See [ADR-0012](../decisions/0012-waitlist-email-verification.md).
+Removal deletes the marker immediately. Only `joined` qualifies for a [consented completion
+event](data-platform.md#initial-event-contract). See [ADR-0012](../decisions/0012-waitlist-email-verification.md).
 
 ### Waitlist receipts and removal
 
 The [second migration](../../apps/waitlist/migrations/0002_waitlist_email.sql) adds delivery
 state separately from invitation status. Existing registrations, invitations, receipt state
 and unsubscribe links survive the verification migration without backfilled mail.
+
+The [verification](../../apps/waitlist/src/email/verification.ts) and [welcome](../../apps/waitlist/src/email/confirmation.ts)
+messages have plain text and a [shared HTML layout](../../apps/waitlist/src/email/layout.ts).
+The light layout works without media queries; supporting clients adapt to narrow screens and
+dark mode. Inline PNG attachments supply the artwork without remote image requests. The
+[Node adapter](../../apps/waitlist/scripts/local-mail.ts) embeds the same images in local previews.
 
 The [processor](../../apps/waitlist/src/email/delivery.ts) alternates verification and welcome
 emails with a shared limit of ten messages per run.

@@ -45,7 +45,7 @@ function ActiveVisit({ visit, children }: { visit: Visit; children: ReactNode })
   }, [visit, path, track]);
 
   const ask = consent?.state === "unknown" || consent?.state === "expired";
-  const eligible = path && marketingPage(path);
+  const eligible = path && path !== "/verify" && marketingPage(path);
   return (
     <InteractionContext.Provider value={track}>
       <PreferenceContext.Provider value={preference}>

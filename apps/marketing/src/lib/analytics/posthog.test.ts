@@ -68,7 +68,7 @@ describe("PostHog delivery", () => {
     expect(event.properties).toEqual({
       reason: "unavailable",
       source: "marketing",
-      schema_version: 2,
+      schema_version: 3,
       page: "home",
       $ip: null,
       $geoip_disable: true,

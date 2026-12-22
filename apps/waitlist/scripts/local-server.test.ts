@@ -140,6 +140,8 @@ async function previewToken(mail: string, path: string) {
       for (const file of readdirSync(mail).filter((name) => name.endsWith(".html"))) {
         const html = readFileSync(join(mail, file), "utf8");
         expect(html).not.toContain("reader@example.test");
+        expect(html).toContain('src="data:image/png;base64,');
+        expect(html).not.toMatch(/src="(?:cid:|https?:)/);
         const token = html.split(`http://localhost:5173/${path}#`)[1]?.split('"')[0];
         if (token) return token;
       }

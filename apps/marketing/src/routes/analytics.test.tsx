@@ -108,7 +108,7 @@ describe("waitlist analytics", () => {
       timestamp: expect.any(String),
       properties: {
         source: "marketing",
-        schema_version: 2,
+        schema_version: 3,
         page: "home",
         $ip: null,
         $geoip_disable: true,

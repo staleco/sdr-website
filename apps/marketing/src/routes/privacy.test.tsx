@@ -29,12 +29,18 @@ describe("waitlist policies", () => {
     expect(article.queryByText(/API keys|Clerk|dashboard/i)).toBeNull();
     expect(screen.queryByRole("heading", { name: /allow optional analytics/i })).toBeNull();
     expect(article.queryByRole("button")).toBeNull();
+    expect(article.queryByText(/reply to/i)).toBeNull();
+    for (const link of article.getAllByRole("link", { name: "support@sdr.stale.com" })) {
+      expect(link).toHaveAttribute("href", "mailto:support@sdr.stale.com");
+    }
     expect(localStorage.getItem(ANALYTICS_PREFERENCE_KEY)).toBe("legacy");
   });
 
   it("navigates between the published policies and describes the actual browser preference", async () => {
     const article = await visit("/privacy");
     expect(article.getByText(/we store the email address you submit/i)).toBeInTheDocument();
+    expect(article.getByText(/verification links expire 24 hours/i)).toBeInTheDocument();
+    expect(article.getByText(/seven days after your last accepted request/i)).toBeInTheDocument();
     const nav = article.getByRole("navigation", { name: "Legal" });
     fireEvent.click(within(nav).getByRole("link", { name: "Cookies" }));
     expect(await screen.findByRole("heading", { name: "Cookie Policy" })).toBeInTheDocument();

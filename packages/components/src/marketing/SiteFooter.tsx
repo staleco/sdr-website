@@ -21,6 +21,8 @@ export interface SiteFooterProps extends NavigationProps {
   readonly onSubmit: () => void;
 }
 
+type CompactFooterProps = Pick<SiteFooterProps, "signInHref" | "Link"> & { hideSignup: true };
+
 const feedback = {
   idle: "JOIN THE WAITLIST TO BE NOTIFIED WHEN SDR IS AVAILABLE.",
   error: "Enter a valid email address.",
@@ -38,7 +40,7 @@ function WaitlistForm({
   verification,
   onEmailChange,
   onSubmit,
-}: Pick<SiteFooterProps, "email" | "status" | "verification" | "onEmailChange" | "onSubmit">) {
+}: Omit<SiteFooterProps, "signInHref" | "Link">) {
   const pending = status === "submitting" || status === "verifying";
   const submitted = status === "submitted";
   const locked = pending || submitted;
@@ -92,9 +94,14 @@ function WaitlistForm({
   );
 }
 
-export function SiteFooter({ signInHref, Link = MarketingLink, ...waitlist }: SiteFooterProps) {
+export function SiteFooter({
+  signInHref,
+  Link = MarketingLink,
+  ...waitlist
+}: SiteFooterProps | CompactFooterProps) {
+  const hidden = "hideSignup" in waitlist;
   return (
-    <footer id="waitlist" className={styles.footer}>
+    <footer id={hidden ? undefined : "waitlist"} className={styles.footer} data-compact={hidden}>
       <div className={styles.microBar}>
         <span>STALE CO.</span>
         <div className={styles.microRight}>
@@ -156,9 +163,11 @@ export function SiteFooter({ signInHref, Link = MarketingLink, ...waitlist }: Si
           </p>
         </div>
 
-        <div className={styles.waitlistCol}>
-          <WaitlistForm {...waitlist} />
-        </div>
+        {!hidden && (
+          <div className={styles.waitlistCol}>
+            <WaitlistForm {...waitlist} />
+          </div>
+        )}
       </div>
 
       <div className={styles.ruleWrap}>

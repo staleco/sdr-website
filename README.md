@@ -47,11 +47,11 @@ The browser and server use Cloudflare's public Turnstile test keys, so manual si
 internet connection but no account or Wrangler. Automated tests run offline. The default form
 sends no address and loads no challenge.
 
-New local requests produce a verification preview in `apps/waitlist/.local/mail/`. Only
-[explicit confirmation](docs/architecture/overview.md#waitlist-email-verification) creates a
-member and queues a welcome receipt. The `/verify` page is pending; the
-[offline HTTP test](apps/waitlist/scripts/local-server.test.ts) exercises confirmation and
-removal. Use synthetic addresses and keep previews private. Node never sends real email.
+New local requests produce a verification preview in `apps/waitlist/.local/mail/`. Follow its
+link and choose **Confirm my email** on `/verify` to [join the waitlist](docs/architecture/overview.md#waitlist-email-verification).
+The welcome preview links to `/unsubscribe`, where removal also requires a click. Reopen the
+original email after refreshing either page. Use synthetic addresses and keep previews private.
+Node never sends real email.
 
 [Marketing analytics](docs/setup/deployment.md#waitlist-analytics) is optional and off by default.
 Configured builds offer a choice on public product pages and preferences under Cookies.

@@ -50,7 +50,7 @@ which events qualify. Shared styles and components do not initialize analytics.
 
 ## Initial event contract
 
-Marketing events use `schema_version: 2`, `source: marketing`, a page category, an occurrence
+Marketing events use `schema_version: 3`, `source: marketing`, a page category, an occurrence
 time and a [visit identifier](#consent-and-identity). Dashboard and experiment events remain proposals.
 Only marketing can emit `marketing_*`, only the dashboard can emit `quick_connect_*`, and
 experiments must match their approved source. The table lists the only event-specific fields.
@@ -62,7 +62,7 @@ Use enumerated values from app state, never raw URLs, DOM text or callback paylo
 | `marketing_navigation_clicked` | Selected internal links | `target`: `home`, `developers`, `agents`, `capabilities` |
 | `waitlist_cta_clicked` | Link to the waitlist form | `placement`: `hero`, `navigation` |
 | `waitlist_registration_failed` | Invalid input or failed signup request, including rate limits and Turnstile failures | `reason`: `invalid`, `unavailable` |
-| `waitlist_registration_completed` | Reserved for `joined` from [email confirmation](overview.md#waitlist-email-verification); disabled pending frontend integration and a schema version change | None |
+| `waitlist_registration_completed` | Only `joined` from [email confirmation](overview.md#waitlist-email-verification) with current consent in the confirming browser | None |
 | `marketing_docs_clicked` | Reserved for an actual documentation handoff | None |
 | `quick_connect_viewed` | First display of the setup options per dashboard visit, to measure reach | None |
 | `quick_connect_selected` | Developer chooses a setup method, to measure intent | `method`: `cli`, `mcp` |
@@ -76,8 +76,8 @@ added by the provider. Disable automatic page views, autocapture, replay and exc
 **Never include** email addresses, raw Clerk IDs, credentials, API keys, key names or prefixes, session
 tokens, prompts, SDR query text, source code, private payloads, form values, full URLs, query
 strings, fragments, raw referrers or IP addresses in event fields. Exclude account signup,
-authentication, key creation, reveal and copy flows. No form values, free-text errors, membership
-signals or generic click listeners.
+authentication, key creation, reveal and copy flows. No form values, free-text errors, existing
+membership status or generic click listeners.
 
 ### Marketing foundation
 
@@ -91,7 +91,10 @@ provider, even with consent. Never track email opens, delivery, unsubscribe link
 digests or removals. Signup acknowledgements and repeated confirmations never count as completions.
 
 - The [validator](../../apps/marketing/src/lib/analytics/events.ts) checks the exact action
-  shape and matches `page` to `/` (`home`), `/capabilities` or `/access`. The local navigation
+  shape and matches `page` to `/` (`home`), `/capabilities` or `/access` for public actions.
+  `/verify` (`verify`) allows only the completion event, without a prompt, page view, navigation
+  tracking or discovery properties. A new browser visit has no link to the signup visit.
+  The local navigation
   sequence advances only on completed pathname changes. Query and fragment changes do not count
   as new views. “Explore Docs” goes to `/capabilities` and counts only as navigation.
 - [Discovery properties](../../apps/marketing/src/lib/analytics/discovery.ts) use only the current

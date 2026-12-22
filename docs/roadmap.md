@@ -38,9 +38,10 @@
 - Implemented the [email verification API](architecture/overview.md#waitlist-email-verification),
   link expiry, resend limits and pending-request cleanup. The form now asks visitors to check
   their inbox. Signup no longer emits a registration completion event.
-- Next: build `/verify`, connect consented completion only to `joined`, finish the email and
-  unsubscribe designs, and update error contacts and public waitlist policies.
-- Then add privileged waitlist management in `apps/admin`, invitations and activation.
+- Added `/verify` and `/unsubscribe` with explicit confirmation, responsive verification and
+  welcome emails, support links and updated waitlist policies. Only `joined` can emit the
+  [version 3 completion event](architecture/data-platform.md#initial-event-contract) with consent.
+- Next: add privileged waitlist management in `apps/admin`, invitations and activation.
   Connect verified account completion to removal when activation is implemented.
   Joining the list does not provision an account.
 

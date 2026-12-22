@@ -18,15 +18,21 @@ join, Cloudflare processes your IP address and information about your browser an
 the request. We check the result with Cloudflare without including your email address in the
 verification request. This security check works independently of your analytics choice.
 
-When you join, we store the email address you submit so we can confirm your registration, manage
-your place on the list, send access invitations and tell you about availability. We record when
-you join, whether we have invited you and the status of your confirmation email. We also use your
-address to respond to questions about your registration. Joining the waitlist does not create an
-SDR account or subscribe you to unrelated marketing.
+We store the email address you submit to send a verification email. We record request and
+resend times, delivery status, the expiry time and a protected hash of the private link token.
+You join only when you follow the link and choose Confirm my email. Opening the link alone
+does not add you. If you did not make the request, you can ignore the email.
 
-We rely on your choice to receive waitlist messages. You can leave at any time. Follow the
-unsubscribe link in your confirmation email and confirm your choice, or reply to a waitlist
-email and ask us to remove you. You do not need to give a reason.
+Verification links expire 24 hours after we issue them. You can submit the form again after
+60 seconds to request a new link, up to five resends in any 24 hours. Only the newest link works.
+
+After you confirm, we keep your email address, registration time, invitation status, welcome
+email delivery records and hashes for unsubscribe links. We use these to manage your place,
+send the welcome email, access invitations and availability updates, and respond to questions.
+Joining does not create an SDR account or subscribe you to unrelated marketing.
+
+You can leave at any time. Follow the unsubscribe link in your welcome email and confirm your
+choice. If you need help, contact support@sdr.stale.com. You do not need to give a reason.
 
 ## Browser preferences
 
@@ -38,7 +44,9 @@ Our Cookie Policy explains how to manage these settings.
 If you accept analytics, we use PostHog to learn how visitors find SDR and where they encounter
 difficulties joining the waitlist. We count visits to public product pages, selected navigation
 clicks, clicks to join the waitlist and registration outcomes. For an unsuccessful attempt, we
-record only a general reason, such as invalid input or an unavailable service.
+record only a general reason, such as invalid input or an unavailable service. We count a
+registration only when you confirm a new membership in a browser with current consent.
+We do not track email opens, verification page views, repeated confirmations or removals.
 
 We send the page category, interaction, time and a random identifier for this visit. Page views
 can include a recognized campaign code or referring domain and broad categories for your device,
@@ -64,7 +72,11 @@ service. Where information crosses borders, we use the safeguards required by ap
 
 ## How long we keep information
 
-We keep your waitlist entry until you leave the list, complete account registration or the list
+We delete unconfirmed requests, verification hashes, resend records and queued messages seven
+days after your last accepted request or resend. After confirmation, we keep a hash of the
+used link until its original expiry so we can tell you if you have already confirmed.
+
+We keep your confirmed entry until you leave the list, complete account registration or the list
 closes. When we remove your entry, we also remove its confirmation records and deactivate its
 unsubscribe links. An email already on its way may still arrive. We keep technical records only
 as needed to investigate faults, prevent abuse or meet legal obligations. We delete or
@@ -77,6 +89,6 @@ Depending on where you live, you can ask to access, correct, delete or receive a
 information, restrict or object to its use, or complain to a data protection authority. Withdrawing
 consent does not affect processing that was lawful before you withdrew it.
 
-To make a request about your entry, reply to a waitlist message from the address you used to join.
-Describe what you want us to do. We may ask for information to verify your request. Do not send
-passwords, verification codes or other secrets.
+Email support@sdr.stale.com from the address you used to join and describe your request.
+We may ask you to verify that you control that address. Do not send private links, passwords,
+verification codes or other secrets. For general enquiries, contact hello@sdr.stale.com.

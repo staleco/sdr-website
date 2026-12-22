@@ -37,7 +37,8 @@
   margin-top: var(--sdr-space-4);
 }
 
-.document a,
+.document nav a,
+.document footer a,
 .disclosure summary {
   display: flex;
   align-items: center;

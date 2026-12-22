@@ -9,7 +9,7 @@ interface Section {
 }
 
 // Legal copy uses a title, a summary and named sections of plain paragraphs.
-// Render text nodes only, never HTML from the source document.
+// Only allowlisted contact addresses become links. Never render HTML from the document.
 function readDocument(source: string) {
   const [title, summary, ...blocks] = source.trim().split(/\r?\n\s*\r?\n/);
   if (!title?.startsWith("# ") || !summary) throw new Error("Missing legal document header");
@@ -27,6 +27,18 @@ function readDocument(source: string) {
     }
   }
   return { title: title.slice(2), summary, sections };
+}
+
+function paragraphText(text: string) {
+  return text.split(/\b((?:support|hello)@sdr\.stale\.com)\b/g).map((part, index) =>
+    index % 2 === 0 ? (
+      part
+    ) : (
+      <a href={`mailto:${part}`} key={part}>
+        {part}
+      </a>
+    ),
+  );
 }
 
 function Contents({ sections }: { sections: Section[] }) {
@@ -73,7 +85,7 @@ export function LegalDocument({ source, children }: { source: string; children?:
             <section key={id} aria-labelledby={id}>
               <h2 id={id}>{heading}</h2>
               {paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
+                <p key={paragraph}>{paragraphText(paragraph)}</p>
               ))}
             </section>
           ))}

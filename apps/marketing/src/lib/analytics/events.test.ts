@@ -59,6 +59,14 @@ describe("marketing action boundary", () => {
     }
   });
 
+  it("only accepts a bare completion event on the verification route", () => {
+    const completed = { page: "verify", name: "waitlist_registration_completed" };
+    expect(readMarketingAction(completed, "/verify")).toEqual(completed);
+    expect(readMarketingAction({ ...completed, token: "synthetic" }, "/verify")).toBeUndefined();
+    expect(readMarketingAction({ ...view, page: "verify" }, "/verify")).toBeUndefined();
+    expect(readMarketingAction(completed, "/unsubscribe")).toBeUndefined();
+  });
+
   it("does not run accessors or retain a reference to the original event", () => {
     const get = vi.fn(() => "home");
     const accessor = Object.defineProperty({ ...view }, "page", { get });
