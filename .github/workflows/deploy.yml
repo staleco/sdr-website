@@ -1,0 +1,111 @@
+name: Deploy to Cloudflare
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sdr-cloudflare-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Require the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [[ -z "$DEFAULT_BRANCH" || "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
+            echo "::error::Run this workflow from the repository's default branch."
+            exit 1
+          fi
+
+      - name: Resolve deployment target
+        id: target
+        env:
+          DEPLOYMENT_TARGET: ${{ vars.DEPLOYMENT_TARGET }}
+          VITE_WAITLIST_ORIGIN: ${{ vars.VITE_WAITLIST_ORIGIN }}
+        run: |
+          case "$DEPLOYMENT_TARGET" in
+            staging)
+              origin=https://staging.sdr.staleco.com
+              ;;
+            production)
+              echo "::error::Production deployments are not enabled."
+              exit 1
+              ;;
+            *)
+              echo "::error::Set the DEPLOYMENT_TARGET repository variable to staging."
+              exit 1
+              ;;
+          esac
+          if [[ "$VITE_WAITLIST_ORIGIN" != "$origin" ]]; then
+            echo "::error::Set VITE_WAITLIST_ORIGIN to $origin for $DEPLOYMENT_TARGET."
+            exit 1
+          fi
+          {
+            echo "name=$DEPLOYMENT_TARGET"
+            echo "origin=$origin"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.20.0"
+
+      - name: Set up pnpm from the root packageManager pin
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Verify Worker and domain isolation
+        run: pnpm --filter @staleco/sdr-waitlist exec vitest run scripts/environments.test.ts
+
+      - name: Typecheck Marketing
+        run: pnpm --filter @staleco/sdr-marketing typecheck
+
+      - name: Build Marketing
+        working-directory: apps/marketing
+        env:
+          BUILD_MODE: ${{ steps.target.outputs.name }}
+          VITE_WAITLIST_ORIGIN: ${{ steps.target.outputs.origin }}
+          VITE_WAITLIST_INTAKE: ${{ vars.VITE_WAITLIST_INTAKE || 'false' }}
+          VITE_WAITLIST_ANALYTICS: ${{ vars.VITE_WAITLIST_ANALYTICS || 'false' }}
+        run: pnpm build --mode "${BUILD_MODE:?}"
+
+      - name: Deploy Marketing
+        id: publish
+        working-directory: apps/marketing
+        env:
+          WRANGLER_ENV: ${{ steps.target.outputs.name }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing repository variable CLOUDFLARE_ACCOUNT_ID}"
+          : "${CLOUDFLARE_API_TOKEN:?Missing repository secret CLOUDFLARE_API_TOKEN}"
+          # Wrangler is installed in Waitlist; run it against Marketing's config and assets.
+          pnpm --dir ../waitlist exec wrangler deploy --cwd ../marketing --env "${WRANGLER_ENV:?}"
+
+      - name: Report deployment
+        if: always()
+        env:
+          RESULT: ${{ steps.publish.outcome }}
+          TARGET: ${{ steps.target.outputs.name }}
+          ORIGIN: ${{ steps.target.outputs.origin }}
+        run: |
+          {
+            echo "### Marketing deployment: $RESULT"
+            echo "- Commit: \`$GITHUB_SHA\`"
+            echo "- Target: ${TARGET:-not validated}"
+            if [[ -n "$ORIGIN" ]]; then
+              echo "- URL: $ORIGIN"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

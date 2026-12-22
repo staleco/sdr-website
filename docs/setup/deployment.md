@@ -3,6 +3,13 @@
 The four browser apps use **Cloudflare Workers Static Assets**. The standalone waitlist Worker
 has no static assets. Only [staging Marketing](#staging-marketing-domain) declares a hostname.
 
+For the first Marketing deployment:
+
+1. [Prepare Cloudflare](deployment-cloudflare.md) — check the zone and Custom Domain, then
+   create the deployment token. The separate D1 setup is for the waitlist Worker.
+2. [Deploy from GitHub Actions](deployment-github.md) — configure repository variables and
+   the secret, run the manual workflow and verify the result.
+
 ## Local commands
 
 Requires Node.js `>=22` (developed on Node `v24.20.0`) and `pnpm` `12.5.1` (pinned in
@@ -74,57 +81,16 @@ CLOUDFLARE_ENV=staging pnpm build --filter=@staleco/sdr-admin --filter=@staleco/
 
 ### Staging Marketing domain
 
-The first deployment publishes **only the public static Marketing site**. The
-[staging configuration](../../apps/marketing/wrangler.jsonc) attaches `staging.sdr.staleco.com`
-to `sdr-marketing-staging` on deployment. Waitlist intake and analytics stay off. The
-`/waitlist/*` API and the Accounts and Admin sites are separate deployments.
+The [manual GitHub workflow](deployment-github.md#run-a-deployment) publishes only the public
+static site to `staging.sdr.staleco.com`. Keep signup and analytics off. Follow the
+[Cloudflare checks](deployment-cloudflare.md#verify-the-marketing-deployment) for DNS,
+HTTPS and direct navigation. The `/waitlist/*` API and other apps are separate deployments.
 
-Before publishing, check for a conflicting DNS record, Worker route or Custom Domain on that
-exact hostname. Leave the zone wildcard in place. Cloudflare [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
-create DNS and issue the HTTPS certificate automatically. No parent `sdr.staleco.com` record
-is required.
+### Workspace command reference
 
-After [deployment](#github-and-workers-builds), check **Workers & Pages → sdr-marketing-staging
-→ Settings → Domains & Routes**. Confirm the Custom Domain is active, then open
-`https://staging.sdr.staleco.com` in a private window. Verify trusted HTTPS, a direct reload
-of `/access` and no Turnstile, signup or analytics requests on a test submission.
-
-Cloudflare Access for Marketing is deferred. Before adding it, account for the
-[waitlist client](../../apps/marketing/src/lib/waitlist.ts) omitting cookies on `/waitlist/*`.
-The [Admin Access requirement](#provision-and-verify-staging) still applies.
-
-### GitHub and Workers Builds
-
-Cloudflare runs the build and Wrangler deployment on its [hosted build image](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/).
-No local Wrangler or `workerd` is needed. For the first Marketing deployment:
-
-1. Check that the reviewed commit is on the intended GitHub branch of `staleco/SDR-website`.
-   Confirm that `apps/marketing/wrangler.jsonc` on that branch declares the staging Custom Domain.
-   Workers Builds cannot see uncommitted changes or local-only commits.
-2. After GitHub connection approval, go to **Workers & Pages → Create application → GitHub**.
-   Authorize the Cloudflare Workers & Pages app for this repository and select it.
-3. Set the Worker name to `sdr-marketing-staging` and root directory to `apps/marketing`.
-   Set **Production branch** to the reviewed branch for this staging Worker. Cloudflare
-   defaults to the repository's default branch. Disable preview builds and use the Marketing
-   commands below. The deploy command's `--env staging` selects the Wrangler environment.
-4. Set these **build variables**. Leave Accounts, Turnstile and PostHog keys unset.
-
-   | Variable | Value |
-   | --- | --- |
-   | `NODE_VERSION` | `24.20.0` |
-   | `PNPM_VERSION` | `12.5.1` (matches the [repository pin](../../package.json)) |
-   | `VITE_WAITLIST_ORIGIN` | `https://staging.sdr.staleco.com` |
-   | `VITE_WAITLIST_INTAKE` | `false` |
-   | `VITE_WAITLIST_ANALYTICS` | `false` |
-
-5. **Save and Deploy** starts publication. Select it only after deployment approval.
-   Check the build log for the expected commit, workspace lockfile and staging Worker name.
-   Verify the [staging domain](#staging-marketing-domain). Subsequent pushes to the selected
-   branch can redeploy this Worker automatically.
-
-Use one [Workers Builds project per Worker](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/)
-with the corresponding [workspace root](#waitlist-staging). Connect the other Workers only
-after their prerequisites and approvals are in place.
+These commands run from the corresponding [workspace root](#waitlist-staging). Only Marketing
+is wired into the workflow. The deploy commands publish to Cloudflare; complete each Worker's
+[prerequisites](#provision-and-verify-staging) before deploying it separately.
 
 | Staging Worker | Build command | Deploy command (publishes) |
 | --- | --- | --- |
@@ -134,16 +100,16 @@ after their prerequisites and approvals are in place.
 | `sdr-admin-staging` | `CLOUDFLARE_ENV=staging pnpm build --mode staging` | `pnpm exec wrangler deploy --config dist/sdr_admin/wrangler.json` |
 
 Marketing uses the installed waitlist Wrangler CLI with the Marketing working directory.
-Watch each app, shared packages, the lockfile, root configuration and marketing's waitlist
-policy sources. Supply only public app inputs to builds. Configure Worker secrets separately
+Supply only public app inputs to builds. Configure Worker secrets separately
 at runtime. The Admin Vite plugin can copy local secrets into a preview `.dev.vars` file;
 exclude it from artifacts and use clean checkouts for deployment.
 
 ### Migrate staging D1
 
-The staging `WAITLIST_DB` binding in [Wrangler configuration](../../apps/waitlist/wrangler.jsonc)
-points to the provisioned `sdr-waitlist-staging` database. Creating the database and building
-the Worker do not apply the schema.
+The [Cloudflare setup guide](deployment-cloudflare.md#staging-d1-and-migrations) covers the
+provisioned `sdr-waitlist-staging` database, the `cf` commands used on macOS 12 and schema
+verification. The following Wrangler commands are an alternative for supported hosts.
+Both CLIs use the same migration history. Building or deploying Marketing does not migrate D1.
 
 Run these steps from the repository root in an interactive terminal with Wrangler signed in
 to the account that owns `staleco.com`. Wrangler authentication is separate from OpenCode.

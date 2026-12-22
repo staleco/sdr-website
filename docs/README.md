@@ -39,6 +39,8 @@ before switching documents.
 ## Setup & Operations (`docs/setup/`)
 
 - [Deployment Guide](setup/deployment.md) — Cloudflare Workers Static Assets, Clerk environment variables, Service Bindings, and rollbacks
+- [Cloudflare deployment setup](setup/deployment-cloudflare.md) — staging domain, deployment token, D1 migrations and live checks
+- [Deploy from GitHub Actions](setup/deployment-github.md) — repository settings, manual deployment and troubleshooting
 
 ## Planning
 
