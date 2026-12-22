@@ -1,6 +1,7 @@
 const subject = "You're on the SDR waitlist";
 const thanks = "Thank you for joining the SDR waitlist.";
 const next = "We'll email you when access becomes available. There's nothing else you need to do.";
+const notice = "This is an automated email. Please do not reply.";
 
 export function confirmation(origin: string, token: string) {
   const leave = `${origin}/unsubscribe#${token}`;
@@ -13,6 +14,8 @@ ${next}
 
 — Stale Co.
 
+${notice}
+
 Unsubscribe: ${leave}
 Privacy Policy: ${privacy}`;
   const html = `<!doctype html>
@@ -24,6 +27,7 @@ Privacy Policy: ${privacy}`;
     <p>${thanks}</p><p>${next}</p>
     <p>— Stale Co.</p>
     <hr>
+    <p>${notice}</p>
     <a href="${leave}">Unsubscribe</a> · <a href="${privacy}">Privacy Policy</a>
   </main>
 </body></html>`;

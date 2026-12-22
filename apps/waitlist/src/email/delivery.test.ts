@@ -43,6 +43,9 @@ describe("confirmation delivery and retention", () => {
     const message = send.mock.calls[0]?.[0];
     const token = tokenFrom(message);
     expect(message?.to).toBe(address);
+    const notice = "This is an automated email. Please do not reply.";
+    expect(message?.html).toContain(notice);
+    expect(message?.text).toContain(notice);
     expect(message?.html).toContain(`${origin}/unsubscribe#${token}`);
     expect(message?.html).toContain(`${origin}/privacy`);
     expect(message?.text).toContain(`${origin}/privacy`);
@@ -126,21 +129,20 @@ describe("confirmation delivery and retention", () => {
     expect(links()).toEqual([]);
   });
 
-  it("uses the configured sender and reply address and stops for suppressed recipients", async () => {
+  it("sends without Reply-To and stops for suppressed recipients", async () => {
     const suppression = Object.assign(new Error("suppression"), { code: "E_RECIPIENT_SUPPRESSED" });
     const mail = vi.fn(async (_message: EmailMessage | EmailMessageBuilder) => {
       throw suppression;
     });
     const config = {
       WAITLIST_MAIL: { send: mail },
-      WAITLIST_FROM: "waitlist@example.test",
-      WAITLIST_REPLY_TO: "support@example.test",
+      WAITLIST_FROM: "no-reply@example.test",
       WAITLIST_ORIGIN: origin,
     };
     for (const value of ["https://localhost", "http://sdr.example", `${origin}/path`, ""]) {
       expect(workerDelivery({ ...config, WAITLIST_ORIGIN: value })).toBeUndefined();
     }
-    expect(workerDelivery({ ...config, WAITLIST_REPLY_TO: "" })).toBeUndefined();
+    expect(workerDelivery({ ...config, WAITLIST_FROM: "" })).toBeUndefined();
     const delivery = workerDelivery(config);
     if (!delivery) throw new Error("Expected mail configuration");
     await processReceipts(query, delivery);
@@ -148,9 +150,9 @@ describe("confirmation delivery and retention", () => {
       expect.objectContaining({
         to: address,
         from: { name: "Stale Co.", email: config.WAITLIST_FROM },
-        replyTo: config.WAITLIST_REPLY_TO,
       }),
     );
+    expect(mail.mock.calls[0]?.[0]).not.toHaveProperty("replyTo");
     expect(entry()?.confirmation).toBe("failed");
   });
 });

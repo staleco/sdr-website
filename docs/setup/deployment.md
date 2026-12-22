@@ -36,8 +36,9 @@ Use separate test and production projects. Review campaign codes before distribu
 The [waitlist policies](../README.md#legal-copy) are compiled into `/privacy`, `/terms` and
 `/cookies`. Rebuild marketing after a copy change. Confirm the operator’s legal identity,
 contact address, applicable jurisdictions, effective dates, providers and retention practices
-before publication. Verify that waitlist emails accept replies and that removal requests reach a
-monitored inbox. The public form does not transmit addresses.
+before publication. Waitlist receipts are outbound only. Verify that the website and policies
+direct removal requests to the unsubscribe link or a separate monitored contact rather than
+asking visitors to reply. The public form does not transmit addresses.
 
 The launch files are independent drafts outside the website bundle. Before public account signup,
 check the actual Clerk registration fields, identity providers, cookies and session lifetimes.
@@ -112,12 +113,13 @@ preview URLs. The zero database ID is a local placeholder. Public activation req
    key per Cloudflare location, not a global quota. The Worker uses `CF-Connecting-IP` solely
    as a limiter key, falling back to a shared local key. Keep request bodies, email addresses
    and IPs out of application logs. Check platform logging and retention independently.
-3. Confirm Cloudflare Email Sending eligibility for external recipients, verify the sending
-   domain and DNS, and restrict the `send_email` binding `WAITLIST_MAIL` to the reviewed sender.
-   Set Worker variables `WAITLIST_FROM`, `WAITLIST_REPLY_TO` (monitored) and `WAITLIST_ORIGIN`
-   (the exact HTTPS marketing origin without a trailing slash). Check mail provider retention,
-   suppression and link rewriting. Keep tracking disabled. Test HTML, plain text, replies,
-   removal and delivery failures in a separate environment.
+3. Confirm Cloudflare Email Sending eligibility for external recipients and verify the sending
+   domain `sdr.stale.com` and its DNS records. Restrict the `send_email` binding `WAITLIST_MAIL`
+   to the configured `WAITLIST_FROM` address, `no-reply@sdr.stale.com`. Set `WAITLIST_ORIGIN`
+   to the exact HTTPS marketing origin without a trailing slash. Check provider retention,
+   suppression and link rewriting. Keep tracking disabled. In a separate environment, verify
+   the sender `Stale Co. <no-reply@sdr.stale.com>`, the absence of a `Reply-To` header and
+   the automated email notice in HTML and plain text. Test removal and delivery failures.
 4. Route `/waitlist/signup` and `/waitlist/unsubscribe` on the marketing host to `sdr-waitlist`
    ahead of the SPA. Keep `/unsubscribe` on the static site. Review both browser loopback
    checks and the Worker origin policy. Keep removal available when signup is paused.

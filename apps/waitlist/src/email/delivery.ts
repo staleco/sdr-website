@@ -12,20 +12,18 @@ export interface Delivery {
 export interface MailConfig {
   WAITLIST_MAIL?: SendEmail;
   WAITLIST_FROM?: string;
-  WAITLIST_REPLY_TO?: string;
   WAITLIST_ORIGIN?: string;
 }
 
 export function workerDelivery(config: MailConfig): Delivery | undefined {
   const { WAITLIST_MAIL: mail, WAITLIST_ORIGIN: origin } = config;
   const from = normalizeEmail(config.WAITLIST_FROM ?? "");
-  const replyTo = normalizeEmail(config.WAITLIST_REPLY_TO ?? "");
-  if (!mail || !from || !replyTo || !origin?.startsWith("https://")) return;
+  if (!mail || !from || !origin?.startsWith("https://")) return;
   if (!publicHostname(origin.slice("https://".length))) return;
   return {
     origin,
     async send(receipt) {
-      await mail.send({ ...receipt, from: { name: "Stale Co.", email: from }, replyTo });
+      await mail.send({ ...receipt, from: { name: "Stale Co.", email: from } });
     },
   };
 }
