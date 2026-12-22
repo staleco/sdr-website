@@ -78,6 +78,7 @@ jobs:
           BUILD_MODE: ${{ steps.target.outputs.name }}
           VITE_WAITLIST_ORIGIN: ${{ steps.target.outputs.origin }}
           VITE_WAITLIST_INTAKE: ${{ vars.VITE_WAITLIST_INTAKE || 'false' }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
           VITE_WAITLIST_ANALYTICS: ${{ vars.VITE_WAITLIST_ANALYTICS || 'false' }}
         run: pnpm build --mode "${BUILD_MODE:?}"
 

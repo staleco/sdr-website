@@ -1,6 +1,6 @@
 # Cloudflare deployment setup
 
-Use this guide to prepare Cloudflare for the first **public, static Marketing** deployment at
+Use this guide to configure and verify the **public, static Marketing** deployment at
 `https://staging.sdr.staleco.com`. [GitHub Actions](deployment-github.md) runs the build and
 publishes the Worker. The waitlist database is a separate setup task, not a dependency of
 the static site.
@@ -9,9 +9,9 @@ the static site.
 
 | Status | What we established |
 | --- | --- |
-| Completed | The `staleco.com` zone was active. We created the staging D1 database, applied migrations `0001`–`0004` and checked the schema and integrity. |
-| Configured | The [Marketing configuration](../../apps/marketing/wrangler.jsonc) declares the staging Custom Domain. [Waitlist](../../apps/waitlist/wrangler.jsonc) uses the staging database with intake and dispatch off. |
-| Pending | First Marketing deployment, live token permissions, DNS, certificate and website checks. Waitlist, Accounts and Admin still need separate deployments. |
+| Completed | Marketing is live on the staging Custom Domain with proxied DNS and an active HTTPS certificate. The staging D1 schema and integrity checks passed after migrations `0001`–`0004`. |
+| Configured | [Waitlist](../../apps/waitlist/wrangler.jsonc) targets the staging database and exact Marketing origin with intake and dispatch off. |
+| Pending | Waitlist, Accounts and Admin deployments, live Turnstile validation and browser acceptance checks. |
 | Deferred | Cloudflare Access for Marketing, further security hardening and production activation. |
 
 The [Worker inventory](deployment.md#waitlist-staging) lists the workspace configurations.
@@ -26,7 +26,7 @@ Staging Worker names end in `-staging`; the top-level names are for production. 
 2. Check DNS, Worker routes and Custom Domains for an existing assignment of
    `staging.sdr.staleco.com`. Resolve any exact-host conflict before deploying. Keep the
    existing proxied `*.staleco.com` record and the apex Google mail records in place.
-3. Confirm `env.staging.routes` in the Marketing configuration contains the exact hostname
+3. Confirm `env.staging.routes` in the [Marketing configuration](../../apps/marketing/wrangler.jsonc) contains the exact hostname
    with `custom_domain: true`. The first deployment asks Cloudflare to create the DNS record
    and issue the certificate. No manual DNS record, parent `sdr.staleco.com` site or separate
    certificate purchase is required.
@@ -131,11 +131,32 @@ schema and migration history to verify the result. If a migration fails, keep in
 dispatch off, inspect the applied history and fix the cause before retrying. Do not paste
 migration SQL into the console to bypass that history.
 
+## Staging Turnstile
+
+The existing managed widget allows `staleco.com`, which Cloudflare's
+[hostname rules](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/)
+extend to subdomains. The widget also allows loopback hosts. The
+[Worker verifier](../../apps/waitlist/src/turnstile.ts) accepts only the exact Marketing
+hostname and the `waitlist_signup` action on a successful Siteverify response.
+
+| Where | Setting | Staging value |
+| --- | --- | --- |
+| [Marketing build](deployment-github.md#repository-settings) | `VITE_TURNSTILE_SITE_KEY` | Public site key of the managed widget |
+| [Waitlist staging variables](../../apps/waitlist/wrangler.jsonc) | `WAITLIST_ORIGIN` | `https://staging.sdr.staleco.com` |
+| Waitlist staging variables | `TURNSTILE_HOSTNAMES` | `staging.sdr.staleco.com` |
+| Waitlist Worker secret | `TURNSTILE_SECRET` | Matching widget secret, pending provisioning on `sdr-waitlist-staging` |
+
+Store the secret on the Waitlist Worker only. The `secrets.required` declaration names
+the binding; it does not supply its value. The Marketing deployment cannot provision it.
+
+Keep signup and dispatch paused until the [activation prerequisites](deployment.md#public-activation-prerequisites)
+are met. During a controlled staging test, confirm a fresh challenge succeeds through
+`POST /waitlist/signup`. After [Siteverify propagation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/),
+confirm replay is rejected. Keep tokens out of logs. Verification and unsubscribe do not
+require Turnstile.
+
 ## Remaining staging work
 
-- **Turnstile:** a managed widget exists. Confirm whether it is shared before narrowing its
-  hostnames. Supply the site key to Marketing and the secret only to the Waitlist Worker.
-  Verify the exact staging hostname, `waitlist_signup` action and replay rejection.
 - **Mail:** verify sending on `sdr.staleco.com`, controlled recipients and inbound delivery to
   `support@sdr.staleco.com` and `hello@sdr.staleco.com`. Keep the synthetic recipient
   restriction until a controlled mail test is ready.

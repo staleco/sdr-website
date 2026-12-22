@@ -7,13 +7,12 @@ GitHub Environment is required.
 
 ## Setup status
 
-- **Completed:** local branch and target checks, Worker configuration tests, Marketing
-  typecheck and staging build. The initial repository secret and variables were reported
-  created; confirm the additional `DEPLOYMENT_TARGET` variable below.
+- **Completed:** the first manual deployment published Marketing to
+  [the staging site](deployment-cloudflare.md#verify-the-marketing-deployment).
 - **Configured:** a single workflow checks the repository's default branch dynamically.
   The branch supplies the source commit; `DEPLOYMENT_TARGET` selects the destination.
-- **Pending:** publish the workflow to the default branch and verify the first live run,
-  Cloudflare authorization and [staging website](deployment-cloudflare.md#verify-the-marketing-deployment).
+- **Pending:** deploy the updated Marketing build with the public site key. Live challenge
+  checks require the [staging Waitlist Worker](deployment-cloudflare.md#staging-turnstile).
 - **Deferred:** production, other applications and a separate staging-only workflow if
   multiple branches are introduced. A dedicated staging branch is not required today.
 
@@ -29,12 +28,15 @@ and **Variables → New repository variable**. Set these at repository level:
 | `DEPLOYMENT_TARGET` | Variable | `staging` |
 | `VITE_WAITLIST_ORIGIN` | Variable | `https://staging.sdr.staleco.com` |
 | `VITE_WAITLIST_INTAKE` | Variable | `false` |
+| `VITE_TURNSTILE_SITE_KEY` | Variable | Public site key from the existing managed Turnstile widget |
 | `VITE_WAITLIST_ANALYTICS` | Variable | `false` |
 
 Use literal values without surrounding quotes. The origin must match exactly, without a
-trailing slash. Missing intake and analytics flags default to `false`. Keep them off for
-the first deployment. The current workflow does not supply a Turnstile site key or PostHog
-configuration. See the [waitlist controls](deployment.md#waitlist-operating-controls) and
+trailing slash. Missing intake and analytics flags default to `false`. Keep them off while
+preparing staging. The build receives the public site key, but the widget loads only on a
+valid signup attempt with intake enabled. Never put `TURNSTILE_SECRET` in the Marketing
+build. The workflow does not supply PostHog configuration.
+See the [waitlist controls](deployment.md#waitlist-operating-controls) and
 [analytics inputs](deployment.md#waitlist-analytics) before enabling either feature.
 
 Only the publish step receives the Cloudflare token and account ID in this workflow.

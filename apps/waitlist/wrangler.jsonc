@@ -42,8 +42,8 @@
       "vars": {
         "WAITLIST_INTAKE": "false",
         "WAITLIST_DISPATCH": "false",
-        "WAITLIST_ORIGIN": "",
-        "TURNSTILE_HOSTNAMES": "",
+        "WAITLIST_ORIGIN": "https://staging.sdr.staleco.com",
+        "TURNSTILE_HOSTNAMES": "staging.sdr.staleco.com",
         "WAITLIST_FROM": "no-reply@sdr.staleco.com"
       },
       "secrets": { "required": ["TURNSTILE_SECRET"] },

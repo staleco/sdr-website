@@ -18,15 +18,25 @@ function targets(env?: "staging") {
 
 const production = targets();
 const staging = targets("staging");
+const stagingHost = "staging.sdr.staleco.com";
 
 it("assigns the staging custom domain only to the staging marketing Worker", () => {
   expect(staging.marketing.name).toBe("sdr-marketing-staging");
-  expect(staging.marketing.routes).toEqual([
-    { pattern: "staging.sdr.staleco.com", custom_domain: true },
-  ]);
+  expect(staging.marketing.routes).toEqual([{ pattern: stagingHost, custom_domain: true }]);
   for (const worker of [...Object.values(production), ...Object.values(staging)]) {
     expect(worker.route).toBeUndefined();
     if (worker !== staging.marketing) expect(worker.routes ?? []).toEqual([]);
+  }
+});
+
+it("restricts staging signup and Turnstile to the staging Marketing host", () => {
+  expect(staging.waitlist.vars).toMatchObject({
+    WAITLIST_ORIGIN: `https://${stagingHost}`,
+    TURNSTILE_HOSTNAMES: stagingHost,
+  });
+  expect(production.waitlist.vars).toMatchObject({ WAITLIST_ORIGIN: "", TURNSTILE_HOSTNAMES: "" });
+  for (const worker of [staging.waitlist, production.waitlist]) {
+    expect(worker.vars).not.toHaveProperty("TURNSTILE_SECRET");
   }
 });
 
