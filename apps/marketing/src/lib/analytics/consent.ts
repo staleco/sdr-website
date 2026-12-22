@@ -1,6 +1,6 @@
 export type AnalyticsConsent =
   | { readonly state: "granted"; readonly expiresAt: number }
-  | { readonly state: "unknown" | "refused" | "withdrawn" | "expired" };
+  | { readonly state: "unknown" | "refused" | "withdrawn" | "expired" | "unavailable" };
 
 // Browser timers cannot safely represent a delay greater than a signed 32-bit integer.
 const MAX_TIMER_MS = 2_147_483_647;

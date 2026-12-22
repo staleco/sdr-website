@@ -21,6 +21,9 @@
   controls, tables, charts and feedback for reuse as pages are implemented.
 - Built multi-page `apps/marketing` (`/`, `/capabilities`, `/access`) with shared Studio chrome,
   Signal-A asymmetric hairline bands, and `VITE_ACCOUNTS_URL` links to `apps/accounts`.
+- Added `/privacy`, `/terms` and `/cookies` from the [waitlist documents](README.md#legal-copy).
+  Waitlist registration still validates addresses locally without submitting them. Connect email
+  storage, invitations and removal requests before accepting registrations.
 
 ## Phase 3 — Clerk Auth & Account Profile (In Progress)
 
@@ -41,8 +44,11 @@
 - Under [ADR-0008](decisions/0008-posthog-analytics-and-data-policy.md), the isolated
   [marketing foundation](architecture/data-platform.md#marketing-foundation) implements event
   validation, consent gating and cancellable dispatch with a synthetic sender in tests.
-- Add the privacy notice and consent controls before connecting the marketing routes to PostHog.
-  Finalize backend activity metrics and the dashboard consent and event contracts, then validate
+- Keep the 90-day analytics preference store and controls isolated during the waitlist.
+  Complete the [launch policy review](setup/deployment.md#legal-publication), publish the four
+  launch documents and connect the consent controls before activating analytics.
+- Connect the marketing routes to PostHog after those activation prerequisites. Finalize
+  backend activity metrics and the dashboard consent and event contracts, then validate
   authenticated analytics, interface flags and experiments with synthetic data.
 
 ## Phase 5 — Production Hardening (Planned)

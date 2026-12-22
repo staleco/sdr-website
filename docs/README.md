@@ -12,6 +12,21 @@ worked example of justifying a design choice using data structures and algorithm
 - [BFF API Reference](architecture/bff-api.md) — `apps/dashboard` and `apps/admin` same-origin `/api/*` contracts, Clerk session rules, error envelopes
 - [Design System](architecture/design-system.md) — shared Figma tokens, typography, brand assets and React components for both themes
 
+## Legal copy
+
+| Policy | Waitlist website | Launch review |
+| --- | --- | --- |
+| Privacy | [Privacy Policy](legal/waitlist/privacy-policy.md) | [Privacy Policy](legal/launch/privacy-policy.md) |
+| Terms | [Terms of Service](legal/waitlist/terms-of-service.md) | [Terms of Service](legal/launch/terms-of-service.md) |
+| Cookies | [Cookie Policy](legal/waitlist/cookie-policy.md) | [Cookie Policy](legal/launch/cookie-policy.md) |
+| Acceptable use | Covered by the waitlist terms | [Acceptable Use Policy](legal/launch/acceptable-use-policy.md) |
+
+The marketing routes import only the waitlist files at build time. Edit the Markdown directly:
+use one `#` title, one summary paragraph, then unique `##` headings and plain paragraphs
+separated by blank lines. The [reader](../apps/marketing/src/components/LegalDocument.tsx)
+renders text, not HTML or inline Markdown. See the [publication checks](setup/deployment.md#legal-publication)
+before switching documents.
+
 ## Systems (`docs/systems/`)
 
 - [System Design Records (SDRs)](systems/README.md) — how each system works and why its design fits its workload and constraints

@@ -1,9 +1,10 @@
 # SDR Data Platform and Policy
 
 **Architecture accepted in [ADR-0008](../decisions/0008-posthog-analytics-and-data-policy.md).**
-The [marketing foundation](#marketing-foundation) runs in isolation with synthetic tests.
-Application integration and production activation are pending. This is an engineering guide,
-not a public privacy notice.
+The [waitlist website](../legal/waitlist/privacy-policy.md) does not mount analytics controls,
+read analytics preferences or send analytics events. The [marketing foundation](#marketing-foundation)
+and [launch policies](../README.md#legal-copy) are separate from the public site.
+This is an engineering guide, not a public privacy notice.
 
 ## What counts as active use?
 
@@ -88,7 +89,18 @@ access is needed to use it with a test sender.
   `setConsent`. A grant requires a future `expiresAt` in Unix milliseconds. The controller
   creates `session_id` on the first eligible action and supplies `source`, `schema_version`
   and `occurred_at` (UTC ISO timestamp). Withdrawal, expiry and `dispose()` clear the session
-  and abort pending sends. The consent UI and preference lifetime remain to be defined.
+  and abort pending sends. The controller remains disconnected from the marketing routes.
+- The isolated [preference store](../../apps/marketing/src/lib/analytics/preferences.ts) saves
+  only `state`, `policyVersion` and `expiresAt` under `sdr.marketing.analytics.consent.v1` in
+  `localStorage`. Grants, refusals and withdrawals expire after 90 days. Bump the policy version
+  for material changes. Reject older or malformed records and out-of-range expiries. When
+  restoring a grant, test writability with a transient empty probe rather than rewriting the grant.
+- A failed save returns `unavailable`, attempts to clear any old grant and keeps the current
+  store off until a successful choice. If a browser blocks both writing and removing a prior
+  grant, a durable withdrawal is impossible until the visitor retries or clears site data.
+  The isolated [controls](../../apps/marketing/src/components/AnalyticsConsent.tsx) report this
+  failure. At launch, connect all changes (including expiry and withdrawals in another tab)
+  to the controller across routes, and verify cancellation before enabling a sender.
 - A sender must honor the supplied `AbortSignal` and check it after asynchronous initialization.
   Each send has a five-second deadline. A skipped, cancelled or failed action is never retried
   or queued. Cancellation cannot recall an event a receiver already accepted.

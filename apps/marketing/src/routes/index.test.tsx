@@ -98,6 +98,9 @@ describe("MarketingHomePage", () => {
 
     const signInLinks = screen.getAllByRole("link", { name: /^SIGN IN$/i });
     expect(signInLinks[0]).toHaveAttribute("href", "http://localhost:5174/sign-in");
+    expect(screen.getByRole("link", { name: "PRIVACY" })).toHaveAttribute("href", "/privacy");
+    expect(screen.getByRole("link", { name: "TERMS" })).toHaveAttribute("href", "/terms");
+    expect(screen.getByRole("link", { name: "COOKIES" })).toHaveAttribute("href", "/cookies");
   });
 
   it("keeps the longer tablet headline and compact navigation at 768px", async () => {

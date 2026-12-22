@@ -57,6 +57,9 @@ describe("standalone marketing components", () => {
       onSubmit: vi.fn(),
     };
     const { rerender } = render(<SiteFooter {...props} status="idle" />);
+    expect(screen.getByRole("link", { name: "PRIVACY" })).toHaveAttribute("href", "/privacy");
+    expect(screen.getByRole("link", { name: "TERMS" })).toHaveAttribute("href", "/terms");
+    expect(screen.getByRole("link", { name: "COOKIES" })).toHaveAttribute("href", "/cookies");
     const input = screen.getByRole("textbox", { name: "Email address" });
     expect(input).toHaveAttribute("placeholder", "YOU@EXAMPLE.COM");
     fireEvent.click(screen.getByRole("button", { name: "Join Waitlist" }));

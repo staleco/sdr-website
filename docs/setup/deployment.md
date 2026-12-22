@@ -9,6 +9,22 @@ All four apps deploy to **Cloudflare Workers** using Workers Static Assets (no P
 - Public build-time variable: `VITE_ACCOUNTS_URL` (defaults to `http://localhost:5174`).
 - Requires no Clerk keys or Worker secrets.
 
+### Legal publication
+
+The [waitlist policies](../README.md#legal-copy) are compiled into `/privacy`, `/terms` and
+`/cookies`. Rebuild marketing after a copy change. Confirm the operator’s legal identity,
+contact address, applicable jurisdictions, effective dates, providers and retention practices
+before publication. Verify that waitlist emails accept replies and that removal requests reach a
+monitored inbox. The form currently validates locally and does not save or send an address.
+
+The launch files are independent drafts outside the website bundle. Before public account signup,
+check the actual Clerk registration fields, identity providers, cookies and session lifetimes.
+Confirm the privacy, support and abuse reporting channels, key handling, data locations,
+international transfers, retention and deletion schedules. Replace the waitlist imports with
+the reviewed launch documents, add `/acceptable-use` and link the appropriate policies from
+Accounts. Verify the [analytics activation checks](../architecture/data-platform.md#activation-and-future-expansion)
+separately. Publishing a document does not activate analytics.
+
 ## `apps/accounts` (`sdr-accounts`, `accounts.<domain>`)
 
 - Config: [`apps/accounts/wrangler.jsonc`](../../apps/accounts/wrangler.jsonc)
@@ -19,7 +35,8 @@ All four apps deploy to **Cloudflare Workers** using Workers Static Assets (no P
   - `VITE_DASHBOARD_URL` (default post-auth destination and allowlisted redirect origin)
   - `VITE_ADMIN_URL` (optional additional allowlisted redirect origin for internal admins)
   - `VITE_MARKETING_URL` (destination of the SDR logo and wordmark; defaults to `http://localhost:5173` in development)
-  - `VITE_PRIVACY_URL` and `VITE_TERMS_URL` (optional footer links)
+  - `VITE_PRIVACY_URL` and `VITE_TERMS_URL` (optional footer links; use the marketing `/privacy`
+    and `/terms` URLs only when their policies cover account registration)
 - Set the public links to absolute HTTP(S) URLs without embedded credentials. Production builds
   omit missing or invalid links. These links do not authorize post-login redirects.
 - **Clerk DNS note:** Clerk's hosted Account Portal defaults to `accounts.<domain>`. Disable Clerk's

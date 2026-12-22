@@ -10,7 +10,7 @@ describe("analytics consent", () => {
     vi.useRealTimers();
   });
 
-  it.each(["unknown", "refused", "expired", "withdrawn"] as const)(
+  it.each(["unknown", "refused", "expired", "withdrawn", "unavailable"] as const)(
     "denies by default and revokes active work when %s",
     (state) => {
       const gate = createConsentGate();

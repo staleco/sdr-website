@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 
 export interface MarketingLinkProps {
-  readonly to: "/" | "/capabilities";
+  readonly to: "/" | "/capabilities" | "/privacy" | "/terms" | "/cookies";
   readonly hash?: string;
   readonly className?: string;
   readonly children: ReactNode;

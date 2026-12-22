@@ -118,6 +118,15 @@ export function SiteFooter({ signInHref, Link = MarketingLink, ...waitlist }: Si
               <Link to="/capabilities" className={styles.navLink}>
                 DOCS ↗
               </Link>
+              <Link to="/privacy" className={styles.navLink}>
+                PRIVACY
+              </Link>
+              <Link to="/terms" className={styles.navLink}>
+                TERMS
+              </Link>
+              <Link to="/cookies" className={styles.navLink}>
+                COOKIES
+              </Link>
               <a href={signInHref} className={styles.navLink}>
                 SIGN IN
               </a>
