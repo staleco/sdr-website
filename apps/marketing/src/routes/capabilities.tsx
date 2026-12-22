@@ -9,6 +9,7 @@ export const Route = createFileRoute("/capabilities")({
 });
 
 export function CapabilitiesPage() {
+  const signInHref = buildAccountsHref("/sign-in");
   return (
     <>
       <section className={styles.headerBand}>
@@ -95,11 +96,13 @@ sdr get binary-search --lang go --json`}</pre>
             <pre className={styles.codeBlock}>SDR_API_KEY=sdr_dev_key_1 sdr-mcp --stdio</pre>
           </Card>
 
-          <div>
-            <LinkButton variant="primary" href={buildAccountsHref("/sign-in")}>
-              Sign in to Mint Scoped Keys →
-            </LinkButton>
-          </div>
+          {signInHref && (
+            <div>
+              <LinkButton variant="primary" href={signInHref}>
+                Sign in to Mint Scoped Keys →
+              </LinkButton>
+            </div>
+          )}
         </div>
       </SignalBand>
     </>

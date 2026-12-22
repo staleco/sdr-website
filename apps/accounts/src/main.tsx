@@ -30,7 +30,7 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    {publishableKey ? (
+    {publishableKey && dashboardUrl ? (
       <ClerkProvider
         publishableKey={publishableKey}
         signInUrl="/sign-in"

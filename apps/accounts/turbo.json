@@ -1,0 +1,15 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "env": [
+        "VITE_CLERK_PUBLISHABLE_KEY",
+        "VITE_DASHBOARD_URL",
+        "VITE_ADMIN_URL",
+        "VITE_MARKETING_URL",
+        "VITE_PRIVACY_URL",
+        "VITE_TERMS_URL"
+      ]
+    }
+  }
+}

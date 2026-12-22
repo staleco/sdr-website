@@ -1,11 +1,52 @@
-import { describe, expect, it } from "vitest";
-import { allowedRedirectOrigins, resolveDashboardUrl, resolveSafeRedirectUrl } from "./redirect";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  allowedRedirectOrigins,
+  publicLinks,
+  resolveDashboardUrl,
+  resolveSafeRedirectUrl,
+} from "./redirect";
 
 describe("resolveSafeRedirectUrl", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
   const config = {
     dashboardUrl: "https://dashboard.sdr.example",
     adminUrl: "https://admin.sdr.example",
   };
+
+  it("limits localhost defaults to development and fails closed without a deployed dashboard", () => {
+    vi.stubEnv("VITE_DASHBOARD_URL", undefined);
+    vi.stubEnv("VITE_ADMIN_URL", config.adminUrl);
+    expect(resolveDashboardUrl()).toBe("http://localhost:5175");
+    vi.stubEnv("DEV", false);
+    for (const url of [
+      undefined,
+      "http://dashboard.example",
+      "https://localhost",
+      "https://127.0.0.1",
+      "https://[::1]",
+    ]) {
+      vi.stubEnv("VITE_DASHBOARD_URL", url);
+      expect(resolveDashboardUrl()).toBeUndefined();
+      expect(allowedRedirectOrigins()).toEqual([]);
+      expect(resolveSafeRedirectUrl(config.adminUrl)).toBeUndefined();
+    }
+  });
+
+  it("keeps redirects within the configured deployment", () => {
+    vi.stubEnv("DEV", false);
+    vi.stubEnv("VITE_MARKETING_URL", "http://localhost:5173");
+    expect(publicLinks().marketing).toBeUndefined();
+    expect(allowedRedirectOrigins({ ...config, adminUrl: "https://admin.localhost" })).toEqual([
+      config.dashboardUrl,
+    ]);
+    expect(resolveSafeRedirectUrl("https://admin.staging.example/waitlist", config)).toBe(
+      config.dashboardUrl,
+    );
+    expect(resolveSafeRedirectUrl(`${config.adminUrl}/waitlist`, config)).toBe(
+      `${config.adminUrl}/waitlist`,
+    );
+  });
 
   it("defaults to the configured dashboard URL when no redirect is supplied", () => {
     expect(resolveSafeRedirectUrl(undefined, config)).toBe("https://dashboard.sdr.example");

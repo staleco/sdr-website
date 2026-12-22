@@ -3,12 +3,35 @@
   "name": "sdr-admin",
   "main": "./src/worker/index.ts",
   "compatibility_date": "2026-01-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false,
+    "redact_query_string": true,
+    "logs": { "enabled": false, "invocation_logs": false },
+    "traces": { "enabled": false }
+  },
   "assets": {
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
+  "secrets": { "required": ["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY", "ADMIN_USER_IDS"] },
   "services": [
     { "binding": "WAITLIST_ADMIN", "service": "sdr-waitlist", "entrypoint": "WaitlistAdmin" }
-  ]
+  ],
+  "env": {
+    "staging": {
+      "name": "sdr-admin-staging",
+      "routes": [],
+      "secrets": { "required": ["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY", "ADMIN_USER_IDS"] },
+      "services": [
+        {
+          "binding": "WAITLIST_ADMIN",
+          "service": "sdr-waitlist-staging",
+          "entrypoint": "WaitlistAdmin"
+        }
+      ]
+    }
+  }
   // Add SDR_API separately for account operations when available.
 }

@@ -104,6 +104,15 @@ describe("MarketingHomePage", () => {
     expect(screen.getByRole("link", { name: "COOKIES" })).toHaveAttribute("href", "/cookies");
   });
 
+  it("keeps signup available without rendering unconfigured sign-in links", async () => {
+    vi.stubEnv("DEV", false);
+    vi.stubEnv("VITE_ACCOUNTS_URL", undefined);
+    renderMarketingShell();
+    expect(await screen.findByRole("textbox", { name: "Email address" })).toBeEnabled();
+    expect(screen.queryByText(/^SIGN IN$/i)).toBeNull();
+    expect(screen.getByRole("link", { name: "PRIVACY" })).toHaveAttribute("href", "/privacy");
+  });
+
   it("keeps the longer tablet headline and compact navigation at 768px", async () => {
     mockViewport(768);
     renderMarketingShell();

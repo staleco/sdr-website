@@ -59,7 +59,7 @@ function useWaitlist() {
   return { email, status, setEmail, setStatus, submit, challenge };
 }
 
-function WaitlistFooter({ signInHref }: { signInHref: string }) {
+function WaitlistFooter({ signInHref }: Pick<SiteFooterProps, "signInHref">) {
   const { email, status, setEmail, setStatus, submit, challenge } = useWaitlist();
   return (
     <SiteFooter

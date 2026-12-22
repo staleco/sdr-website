@@ -74,9 +74,9 @@ describe("waitlist removal", () => {
   it.each(["", "#bad", `#${token}0`])("handles an invalid link (%#)", async (hash) => {
     await openLink(hash);
     expect(screen.getByText(/open the original unsubscribe link/i)).toBeVisible();
-    expect(screen.getByRole("link", { name: "support@sdr.stale.com" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "support@sdr.staleco.com" })).toHaveAttribute(
       "href",
-      "mailto:support@sdr.stale.com",
+      "mailto:support@sdr.staleco.com",
     );
     expect(screen.queryByRole("button", { name: "Unsubscribe" })).toBeNull();
     expect(receive).not.toHaveBeenCalled();

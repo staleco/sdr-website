@@ -1,0 +1,9 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "env": ["CLOUDFLARE_ENV", "VITE_CLERK_PUBLISHABLE_KEY", "VITE_ACCOUNTS_URL"],
+      "outputs": ["dist/**", "!dist/**/.dev.vars", ".wrangler/deploy/config.json"]
+    }
+  }
+}

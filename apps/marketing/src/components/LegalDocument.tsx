@@ -30,7 +30,7 @@ function readDocument(source: string) {
 }
 
 function paragraphText(text: string) {
-  return text.split(/\b((?:support|hello)@sdr\.stale\.com)\b/g).map((part, index) =>
+  return text.split(/\b((?:support|hello)@sdr\.staleco\.com)\b/g).map((part, index) =>
     index % 2 === 0 ? (
       part
     ) : (

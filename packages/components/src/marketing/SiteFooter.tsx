@@ -5,7 +5,7 @@ import styles from "./SiteFooter.module.css";
 import { SiteFooterMarquee } from "./SiteFooterMarquee";
 
 export interface SiteFooterProps extends NavigationProps {
-  readonly signInHref: string;
+  readonly signInHref?: string;
   readonly email: string;
   readonly status:
     | "idle"
@@ -151,9 +151,11 @@ export function SiteFooter({
               <Link to="/cookies" className={styles.navLink}>
                 COOKIES
               </Link>
-              <a href={signInHref} className={styles.navLink}>
-                SIGN IN
-              </a>
+              {signInHref && (
+                <a href={signInHref} className={styles.navLink}>
+                  SIGN IN
+                </a>
+              )}
             </div>
           </nav>
 

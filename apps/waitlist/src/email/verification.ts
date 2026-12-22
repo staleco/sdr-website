@@ -7,7 +7,7 @@ const introductions = {
   invite:
     "Stale Co. invites you to join the SDR waitlist. Confirm your email to hear when SDR becomes available.",
 };
-const help = "support@sdr.stale.com";
+const help = "support@sdr.staleco.com";
 export function verification(
   origin: string,
   token: string,

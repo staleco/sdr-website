@@ -5,7 +5,6 @@ import react from "@vitejs/plugin-react";
 import { type PluginOption, defineConfig } from "vite";
 
 const BFF_ENV_KEYS = ["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY", "ADMIN_USER_IDS"] as const;
-const REQUIRED_BFF_ENV_KEYS = ["CLERK_SECRET_KEY", "ADMIN_USER_IDS"] as const;
 
 /**
  * `workerd` cannot run on older macOS releases, so dev falls back to serving the same Hono Worker
@@ -20,12 +19,33 @@ function devBff(): PluginOption {
     label: "sdr-admin-bff",
     entry: "./scripts/node-admin.ts",
     envKeys: BFF_ENV_KEYS,
-    requiredEnvKeys: REQUIRED_BFF_ENV_KEYS,
     reason: selection.reason,
   });
 }
 
-export default defineConfig(({ command }) => ({
+// The plugin flattens the binding into dist at build time. A deploy flag cannot retarget it.
+function buildBff(mode: string) {
+  if (mode !== "production" && mode !== "staging") {
+    throw new Error("Admin builds require production or staging mode.");
+  }
+  return cloudflare({
+    config(config) {
+      const suffix = mode === "staging" ? "-staging" : "";
+      const binding = config.services?.find((service) => service.binding === "WAITLIST_ADMIN");
+      if (
+        config.name !== `sdr-admin${suffix}` ||
+        binding?.service !== `sdr-waitlist${suffix}` ||
+        binding.entrypoint !== "WaitlistAdmin"
+      ) {
+        throw new Error(
+          "Admin build target mismatch. Pair --mode staging with CLOUDFLARE_ENV=staging.",
+        );
+      }
+    },
+  });
+}
+
+export default defineConfig(({ command, mode }) => ({
   envDir: "../..",
   server: {
     fs: {
@@ -39,6 +59,6 @@ export default defineConfig(({ command }) => ({
       routeFileIgnorePattern: "\\.(test|spec)\\.(ts|tsx)$|\\.module\\.css$",
     }),
     react(),
-    command === "serve" ? devBff() : cloudflare(),
+    command === "serve" ? devBff() : buildBff(mode),
   ],
 }));

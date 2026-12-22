@@ -19,7 +19,7 @@ type MailConfig = Partial<Pick<Env, "WAITLIST_MAIL" | "WAITLIST_FROM" | "WAITLIS
 
 export function workerDelivery(config: MailConfig): Delivery | undefined {
   const { WAITLIST_MAIL: mail, WAITLIST_ORIGIN: origin, WAITLIST_FROM: from } = config;
-  if (typeof mail?.send !== "function" || from !== "no-reply@sdr.stale.com") return;
+  if (typeof mail?.send !== "function" || from !== "no-reply@sdr.staleco.com") return;
   if (!origin || !marketingHost(origin)) return;
   return {
     origin,

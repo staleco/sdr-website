@@ -62,4 +62,4 @@ Use your browser’s privacy settings to view, block or delete cookies and local
 site. Blocking storage can prevent the site from remembering your theme or cause a security check
 to repeat. Clearing site data does not remove your email address from the waitlist. To leave the
 list, follow the unsubscribe link in your welcome email and confirm removal. For help, contact
-support@sdr.stale.com without sharing your private link.
+support@sdr.staleco.com without sharing your private link.

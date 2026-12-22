@@ -1,7 +1,7 @@
 # Deployment Guide (Cloudflare Workers)
 
 The four browser apps use **Cloudflare Workers Static Assets**. The standalone waitlist Worker
-has no static assets or public route.
+has no static assets. [Staging](#waitlist-staging) and production start without public routes.
 
 ## Local commands
 
@@ -35,11 +35,92 @@ uvx --from commitizen cz bump --dry-run                      # Preview SemVer bu
 
 Using `uvx --from commitizen cz` avoids collisions with any global Node `cz` binary on `PATH`.
 
+## Waitlist staging
+
+Use the `staging` environment in each workspace's `wrangler.jsonc`. Top-level configuration
+keeps the existing production names. The targets below are repository configuration; confirm
+the Cloudflare account, zone and deployed resources separately before publishing.
+
+| Workspace root | Staging Worker | Production Worker |
+| --- | --- | --- |
+| [`apps/waitlist`](../../apps/waitlist/wrangler.jsonc) | `sdr-waitlist-staging` | `sdr-waitlist` |
+| [`apps/marketing`](../../apps/marketing/wrangler.jsonc) | `sdr-marketing-staging` | `sdr-marketing` |
+| [`apps/accounts`](../../apps/accounts/wrangler.jsonc) | `sdr-accounts-staging` | `sdr-accounts` |
+| [`apps/admin`](../../apps/admin/wrangler.jsonc) | `sdr-admin-staging` | `sdr-admin` |
+
+### Build and select a target
+
+Run from the repository root with the public inputs for **one environment** supplied to the
+build process. Use a clean build environment: Vite also reads local files, and Turbo hashes
+the declared process variables, not the contents of ignored files. These commands only
+build and check configuration:
+
+```bash
+pnpm --filter @staleco/sdr-waitlist exec vitest run scripts/environments.test.ts
+CLOUDFLARE_ENV=staging pnpm build --filter=@staleco/sdr-admin --filter=@staleco/sdr-accounts --filter=@staleco/sdr-marketing --filter=@staleco/sdr-waitlist --concurrency=1 -- --mode staging
+```
+
+- **Admin:** pair `CLOUDFLARE_ENV=staging` with Vite `--mode staging`. The Cloudflare Vite
+  plugin resolves bindings during the build. The build rejects a mismatched Worker or RPC
+  target. Check `apps/admin/dist/sdr_admin/wrangler.json` before deploying the generated
+  configuration. A deploy flag cannot change the build's target.
+- **Marketing and Accounts:** Vite mode selects browser inputs. Select `--env staging` with
+  Wrangler when publishing each workspace's static `dist` output.
+- **Waitlist:** Wrangler uses `src/index.ts` and the source configuration. Select `--env staging`
+  for staging operations including D1 migrations. The Vite build alone selects no database.
+- **Production:** rebuild from the same reviewed revision in a separate job with production
+  inputs, default Vite mode and `CLOUDFLARE_ENV` unset. Use Wrangler's top-level configuration
+  (`--env ""` for source configs). Both targets write to the same workspace output paths.
+
+### GitHub and Workers Builds
+
+After provisioning and approval, connect the same repository separately to each staging
+Worker. Use the [workspace roots above](#waitlist-staging), Node `24.20.0` and the repository's
+`pnpm` pin. Verify the install uses the workspace lockfile. Set each staging Worker's
+deployment branch to the reviewed staging branch. Disable preview triggers and keep production
+publication separate until acceptance. Use these [Workers Builds settings](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/):
+
+| Staging Worker | Build command | Deploy command (publishes) |
+| --- | --- | --- |
+| `sdr-waitlist-staging` | `pnpm build --mode staging` | `pnpm exec wrangler deploy --env staging` |
+| `sdr-marketing-staging` | `pnpm build --mode staging` | `pnpm --dir ../waitlist exec wrangler deploy --cwd ../marketing --env staging` |
+| `sdr-accounts-staging` | `pnpm build --mode staging` | `pnpm exec wrangler deploy --env staging` |
+| `sdr-admin-staging` | `CLOUDFLARE_ENV=staging pnpm build --mode staging` | `pnpm exec wrangler deploy --config dist/sdr_admin/wrangler.json` |
+
+Marketing uses the installed waitlist Wrangler CLI with the Marketing working directory.
+Watch each app, shared packages, the lockfile, root configuration and marketing's waitlist
+policy sources. Supply only public app inputs to builds. Configure Worker secrets separately
+at runtime. The Admin Vite plugin can copy local secrets into a preview `.dev.vars` file;
+exclude it from artifacts and use clean checkouts for deployment.
+
+### Provision and verify staging
+
+1. Confirm distinct HTTPS hostnames and create a separate staging D1 database. Replace only
+   the staging placeholder, verify the rate-limit namespace is unused and apply migrations
+   `0001` through `0004` in order. Check the selected database name and ID before each operation.
+2. Supply staging-only Turnstile settings, a separate Clerk instance and Admin secrets. Use
+   the same staging Clerk instance for Accounts and Admin. Configure the Accounts dashboard
+   destination and Admin return origin for staging. Never use production as a redirect fallback.
+3. Keep intake and dispatch off. Check the sender domain independently of the marketing domain.
+   The staging binding permits only a synthetic `.test` recipient. Before a live mail check,
+   substitute a controlled recipient allowlist in the private deployment configuration. Keep
+   real recipient addresses out of Git and logs. Verify both the sender and recipient restrictions.
+4. Provision the waitlist Worker before Admin. Configure Cloudflare Access for the entire Admin
+   host before adding its route. Use a separate Access policy for staging. Set explicit staging
+   routes for the browser apps and the marketing host's `/waitlist/*` prefix; the empty staging
+   route lists prevent inheritance. Keep `workers.dev` and preview URLs disabled. Protect the
+   staging site from public submissions during testing.
+5. Check Access denial, then check `401` without Clerk, `403` for a non-admin and successful
+   Admin search through `sdr-waitlist-staging` with an authorized session. Confirm isolation
+   using synthetic entries. Complete the [activation checks](#public-activation-prerequisites)
+   and rehearse [pause and recovery](#pause-recovery-and-rollback) before approving production.
+
 ## `apps/marketing` (`sdr-marketing`, `<domain>`)
 
 - Config: [`apps/marketing/wrangler.jsonc`](../../apps/marketing/wrangler.jsonc)
 - Serves static Vite output (`./dist`) with SPA fallback (`not_found_handling: "single-page-application"`).
-- Public build-time variable: `VITE_ACCOUNTS_URL` (defaults to `http://localhost:5174`).
+- `VITE_ACCOUNTS_URL` defaults to `http://localhost:5174` only in development. Deployed builds
+  omit Accounts links without a valid HTTPS destination. Waitlist signup works independently.
 - Configure [public waitlist inputs](#waitlist-operating-controls) at build time.
 - Requires no Clerk keys or Worker secrets.
 
@@ -74,7 +155,8 @@ The [waitlist policies](../README.md#legal-copy) are compiled into `/privacy`, `
 contact address, applicable jurisdictions, effective dates, providers and retention practices
 before publication. Waitlist receipts are outbound only. Verify that the website and policies
 direct removal requests to the unsubscribe link or a separate monitored contact rather than
-asking visitors to reply. The public form does not transmit addresses.
+asking visitors to reply. With intake enabled, the form sends addresses only to the
+same-origin waitlist endpoint.
 
 The launch files are independent drafts outside the website bundle. Before public account signup,
 check the actual Clerk registration fields, identity providers, cookies and session lifetimes.
@@ -170,8 +252,8 @@ invalidates the entry's links. Public signup works without starting Admin or Acc
 ### Waitlist operating controls
 
 The [checked-in Worker](../../apps/waitlist/wrangler.jsonc) has no public route, disables
-`workers.dev` and preview URLs, and defaults to **intake off, dispatch off**. Its zero D1 ID
-is a placeholder. The Node server uses its own loopback policy and preview mailbox.
+`workers.dev` and preview URLs, and defaults to **intake off, dispatch off**. Both D1 IDs
+are placeholders. The Node server uses its own loopback policy and preview mailbox.
 
 | Where | Setting | Effect |
 | --- | --- | --- |
@@ -206,10 +288,10 @@ configuration and pause behavior with SQLite and simulated providers.
    as a limiter key, falling back to one shared key if absent. Keep request bodies, addresses,
    link credentials and IPs out of logs. Check platform logging and retention independently.
 3. Confirm Cloudflare Email Sending eligibility for external recipients and verify the sending
-   domain `sdr.stale.com` and its DNS records. Check that `WAITLIST_MAIL` allows only the
-   `WAITLIST_FROM` address, `no-reply@sdr.stale.com`. Check provider retention,
+   domain `sdr.staleco.com` and its DNS records. Check that `WAITLIST_MAIL` allows only the
+   `WAITLIST_FROM` address, `no-reply@sdr.staleco.com`. Check provider retention,
    suppression and link rewriting. Keep tracking disabled. In a separate environment, verify
-   the sender `Stale Co. <no-reply@sdr.stale.com>`, the absence of a `Reply-To` header and
+   the sender `Stale Co. <no-reply@sdr.staleco.com>`, the absence of a `Reply-To` header and
    the automated email notice in HTML and plain text. Check inline images, light and dark
    layouts, blocked images and intact link fragments in real desktop and mobile mail clients.
    Test removal and delivery failures.
@@ -232,7 +314,7 @@ configuration and pause behavior with SQLite and simulated providers.
    concurrent confirmation and cleanup of unconfirmed requests. Opening a link must not enroll
    anyone. Test both public signup and optional invitations to join. Only confirmed members
    receive welcome emails.
-7. Assign an owner to `support@sdr.stale.com` and verify inbound delivery and handling of
+7. Assign an owner to `support@sdr.staleco.com` and verify inbound delivery and handling of
    verification and removal requests. Check the [contact addresses](../decisions/0012-waitlist-email-verification.md#contact-addresses)
    in error screens and waitlist policies. Confirm that no automated email sets `Reply-To`.
 
@@ -264,13 +346,14 @@ host with `pnpm --filter @staleco/sdr-waitlist exec wrangler types --include-run
 - Dedicated Clerk Sign-In / Sign-Up SPA (no BFF Worker or `SDR_API` Service Binding).
 - Public build-time variables:
   - `VITE_CLERK_PUBLISHABLE_KEY`
-  - `VITE_DASHBOARD_URL` (default post-auth destination and allowlisted redirect origin)
+  - `VITE_DASHBOARD_URL` (required outside development; default post-auth destination and allowlisted redirect origin)
   - `VITE_ADMIN_URL` (optional additional allowlisted redirect origin for internal admins)
   - `VITE_MARKETING_URL` (destination of the SDR logo and wordmark; defaults to `http://localhost:5173` in development)
   - `VITE_PRIVACY_URL` and `VITE_TERMS_URL` (optional footer links; use the marketing `/privacy`
     and `/terms` URLs only when their policies cover account registration)
-- Set the public links to absolute HTTP(S) URLs without embedded credentials. Production builds
-  omit missing or invalid links. These links do not authorize post-login redirects.
+- Use HTTPS DNS names without embedded credentials for deployed links. Missing or invalid
+  dashboard configuration disables sign-in. Invalid optional links are omitted. Marketing
+  and legal links do not authorize post-login redirects.
 - **Clerk DNS note:** Clerk's hosted Account Portal defaults to `accounts.<domain>`. Disable Clerk's
   hosted Account Portal when deploying `apps/accounts` to `accounts.<domain>` (or deploy to
   `auth.<domain>`).
@@ -301,14 +384,16 @@ host with `pnpm --filter @staleco/sdr-waitlist exec wrangler types --include-run
   in addition to server-side Clerk session and admin privilege checks in the BFF.
 - **Public build-time variables (browser):**
   - `VITE_CLERK_PUBLISHABLE_KEY`
-  - `VITE_ACCOUNTS_URL`
-- **Worker secrets (never prefix with `VITE_`):**
-  - `CLERK_SECRET_KEY`
-  - `CLERK_PUBLISHABLE_KEY` (optional)
+  - `VITE_ACCOUNTS_URL` (required HTTPS Accounts destination outside development)
+- **Required Worker bindings** (configure separately from the browser build):
+  - `CLERK_SECRET_KEY` — private Clerk instance secret
+  - `CLERK_PUBLISHABLE_KEY` — same publishable key as the browser, required by
+    `authenticateRequest` for session verification
   - `ADMIN_USER_IDS` — comma-separated allowlist of authorized Clerk admin user IDs.
 - **Service Bindings:** `WAITLIST_ADMIN` targets the `WaitlistAdmin` named entrypoint on
-  `sdr-waitlist`. Limit this capability to the admin BFF. Apply migrations and make that
-  entrypoint available before enabling Admin. Verify Access, `401`/`403`, same-origin POSTs,
+  `sdr-waitlist` or `sdr-waitlist-staging` for [staging](#waitlist-staging). Limit this capability
+  to the admin BFF. Apply migrations and make that entrypoint available before enabling Admin.
+  Verify Access, `401`/`403`, same-origin POSTs,
   audit cleanup and the [waitlist operations](../architecture/bff-api.md#waitlist-management)
   with synthetic data. Keep invocation logging, request body capture and tracing disabled.
   Add `SDR_API` separately for future account operations.
@@ -316,7 +401,8 @@ host with `pnpm --filter @staleco/sdr-waitlist exec wrangler types --include-run
 ## Rollback
 
 Deployments are developer-owned (`wrangler deploy`). Roll back faulty releases with
-`wrangler rollback` for the affected Worker (`sdr-marketing`, `sdr-waitlist`, `sdr-accounts`,
-`sdr-dashboard` or `sdr-admin`). Follow the [waitlist pause procedure](#pause-recovery-and-rollback)
-first. Rolling back Worker code does not undo D1 migrations or remove registrations.
-Check schema compatibility and deployed settings before reopening.
+`wrangler rollback` for the affected Worker. Confirm the exact Worker name and previous version
+in the [matching environment](#waitlist-staging) first. Follow the
+[waitlist pause procedure](#pause-recovery-and-rollback). Rolling back Worker code does not
+undo D1 migrations or remove registrations. Check schema compatibility, RPC target, routes,
+intake and dispatch settings before reopening.

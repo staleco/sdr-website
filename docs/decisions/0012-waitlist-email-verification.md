@@ -51,9 +51,9 @@ invitation status and unsubscribe links without sending retroactive verification
 
 | Address | Purpose |
 | --- | --- |
-| `support@sdr.stale.com` | Technical errors, verification problems and unsubscribe assistance. |
-| `hello@sdr.stale.com` | General enquiries. |
-| `no-reply@sdr.stale.com` | Automated verification and welcome emails only. Omit `Reply-To` and include the no-reply notice. |
+| `support@sdr.staleco.com` | Technical errors, verification problems and unsubscribe assistance. |
+| `hello@sdr.staleco.com` | General enquiries. |
+| `no-reply@sdr.staleco.com` | Automated verification and welcome emails only. Omit `Reply-To` and include the no-reply notice. |
 
 Direct people who cannot use a link to support. Never ask them to forward a private link or
 token. Verify mailbox access before acting on a manual removal request.

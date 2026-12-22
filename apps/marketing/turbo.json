@@ -3,6 +3,7 @@
   "tasks": {
     "build": {
       "env": [
+        "VITE_ACCOUNTS_URL",
         "VITE_WAITLIST_INTAKE",
         "VITE_WAITLIST_ORIGIN",
         "VITE_TURNSTILE_SITE_KEY",

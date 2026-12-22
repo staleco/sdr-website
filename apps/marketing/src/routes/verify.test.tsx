@@ -142,7 +142,7 @@ describe("email confirmation", () => {
     fireEvent.click(confirm());
     for (let i = 0; i < 3; i++) {
       const retry = await screen.findByRole("button", { name: "Try again" });
-      expect(screen.getByRole("alert")).toHaveTextContent("support@sdr.stale.com");
+      expect(screen.getByRole("alert")).toHaveTextContent("support@sdr.staleco.com");
       fireEvent.click(retry);
     }
     expect(await screen.findByRole("heading", { name: "Already on the waitlist." })).toBeVisible();

@@ -7,7 +7,7 @@ import { MarketingLink, type NavigationProps } from "./MarketingLink";
 import styles from "./SiteHeader.module.css";
 
 export interface SiteHeaderProps extends NavigationProps {
-  readonly signInHref: string;
+  readonly signInHref?: string;
 }
 
 const sections = [
@@ -54,11 +54,13 @@ function DrawerLinks({
           <span className={styles.drawerIndex}>0{index + 1}</span>
         </Link>
       ))}
-      <NumberedRow index={5} href={signInHref} onClick={closeMenu} className={styles.drawerRow}>
-        SIGN IN
-      </NumberedRow>
+      {signInHref && (
+        <NumberedRow index={5} href={signInHref} onClick={closeMenu} className={styles.drawerRow}>
+          SIGN IN
+        </NumberedRow>
+      )}
       <Link to="/" hash="waitlist" className={styles.drawerRow} onClick={closeMenu}>
-        WAITLIST <span className={styles.drawerIndex}>06</span>
+        WAITLIST <span className={styles.drawerIndex}>{signInHref ? "06" : "05"}</span>
       </Link>
     </nav>
   );
@@ -153,9 +155,11 @@ export function SiteHeader({ signInHref, Link = MarketingLink }: SiteHeaderProps
             {isCompactNav && label === "DEVELOPERS" ? "DEVS" : label}
           </Link>
         ))}
-        <a href={signInHref} className={styles.cell}>
-          SIGN IN
-        </a>
+        {signInHref && (
+          <a href={signInHref} className={styles.cell}>
+            SIGN IN
+          </a>
+        )}
         <Link to="/" hash="waitlist" className={`${styles.cell} ${styles.waitlistCell}`}>
           WAITLIST
         </Link>

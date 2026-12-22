@@ -47,6 +47,8 @@
 - Added [production controls](setup/deployment.md#waitlist-operating-controls) for same-origin
   requests, scheduled maintenance and independent signup and mail pauses. Intake and delivery
   default to off. Live [activation checks](setup/deployment.md#public-activation-prerequisites) remain open.
+- Prepared [staging configuration](setup/deployment.md#waitlist-staging) and offline checks for
+  separate resources, private bindings and sign-in destinations. Live resources still need provisioning.
 - Next: verify the private binding and admin access in the target environment. Connect verified
   account completion to removal when activation is implemented. Joining does not provision an account.
 

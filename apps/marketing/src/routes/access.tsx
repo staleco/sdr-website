@@ -89,14 +89,16 @@ export function AccessPage() {
             </li>
           </ul>
 
-          <div className={styles.ctaRow}>
-            <LinkButton variant="primary" href={signInHref}>
-              Sign In to Accounts →
-            </LinkButton>
-            <LinkButton variant="secondary" href={portalHref}>
-              Open Accounts Overview
-            </LinkButton>
-          </div>
+          {signInHref && portalHref && (
+            <div className={styles.ctaRow}>
+              <LinkButton variant="primary" href={signInHref}>
+                Sign In to Accounts →
+              </LinkButton>
+              <LinkButton variant="secondary" href={portalHref}>
+                Open Accounts Overview
+              </LinkButton>
+            </div>
+          )}
         </Card>
       </SignalBand>
     </>

@@ -37,7 +37,7 @@ send the welcome email and availability updates, and respond to questions.
 Joining does not create an SDR account or subscribe you to unrelated marketing.
 
 You can leave at any time. Follow the unsubscribe link in your welcome email and confirm your
-choice. If you need help, contact support@sdr.stale.com. You do not need to give a reason.
+choice. If you need help, contact support@sdr.staleco.com. You do not need to give a reason.
 
 ## Browser preferences
 
@@ -98,6 +98,6 @@ Depending on where you live, you can ask to access, correct, delete or receive a
 information, restrict or object to its use, or complain to a data protection authority. Withdrawing
 consent does not affect processing that was lawful before you withdrew it.
 
-Email support@sdr.stale.com from the address you used to join and describe your request.
+Email support@sdr.staleco.com from the address you used to join and describe your request.
 We may ask you to verify that you control that address. Do not send private links, passwords,
-verification codes or other secrets. For general enquiries, contact hello@sdr.stale.com.
+verification codes or other secrets. For general enquiries, contact hello@sdr.staleco.com.

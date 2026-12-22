@@ -30,8 +30,14 @@ describe("waitlist policies", () => {
     expect(screen.queryByRole("heading", { name: /allow optional analytics/i })).toBeNull();
     expect(article.queryByRole("button")).toBeNull();
     expect(article.queryByText(/reply to/i)).toBeNull();
-    for (const link of article.getAllByRole("link", { name: "support@sdr.stale.com" })) {
-      expect(link).toHaveAttribute("href", "mailto:support@sdr.stale.com");
+    for (const link of article.getAllByRole("link", { name: "support@sdr.staleco.com" })) {
+      expect(link).toHaveAttribute("href", "mailto:support@sdr.staleco.com");
+    }
+    if (path !== "/cookies") {
+      expect(article.getByRole("link", { name: "hello@sdr.staleco.com" })).toHaveAttribute(
+        "href",
+        "mailto:hello@sdr.staleco.com",
+      );
     }
     expect(localStorage.getItem(ANALYTICS_PREFERENCE_KEY)).toBe("legacy");
   });

@@ -136,8 +136,9 @@ Import `SiteHeader`, `SiteFooter`, `HeroSection`, `ShowcaseSection`, `SpecimenMo
 [`@staleco/sdr-components/marketing`](../../packages/components/src/marketing/index.ts).
 This entry point keeps homepage art and section styles out of the shared primitives entry point.
 
-- Navigation defaults to native links. Pass a `Link` component for client-side routing and
-  `signInHref` to the header and footer. Docs links, including `IndexSection`'s Explore Docs action,
+- Navigation defaults to native links. Pass a `Link` component for client-side routing. Omit
+  `signInHref` to hide sign-in in the header, mobile drawer and footer when Accounts is unavailable.
+  Docs links, including `IndexSection`'s Explore Docs action,
   currently use `/capabilities` pending a dedicated documentation destination.
 - The Marketing router marks the current section by path and hash, ignoring campaign parameters.
   The header keeps the segmented links at tablet widths. Below 640px the menu uses a modal

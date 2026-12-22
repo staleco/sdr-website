@@ -1,25 +1,30 @@
-const DEFAULT_ACCOUNTS_URL = "http://localhost:5174";
-
-export function resolveAccountsUrl(rawValue?: string): string {
+export function resolveAccountsUrl(rawValue?: string) {
+  const fallback = import.meta.env.DEV ? "http://localhost:5174" : undefined;
   const candidate = rawValue?.trim();
-  if (!candidate) {
-    return DEFAULT_ACCOUNTS_URL;
-  }
+  if (!candidate) return fallback;
 
   try {
     const parsed = new URL(candidate);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return DEFAULT_ACCOUNTS_URL;
-    }
+    if (parsed.username || parsed.password || !["http:", "https:"].includes(parsed.protocol))
+      return fallback;
+    if (
+      !import.meta.env.DEV &&
+      (parsed.protocol !== "https:" ||
+        !/\.[a-z]{2,}$/.test(parsed.hostname) ||
+        parsed.hostname.endsWith(".localhost"))
+    )
+      return;
     return parsed.origin + parsed.pathname.replace(/\/+$/, "");
   } catch {
-    return DEFAULT_ACCOUNTS_URL;
+    return fallback;
   }
 }
 
-export function buildAccountsHref(path = "/", rawBase?: string): string {
-  const envBase = rawBase ?? (import.meta.env.VITE_ACCOUNTS_URL as string | undefined);
-  const base = resolveAccountsUrl(envBase);
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return normalizedPath === "/" ? base : `${base}${normalizedPath}`;
+export function buildAccountsHref(
+  path: "/" | "/sign-in" = "/",
+  rawBase: string | undefined = import.meta.env.VITE_ACCOUNTS_URL,
+) {
+  const base = resolveAccountsUrl(rawBase);
+  if (!base) return;
+  return path === "/" ? base : `${base}${path}`;
 }

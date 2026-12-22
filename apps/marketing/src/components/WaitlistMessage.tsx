@@ -19,7 +19,7 @@ export const failure = {
   icon: "error",
 } as const;
 
-const support = "support@sdr.stale.com";
+const support = "support@sdr.staleco.com";
 
 function Actions({ action, confirm }: { action: Message["action"]; confirm: () => void }) {
   if (action === "home" || action === "request") {

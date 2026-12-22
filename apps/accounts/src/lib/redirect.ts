@@ -1,5 +1,3 @@
-const DEFAULT_DASHBOARD_URL = "http://localhost:5175";
-
 export interface RedirectConfig {
   dashboardUrl?: string;
   adminUrl?: string;
@@ -16,6 +14,13 @@ function parseHttpUrl(raw?: string): URL | null {
     if (parsed.username || parsed.password || !["http:", "https:"].includes(parsed.protocol)) {
       return null;
     }
+    if (
+      !import.meta.env.DEV &&
+      (parsed.protocol !== "https:" ||
+        !/\.[a-z]{2,}$/.test(parsed.hostname) ||
+        parsed.hostname.endsWith(".localhost"))
+    )
+      return null;
     return parsed;
   } catch {
     return null;
@@ -25,19 +30,22 @@ function parseHttpUrl(raw?: string): URL | null {
 export function resolveDashboardUrl(raw: string | undefined = import.meta.env.VITE_DASHBOARD_URL) {
   const parsed = parseHttpUrl(raw);
   if (!parsed) {
-    return DEFAULT_DASHBOARD_URL;
+    return import.meta.env.DEV ? "http://localhost:5175" : undefined;
   }
   return parsed.origin + parsed.pathname.replace(/\/+$/, "");
 }
 
 export function allowedRedirectOrigins(config: RedirectConfig = {}): string[] {
-  const dashboard = new URL(resolveDashboardUrl(config.dashboardUrl));
+  const base = resolveDashboardUrl(config.dashboardUrl);
+  if (!base) return [];
+  const dashboard = new URL(base);
   const admin = parseHttpUrl(config.adminUrl ?? import.meta.env.VITE_ADMIN_URL);
   return admin ? [dashboard.origin, admin.origin] : [dashboard.origin];
 }
 
-export function resolveSafeRedirectUrl(rawTarget?: string, config: RedirectConfig = {}): string {
+export function resolveSafeRedirectUrl(rawTarget?: string, config: RedirectConfig = {}) {
   const fallback = resolveDashboardUrl(config.dashboardUrl);
+  if (!fallback) return;
   const candidate = rawTarget?.trim();
   if (
     !candidate ||

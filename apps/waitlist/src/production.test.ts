@@ -16,7 +16,7 @@ const settings = {
   WAITLIST_INTAKE: "true",
   WAITLIST_DISPATCH: "true",
   WAITLIST_MAIL: { send },
-  WAITLIST_FROM: "no-reply@sdr.stale.com",
+  WAITLIST_FROM: "no-reply@sdr.staleco.com",
   TURNSTILE_SECRET: "synthetic-server-secret",
   TURNSTILE_HOSTNAMES: "sdr.example, www.sdr.example",
   SIGNUP_LIMIT: { limit },

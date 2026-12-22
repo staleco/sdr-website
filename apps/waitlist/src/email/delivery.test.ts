@@ -137,7 +137,7 @@ describe("confirmation delivery and retention", () => {
     });
     const config = {
       WAITLIST_MAIL: { send: mail },
-      WAITLIST_FROM: "no-reply@sdr.stale.com",
+      WAITLIST_FROM: "no-reply@sdr.staleco.com",
       WAITLIST_ORIGIN: origin,
     };
     for (const value of ["https://localhost", "http://sdr.example", `${origin}/path`, ""]) {

@@ -10,13 +10,13 @@
     "WAITLIST_DISPATCH": "false",
     "WAITLIST_ORIGIN": "",
     "TURNSTILE_HOSTNAMES": "",
-    "WAITLIST_FROM": "no-reply@sdr.stale.com"
+    "WAITLIST_FROM": "no-reply@sdr.staleco.com"
   },
   "secrets": { "required": ["TURNSTILE_SECRET"] },
   "send_email": [
     {
       "name": "WAITLIST_MAIL",
-      "allowed_sender_addresses": ["no-reply@sdr.stale.com"]
+      "allowed_sender_addresses": ["no-reply@sdr.staleco.com"]
     }
   ],
   "triggers": { "crons": ["* * * * *"] },
@@ -35,6 +35,42 @@
       "simple": { "limit": 10, "period": 60 }
     }
   ],
+  "env": {
+    "staging": {
+      "name": "sdr-waitlist-staging",
+      "routes": [],
+      "vars": {
+        "WAITLIST_INTAKE": "false",
+        "WAITLIST_DISPATCH": "false",
+        "WAITLIST_ORIGIN": "",
+        "TURNSTILE_HOSTNAMES": "",
+        "WAITLIST_FROM": "no-reply@sdr.staleco.com"
+      },
+      "secrets": { "required": ["TURNSTILE_SECRET"] },
+      "send_email": [
+        {
+          "name": "WAITLIST_MAIL",
+          "allowed_sender_addresses": ["no-reply@sdr.staleco.com"],
+          "allowed_destination_addresses": ["waitlist-preview@example.test"]
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "WAITLIST_DB",
+          "database_name": "sdr-waitlist-staging",
+          "database_id": "00000000-0000-0000-0000-000000000001",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "SIGNUP_LIMIT",
+          "namespace_id": "10011",
+          "simple": { "limit": 10, "period": 60 }
+        }
+      ]
+    }
+  },
   "observability": {
     "enabled": true,
     "redact_query_string": true,

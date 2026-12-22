@@ -18,7 +18,7 @@ in any 24 hours. Use the newest link and keep it private.
 After confirmation, we send a welcome email and information about access and availability.
 To leave, use the unsubscribe link in your welcome email and confirm your choice. The 24-hour
 verification limit does not apply to unsubscribe links. If you need help, email
-support@sdr.stale.com. Our Privacy Policy explains how we handle your information.
+support@sdr.staleco.com. Our Privacy Policy explains how we handle your information.
 
 Joining the list is free and open to everyone. An administrator can send you a verification
 email or invite you to join, but you do not need an invitation or approval. If you want to
@@ -53,4 +53,4 @@ liability or limits rights that applicable law protects.
 
 We publish changes here and give notice of material changes where required by law. You can stop
 using the site and leave the waitlist at any time. For help with verification, registration or
-an invitation, contact support@sdr.stale.com. For general enquiries, contact hello@sdr.stale.com.
+an invitation, contact support@sdr.staleco.com. For general enquiries, contact hello@sdr.staleco.com.

@@ -189,6 +189,11 @@ allowlist. Search terms and results stay in memory. The BFF calls the `WaitlistA
 named RPC entrypoint via `WAITLIST_ADMIN`. Only the waitlist service owns D1. Local Node
 uses a [private socket](../setup/deployment.md#local-waitlist-administration) instead.
 
+[Staging](../setup/deployment.md#waitlist-staging) uses separate Worker names, D1 storage,
+rate counters and a restricted email recipient list. The Admin build checks that its RPC
+binding points to the matching waitlist Worker. Deployed sign-in and return links require
+HTTPS hosts; loopback defaults are development-only.
+
 The [fourth migration](../../apps/waitlist/migrations/0004_waitlist_review.sql) assigns
 non-reusable IDs to existing and future entries. Confirmation replaces the pending ID.
 A single [conditional command](../../apps/waitlist/src/review.ts) applies a change, records

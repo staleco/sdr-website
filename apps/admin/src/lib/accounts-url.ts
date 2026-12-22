@@ -1,14 +1,17 @@
-const DEFAULT_ACCOUNTS_URL = "http://localhost:5174";
-
 export function resolveAccountsUrl(
   rawValue: string | undefined = import.meta.env.VITE_ACCOUNTS_URL,
 ) {
   const candidate = rawValue?.trim();
-  if (!candidate) return import.meta.env.DEV ? DEFAULT_ACCOUNTS_URL : undefined;
+  if (!candidate) return import.meta.env.DEV ? "http://localhost:5174" : undefined;
 
   try {
     const parsed = new URL(candidate);
     if (parsed.username || parsed.password) return;
+    if (
+      !import.meta.env.DEV &&
+      (!/\.[a-z]{2,}$/.test(parsed.hostname) || parsed.hostname.endsWith(".localhost"))
+    )
+      return;
     const local = import.meta.env.DEV && ["localhost", "127.0.0.1"].includes(parsed.hostname);
     if (parsed.protocol !== "https:" && !(local && parsed.protocol === "http:")) return;
     return parsed.origin + parsed.pathname.replace(/\/+$/, "");

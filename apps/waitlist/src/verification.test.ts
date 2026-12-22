@@ -47,9 +47,10 @@ describe("verification delivery", () => {
       expect(content).toContain(`${delivery.origin}/verify#${token}`);
       expect(content).toContain(new Date(day).toUTCString());
       expect(content).toContain("This is an automated email. Please do not reply.");
-      expect(content).toContain("support@sdr.stale.com");
+      expect(content).toContain("support@sdr.staleco.com");
       expect(content).not.toMatch(/unsubscribe|reader@/);
     }
+    expect(mail.html).toContain('href="mailto:support@sdr.staleco.com"');
     expect(pending()).toMatchObject({ delivery: "sent", digest: expect.any(String) });
     expect(JSON.stringify(pending())).not.toContain(token);
     expect(members()).toEqual([]);
