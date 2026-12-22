@@ -70,7 +70,8 @@ export function HeroSection({ ref, videoSrc }: HeroSectionProps) {
               <span className={styles.serifWord}>FOR</span>
             </span>
             <span className={styles.mobileLine}>
-              <span className={styles.mobileAudience}>DEVELOPERS &amp; AI AGENTS</span>
+              <span className={styles.mobileAudience}>DEVELOPERS</span>
+              <span className={styles.mobileAudience}>&amp; AI AGENTS</span>
             </span>
             <span className={styles.mobileQuestion}>WHO ASK WHAT WORKS,</span>
             <span className={styles.mobileQuestion}>WHAT IT COSTS, AND WHY.</span>

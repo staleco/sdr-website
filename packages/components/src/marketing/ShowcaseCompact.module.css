@@ -15,23 +15,19 @@
 
 .heading {
   margin: 0;
-  font-family: var(--sdr-font-sans);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.005em;
+  font: var(--sdr-type-heading-bold-16);
 }
 
 .headerMeta {
   margin: 0;
-  font-family: var(--sdr-font-mono);
-  font-size: 0.625rem;
-  font-weight: 400;
-  letter-spacing: 0.1em;
+  font: var(--sdr-type-mono-overline-regular-10);
+  letter-spacing: var(--sdr-tracking-mono-overline-regular-10);
   color: var(--sdr-color-text-muted);
   white-space: nowrap;
 }
 
 .row {
+  scroll-margin-top: var(--sdr-space-16);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -51,10 +47,8 @@
 
 .labelDev,
 .labelAgents {
-  font-family: var(--sdr-font-mono);
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
+  font: var(--sdr-type-mono-status-10);
+  letter-spacing: var(--sdr-tracking-mono-status-10);
   white-space: nowrap;
 }
 
@@ -68,11 +62,9 @@
 
 .title {
   margin: 0;
-  font-family: var(--sdr-font-serif);
-  font-size: 3.25rem;
-  font-weight: 300;
-  line-height: 3.375rem;
-  letter-spacing: -0.02em;
+  font: var(--sdr-type-display-serif-feature-52);
+  font-size: min(7.32cqw, 3.25rem);
+  letter-spacing: var(--sdr-tracking-display-serif-feature-52);
 }
 
 .inFlowPlate {
@@ -84,7 +76,7 @@
   height: 10.25rem;
   padding: 0.875rem 1rem;
   background: var(--sdr-mint);
-  border: 1px solid rgba(24, 24, 24, 0.22);
+  border: var(--sdr-rule) solid var(--sdr-line-print);
   color: var(--sdr-gunmetal-deep);
   flex-shrink: 0;
 }
@@ -104,14 +96,14 @@ html:not([data-theme="light"]) .inFlowPlate {
   display: flex;
   flex-direction: column;
   gap: 0;
-  font-family: var(--sdr-font-mono);
-  font-size: 0.5625rem;
-  line-height: 0.875rem;
-  letter-spacing: 0.06em;
-  color: rgba(24, 24, 24, 0.82);
+  font: var(--sdr-type-mono-caption-compact-9);
+  letter-spacing: var(--sdr-tracking-mono-caption-compact-9);
+  color: var(--sdr-overlay-print);
 }
 
 .agentsHead {
+  min-width: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -122,10 +114,8 @@ html:not([data-theme="light"]) .inFlowPlate {
   display: flex;
   flex-direction: column;
   gap: 0;
-  font-family: var(--sdr-font-mono);
-  font-size: 0.625rem;
-  line-height: 1rem;
-  letter-spacing: 0.06em;
+  font: var(--sdr-type-mono-caption-relaxed-10);
+  letter-spacing: var(--sdr-tracking-mono-caption-relaxed-10);
   color: var(--sdr-color-text-secondary);
   text-align: right;
   white-space: nowrap;
@@ -135,18 +125,15 @@ html:not([data-theme="light"]) .inFlowPlate {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.125rem 0;
+  padding: 0.34375rem 0;
+  text-decoration: none;
   border-bottom: 1px solid var(--sdr-color-hairline);
-  font-family: var(--sdr-font-mono);
-  font-size: 0.75rem;
-  font-weight: 300;
-  letter-spacing: 0.04em;
+  font: var(--sdr-type-mono-segment-12);
+  letter-spacing: var(--sdr-tracking-mono-segment-12);
 }
 
 .exploreArrow {
-  font-family: var(--sdr-font-sans);
-  font-size: 1.25rem;
-  font-weight: 500;
+  font: var(--sdr-type-button-arrow-20);
 }
 
 @media (max-width: 1023px) {
@@ -157,7 +144,7 @@ html:not([data-theme="light"]) .inFlowPlate {
 
 @media (max-width: 639px) {
   .body {
-    gap: 1.5rem;
+    gap: var(--sdr-space-6);
   }
 
   .heading {
@@ -168,18 +155,21 @@ html:not([data-theme="light"]) .inFlowPlate {
   .row:not(.rowDev) {
     flex-direction: column;
     align-items: flex-start;
-    gap: 1.5rem;
+    gap: 0;
     padding-bottom: 1.5rem;
   }
 
   .row:not(.rowDev) {
-    gap: 1.25rem;
     padding-bottom: 1.25rem;
   }
 
   .title {
-    font-size: 2.5rem;
-    line-height: 2.625rem;
+    font: var(--sdr-type-display-serif-feature-40);
+    font-size: min(13cqw, 2.5rem);
+  }
+
+  .agentsHead {
+    width: 100%;
   }
 
   .inFlowPlate {
@@ -188,7 +178,7 @@ html:not([data-theme="light"]) .inFlowPlate {
   }
 
   .summary {
-    font-size: 0.5625rem;
+    font: var(--sdr-type-mono-caption-relaxed-9);
     text-align: left;
     white-space: normal;
   }

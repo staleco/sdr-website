@@ -8,10 +8,10 @@
 .stageFrame {
   position: relative;
   width: 100%;
-  max-width: 60rem;
+  max-width: min(66.667vw, 80rem);
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 1px solid var(--sdr-color-hairline-subtle);
+  border: var(--sdr-rule) solid var(--sdr-border-media);
   background: var(--sdr-obsidian-plate);
 }
 
@@ -31,24 +31,22 @@
 
 .stageVignette {
   pointer-events: none;
-  background: linear-gradient(to bottom, transparent 58%, rgba(24, 24, 24, 0.78) 100%);
+  background: linear-gradient(transparent 58%, var(--sdr-overlay-scrim-dense));
 }
 
 .specimenCue {
   position: absolute;
-  top: 1.125rem;
-  left: 1.125rem;
+  top: var(--sdr-space-5);
+  left: var(--sdr-space-5);
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   padding: 0.4375rem 0.75rem;
-  background: rgba(24, 24, 24, 0.78);
+  background: var(--sdr-overlay-media-caption);
   color: var(--sdr-paper-canvas);
-  font-family: var(--sdr-font-mono);
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
+  font: var(--sdr-type-mono-specimen-10);
+  letter-spacing: var(--sdr-tracking-mono-specimen-10);
+  white-space: pre;
 }
 
 .cueDot {
@@ -61,15 +59,13 @@
 
 .stageCaption {
   position: absolute;
-  right: 1.25rem;
+  right: 4.25rem;
   bottom: 1.125rem;
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
   color: var(--sdr-paper-canvas);
-  font-family: var(--sdr-font-sans);
-  font-size: 0.875rem;
-  font-weight: 500;
+  font: var(--sdr-type-label-strong-14);
 }
 
 .captionTile {
@@ -88,22 +84,23 @@
 
 .archiveStamp {
   position: absolute;
-  right: 2.25rem;
-  bottom: 1.5rem;
+  right: 1%;
+  bottom: var(--sdr-space-10);
   transform: rotate(4deg);
 }
 
 .stampInner {
+  border: var(--sdr-rule) solid var(--sdr-illustration-stamp-ink);
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.2rem;
-  width: 8.1rem;
+  width: min(11.5vw, 10.35rem);
   height: 2.79rem;
-  background: rgba(31, 107, 75, 0.06);
-  color: var(--sdr-mint-ink);
+  background: var(--sdr-illustration-stamp-wash);
+  color: var(--sdr-illustration-stamp-ink);
   font-family: var(--sdr-font-mono);
 }
 
@@ -129,10 +126,10 @@
 
 .sealOrnament {
   position: absolute;
-  right: 3.5rem;
-  bottom: 1.5rem;
-  width: 6rem;
-  height: 6rem;
+  right: 2.8%;
+  bottom: var(--sdr-space-3);
+  width: min(10vw, 7.75rem);
+  height: auto;
 }
 
 html[data-theme="light"] .sealOrnament {
@@ -143,12 +140,33 @@ html:not([data-theme="light"]) .archiveStamp {
   display: none;
 }
 
-@media (max-width: 1023px) {
-  .archiveStamp,
+@media (min-width: 100rem) {
+  .specimenCue {
+    top: var(--sdr-space-6);
+    left: var(--sdr-space-6);
+  }
+  .stageCaption {
+    right: 4.5rem;
+    bottom: var(--sdr-space-6);
+  }
+  .archiveStamp {
+    right: 3%;
+  }
   .sealOrnament {
-    display: none;
+    right: 4.2%;
+    bottom: var(--sdr-space-7);
+  }
+}
+
+@media (max-width: 1023px) {
+  .stageFrame {
+    max-width: none;
+    border-color: var(--sdr-border-media-compact);
   }
 
+  .archiveStamp,
+  .sealOrnament,
+  .stageVignette,
   .cueDot {
     display: none;
   }
@@ -159,6 +177,7 @@ html:not([data-theme="light"]) .archiveStamp {
     padding: 0.375rem 0.625rem;
     font-size: 0.625rem;
     letter-spacing: 0.1em;
+    white-space: nowrap;
   }
 
   .stageCaption {
@@ -178,10 +197,6 @@ html:not([data-theme="light"]) .archiveStamp {
 }
 
 @media (max-width: 639px) {
-  .stageFrame {
-    max-width: none;
-  }
-
   .specimenCue {
     top: 0.5625rem;
     left: 0.5625rem;

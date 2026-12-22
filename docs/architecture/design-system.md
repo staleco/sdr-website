@@ -104,6 +104,9 @@ This entry point keeps homepage art and section styles out of the shared primiti
 - Navigation defaults to native links. Pass a `Link` component for client-side routing and
   `signInHref` to the header and footer. Docs links, including `IndexSection`'s Explore Docs action,
   currently use `/capabilities` pending a dedicated documentation destination.
+- The Marketing router marks the current section by path and hash, ignoring campaign parameters.
+  The header keeps the segmented links at tablet widths. Below 640px the menu uses a modal
+  dialog; Escape restores trigger focus and following a link closes the drawer.
 - The app controls the footer's email, status, and callbacks. `error` indicates invalid input;
   `unavailable` indicates signup could not be saved. The static site currently validates locally
   and reports unavailable for valid input. `submitting` and `submitted` lock the field and button;
@@ -114,6 +117,9 @@ This entry point keeps homepage art and section styles out of the shared primiti
 
 ## Marketing home artwork & theme parity
 
+- Compare the homepage in both themes at 1920px, 1440px, 768px and 390px, plus the open menu at
+  390 × 844. Use reduced motion for still comparisons. The compact showcase's Explore link
+  extends past the illustrated grid and stays in document flow above the mosaic.
 - The Signal-A × Format × Illoca home page artwork is exported from the SDR Figma `Website - Home`
   canvas (`lkrXhGd7s2xpvh8q2GUkc3`, node `101:2`) into [`marketing/assets`](../../packages/components/src/marketing/assets) (hero
   showreel illustration, theme-specific grid/paper/light backgrounds, archive stamp, isometric cube

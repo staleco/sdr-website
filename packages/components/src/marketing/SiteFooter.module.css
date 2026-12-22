@@ -1,20 +1,24 @@
 .footer {
   background: var(--sdr-color-bg);
   color: var(--sdr-color-text);
-  padding-top: 3rem;
+  --gutter: clamp(var(--sdr-space-10), 5vw - 2rem, var(--sdr-space-16));
+  scroll-margin-top: var(--sdr-space-16);
+}
+
+.footer a {
+  text-decoration: none;
 }
 
 .microBar {
   max-width: 120rem;
   margin: 0 auto;
-  padding: 0 2.5rem 0.875rem;
+  padding: 0 var(--gutter) var(--sdr-space-3-5);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  font-family: var(--sdr-font-mono);
-  font-size: 0.75rem;
-  font-weight: 300;
+  font: var(--sdr-type-mono-light-12);
+  line-height: var(--sdr-space-4);
 }
 
 .microRight {
@@ -30,7 +34,7 @@
 .ruleWrap {
   max-width: 120rem;
   margin: 0 auto;
-  padding: 0 2.5rem;
+  padding: 0 var(--gutter);
 }
 
 .solidRule {
@@ -48,10 +52,10 @@
 .columns {
   max-width: 120rem;
   margin: 0 auto;
-  padding: 1.5rem 2.5rem 2rem;
+  padding: 1.375rem var(--gutter) var(--sdr-space-7);
   display: grid;
-  grid-template-columns: minmax(8rem, 13rem) minmax(18rem, 27rem) minmax(20rem, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr) minmax(0, 3.2fr);
+  gap: clamp(var(--sdr-space-6), 1.67vw, var(--sdr-space-8));
   align-items: stretch;
 }
 
@@ -61,10 +65,7 @@
 }
 
 .wordmark {
-  font-family: var(--sdr-font-sans);
-  font-size: 1.1875rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font: var(--sdr-type-heading-bold-19);
 }
 
 .brandSuffix {
@@ -76,14 +77,12 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 2.5rem;
-  font-family: var(--sdr-font-mono);
-  font-size: 0.75rem;
-  font-weight: 300;
+  font: var(--sdr-type-mono-light-12);
 }
 
 .navGrid {
   display: flex;
-  gap: 3rem;
+  gap: var(--sdr-space-16);
 }
 
 .navGroup {
@@ -91,7 +90,7 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 0.375rem;
-  min-width: 6.5rem;
+  width: 10rem;
 }
 
 .navLink:hover {
@@ -100,9 +99,9 @@
 
 .summaryCopy {
   margin: 0;
-  max-width: 25.5rem;
-  line-height: 1.45;
-  text-indent: 2.5rem;
+  max-width: min(95%, 32.5rem);
+  font: var(--sdr-type-mono-light-reading-12);
+  text-indent: 8ch;
   color: var(--sdr-color-text-secondary);
 }
 
@@ -120,12 +119,14 @@
   height: 100%;
 }
 
+.waitlistFields {
+  display: grid;
+  gap: 1.375rem;
+}
+
 .waitlistHeading {
   margin: 0;
-  font-family: var(--sdr-font-sans);
-  font-size: 1.1875rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font: var(--sdr-type-heading-bold-19);
 }
 
 .inputRow {
@@ -133,15 +134,14 @@
 }
 
 .emailInput {
+  display: block;
   width: 100%;
   border: 0;
   padding: 0.625rem 0 0.75rem;
   background: transparent;
   color: var(--sdr-color-text);
-  font-family: var(--sdr-font-mono);
-  font-size: 0.8125rem;
-  font-weight: 300;
-  letter-spacing: 0.04em;
+  font: var(--sdr-type-mono-segment-13);
+  letter-spacing: var(--sdr-tracking-mono-segment-13);
 }
 
 .emailInput::placeholder {
@@ -155,10 +155,7 @@
 
 .waitlistNote {
   margin: 0;
-  font-family: var(--sdr-font-mono);
-  font-size: 0.75rem;
-  font-weight: 300;
-  line-height: 1.45;
+  font: var(--sdr-type-mono-light-reading-12);
   text-align: right;
   color: var(--field-color, var(--sdr-color-text));
 }
@@ -198,15 +195,15 @@
 }
 
 @media (max-width: 1023px) {
+  .footer {
+    border-top: var(--sdr-rule) solid var(--sdr-line-section);
+  }
+
   .microBar {
     padding: 0.875rem 1.75rem 0.75rem;
   }
 
   .ruleWrap {
-    padding: 0 1.75rem;
-  }
-
-  .marqueeRule {
     display: none;
   }
 
@@ -219,6 +216,8 @@
     column-gap: 1.5rem;
     row-gap: 0.625rem;
     align-items: start;
+    align-content: start;
+    grid-template-rows: auto auto 1fr;
     padding: 1.75rem 1.75rem 2rem;
   }
 
@@ -229,7 +228,7 @@
 
   .wordmark {
     grid-area: brand;
-    font-size: 0.9375rem;
+    font: var(--sdr-type-heading-bold-15);
   }
 
   .brandSuffix {
@@ -243,21 +242,18 @@
   }
 
   .navGroup {
-    flex-direction: row;
-    align-items: center;
-    gap: 0;
-    min-width: 0;
+    display: contents;
   }
 
   .navLink {
-    font-size: 0.625rem;
-    letter-spacing: 0.06em;
+    font: var(--sdr-type-mono-caption-10);
+    letter-spacing: var(--sdr-tracking-mono-caption-10);
     white-space: nowrap;
   }
 
   .navLink::after {
     content: "·";
-    margin: 0 0.55rem;
+    margin: 0 1.3em;
     color: var(--sdr-color-text-muted);
   }
 
@@ -269,9 +265,7 @@
     grid-area: summary;
     max-width: 21.25rem;
     text-indent: 0;
-    font-size: 0.6875rem;
-    font-weight: 300;
-    line-height: 1.38;
+    font: var(--sdr-type-mono-light-reading-11);
     color: var(--sdr-color-text);
   }
 
@@ -280,25 +274,25 @@
     width: 18.75rem;
   }
 
-  .waitlistForm {
+  .waitlistForm,
+  .waitlistFields {
     min-height: 0;
     height: auto;
-    gap: 0.75rem;
+    gap: var(--sdr-space-3);
   }
 
   .waitlistHeading {
-    font-size: 0.8125rem;
+    font: var(--sdr-type-heading-bold-13);
   }
 
   .emailInput {
-    font-size: 0.8125rem;
+    padding-block: var(--sdr-space-2-5);
   }
 
   .waitlistNote {
     text-align: left;
     text-wrap: balance;
-    font-size: 0.6875rem;
-    line-height: 1.38;
+    font: var(--sdr-type-mono-light-reading-11);
     min-height: 2lh;
   }
 }
@@ -312,12 +306,9 @@
     display: none;
   }
 
-  .ruleWrap {
-    padding: 0 1.25rem;
-  }
-
   .columns {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
     grid-template-areas:
       "brand"
       "nav"
@@ -329,7 +320,7 @@
 
   .waitlistCol {
     width: 100%;
-    margin-top: 0.25rem;
+    margin-top: calc(-1 * var(--sdr-space-2-5));
   }
 
   .navLink {

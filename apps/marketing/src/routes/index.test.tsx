@@ -5,12 +5,13 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { RootLayout } from "./__root";
 import { MarketingHomePage } from "./index";
 
-function renderMarketingShell() {
+function renderMarketingShell(path = "/") {
   const rootRoute = createRootRoute({ component: RootLayout });
   const indexRoute = createRoute({
     getParentRoute: () => rootRoute,
@@ -30,7 +31,7 @@ function renderMarketingShell() {
 
   const router = createRouter({
     routeTree: rootRoute.addChildren([indexRoute, capabilitiesRoute, accessRoute]),
-    history: createMemoryHistory({ initialEntries: ["/"] }),
+    history: createMemoryHistory({ initialEntries: [path] }),
   });
 
   return render(<RouterProvider router={router} />);
@@ -46,7 +47,19 @@ function mockViewport(width: number) {
 }
 
 describe("MarketingHomePage", () => {
+  const scrollIntoView = vi.fn();
+  beforeAll(() => {
+    // jsdom does not implement the browser's fragment scrolling API.
+    HTMLElement.prototype.scrollIntoView = scrollIntoView;
+  });
+
+  afterAll(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+    ScrollTrigger.disable();
+  });
+
   afterEach(() => {
+    scrollIntoView.mockClear();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -118,12 +131,29 @@ describe("MarketingHomePage", () => {
     expect(screen.queryByText(/two audiences.*one record format/i)).not.toBeInTheDocument();
   });
 
-  it("opens and closes the accessible mobile menu drawer", async () => {
+  it("marks only the current section when the entry URL includes campaign parameters", async () => {
+    renderMarketingShell("/?ref=example#agents");
+    const primary = within(await screen.findByRole("navigation", { name: "Primary" }));
+    expect(primary.getByRole("link", { current: "page" })).toHaveAccessibleName("AGENTS");
+    expect(
+      within(screen.getByRole("navigation", { name: "Footer" })).getByRole("link", {
+        name: "AGENTS",
+      }),
+    ).toHaveAttribute("href", "/#agents");
+  });
+
+  it("returns focus on modal cancellation and closes the drawer when navigating", async () => {
+    mockViewport(390);
     renderMarketingShell();
 
     const toggle = await screen.findByRole("button", { name: /menu/i });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
 
+    const dialog = screen.getByRole("dialog", { hidden: true });
+    Object.assign(dialog, {
+      showModal: () => dialog.setAttribute("open", ""),
+      close: () => dialog.removeAttribute("open"),
+    });
     fireEvent.click(toggle);
     const drawer = screen.getByRole("dialog", { name: /mobile navigation/i });
     expect(within(drawer).getByRole("link", { name: /join waitlist/i })).toHaveAttribute(
@@ -132,8 +162,19 @@ describe("MarketingHomePage", () => {
     );
     expect(toggle).toHaveAttribute("aria-expanded", "true");
 
-    fireEvent.keyDown(window, { key: "Escape" });
+    const agents = within(drawer).getByRole("link", { name: /AGENTS/ });
+    agents.focus();
+    // The browser dispatches cancel on the modal when Escape is pressed.
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
     expect(screen.queryByRole("dialog", { name: /mobile navigation/i })).not.toBeInTheDocument();
+    expect(toggle).toHaveFocus();
+    fireEvent.click(toggle);
+    fireEvent.click(agents);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() =>
+      expect(scrollIntoView.mock.contexts).toContain(document.getElementById("agents")),
+    );
   });
 
   it("distinguishes invalid input from an unavailable signup without claiming success", async () => {

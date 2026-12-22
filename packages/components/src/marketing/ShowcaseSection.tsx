@@ -84,7 +84,7 @@ export function ShowcaseSection({ Link = MarketingLink, Plate = "div" }: Showcas
               </div>
             </article>
 
-            <article id="agents" className={`${styles.row} ${styles.rowAgents}`}>
+            <article id="agents" className={styles.row}>
               <div className={styles.rowColLeft}>
                 <span className={styles.rowIndex}>R — 2</span>
                 <McpContextBridge />

@@ -10,7 +10,7 @@ export interface HeroStageProps {
 
 export function HeroStage({ videoSrc, isMobile }: HeroStageProps) {
   return (
-    <div className={styles.stageWrap} data-hero-reveal="">
+    <div className={styles.stageWrap} data-hero-reveal="" data-sdr-artwork="">
       <div className={styles.stageFrame}>
         {videoSrc ? (
           <video className={styles.stageVideo} src={videoSrc} autoPlay loop muted playsInline />

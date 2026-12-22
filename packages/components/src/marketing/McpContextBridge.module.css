@@ -1,4 +1,5 @@
 .bridge {
+  container-type: inline-size;
   position: relative;
   width: 100%;
   max-width: 27.5rem;
@@ -21,7 +22,7 @@
 }
 
 .label {
-  font-size: 0.625rem;
+  font-size: 2.273cqw;
 }
 
 .agent {
@@ -43,7 +44,7 @@
 .spec {
   left: 39.55%;
   top: 54.8%;
-  font-size: 0.5rem;
+  font-size: 1.818cqw;
   letter-spacing: 0.08em;
   color: var(--sdr-silver);
 }
@@ -60,26 +61,10 @@
   .bridge {
     max-width: 24.2rem;
   }
-
-  .label {
-    font-size: 0.55rem;
-  }
-
-  .spec {
-    font-size: 0.44rem;
-  }
 }
 
 @media (max-width: 639px) {
   .bridge {
     max-width: 21.725rem;
-  }
-
-  .label {
-    font-size: 0.49375rem;
-  }
-
-  .spec {
-    font-size: 0.395rem;
   }
 }

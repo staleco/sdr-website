@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { HeroSection, ShowcaseSection, SiteFooter, SiteHeader } from "./index";
 
 describe("standalone marketing components", () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    document.documentElement.removeAttribute("data-theme");
+    localStorage.clear();
+  });
 
   it("supports native navigation without a router and uses the supplied account URL", () => {
     render(
@@ -20,12 +24,29 @@ describe("standalone marketing components", () => {
       "href",
       "/capabilities",
     );
-    fireEvent.click(screen.getByRole("button", { name: /menu/i }));
+    // jsdom exposes the dialog element but lacks its native modal methods.
+    const dialog = screen.getByRole("dialog", { hidden: true });
+    Object.assign(dialog, {
+      showModal: () => dialog.setAttribute("open", ""),
+      close: () => dialog.removeAttribute("open"),
+    });
+    const trigger = screen.getByRole("button", { name: /menu/i });
+    fireEvent.click(trigger);
     const drawer = screen.getByRole("dialog", { name: /mobile navigation/i });
     expect(within(drawer).getByRole("link", { name: "Join Waitlist" })).toHaveAttribute(
       "href",
       "/#waitlist",
     );
+    expect(within(drawer).getByRole("link", { name: /SIGN IN/ })).toHaveAttribute(
+      "href",
+      "https://accounts.example.com/sign-in",
+    );
+    fireEvent.click(within(drawer).getByRole("button", { name: /switch to paper light/i }));
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
+    fireEvent.click(within(drawer).getByRole("button", { name: /close/i }));
+    expect(trigger).toHaveFocus();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("button", { name: /switch to obsidian dark/i })).toBeInTheDocument();
   });
 
   it("prevents repeat submissions during signup and after confirmation", () => {

@@ -1,3 +1,4 @@
+import { SplitTileAction } from "../components/SplitTileAction";
 import { ThemeArtwork } from "../components/ThemeArtwork";
 import styles from "./IndexSection.module.css";
 import { MarketingLink, type NavigationProps } from "./MarketingLink";
@@ -74,12 +75,12 @@ export function IndexSection({ Link = MarketingLink }: NavigationProps) {
 
             <div className={styles.ctaRow}>
               <span className={styles.ctaLabel}>DOCUMENTATION</span>
-              <Link to="/capabilities" className={styles.paperShadowBtn}>
-                <span className={styles.paperBtnTile} aria-hidden="true">
-                  ↗
-                </span>
-                <span>Explore Docs</span>
-              </Link>
+              <SplitTileAction
+                className={styles.paperShadowBtn}
+                label="Explore Docs"
+                icon="↗"
+                renderLink={(props) => <Link to="/capabilities" {...props} />}
+              />
             </div>
           </div>
         </div>

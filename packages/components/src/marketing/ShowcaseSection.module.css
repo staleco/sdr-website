@@ -1,9 +1,10 @@
 .section {
   position: relative;
-  margin-top: 7.5rem;
+  margin-top: 11.25rem;
+  scroll-margin-top: 7rem;
   background: var(--sdr-color-bg);
   color: var(--sdr-color-text);
-  padding-inline: var(--sdr-space-16);
+  padding-inline: clamp(var(--sdr-space-10), 5vw - 2rem, var(--sdr-space-16));
 }
 
 .bgArt {
@@ -18,6 +19,10 @@
 .inner {
   position: relative;
   z-index: 1;
+  max-width: 112rem;
+  margin-inline: auto;
+  container-type: inline-size;
+  --indent: 16.9%;
 }
 
 .folderTab {
@@ -36,15 +41,13 @@
 }
 
 .folderTabIndex {
-  font-size: 0.6875rem;
-  font-weight: 600;
+  font: var(--sdr-type-mono-index-strong-11);
   color: var(--sdr-mint-ink);
 }
 
 .folderTabLabel {
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
+  font: var(--sdr-type-mono-specimen-12);
+  letter-spacing: var(--sdr-tracking-mono-specimen-12);
   color: var(--sdr-gunmetal-deep);
 }
 
@@ -54,43 +57,46 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 1rem 0 1.125rem;
+  padding-bottom: var(--sdr-space-4-5);
   border-bottom: 1px solid var(--sdr-color-hairline);
 }
 
 .heading {
   margin: 0;
-  font-family: var(--sdr-font-sans);
-  font-size: 1.125rem;
-  font-weight: 700;
-  letter-spacing: -0.005em;
+  font: var(--sdr-type-heading-tight-18);
+  line-height: 1.375rem;
+  letter-spacing: var(--sdr-tracking-heading-tight-18);
 }
 
 .headerMeta {
   margin: 0;
-  font-family: var(--sdr-font-mono);
-  font-size: 0.75rem;
-  font-weight: 300;
-  letter-spacing: 0.04em;
+  font: var(--sdr-type-mono-segment-12);
+  letter-spacing: var(--sdr-tracking-mono-segment-12);
   color: var(--sdr-color-text-muted);
 }
 
 .row {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(18rem, 25vw, 27.5rem);
-  gap: 2rem;
-  padding: 1.75rem 0;
+  grid-template-columns: 61% minmax(0, 1fr);
+  margin-left: var(--indent);
+  padding: var(--sdr-space-6) 0 var(--sdr-space-5);
+  scroll-margin-top: var(--sdr-space-16);
   border-bottom: 1px solid var(--sdr-color-hairline);
-  min-height: 19rem;
+  min-height: 18.75rem;
 }
 
 .rowDev {
   min-height: 21.25rem;
 }
 
+.rowDev .rowColLeft {
+  /* The title spans the plate between the two metadata blocks. */
+  width: max-content;
+  pointer-events: none;
+}
+
 .rowColLeft {
-  container-type: inline-size;
   position: relative;
   z-index: 2;
   display: flex;
@@ -101,26 +107,24 @@
 
 .rowIndex,
 .rowAudience {
-  font-family: var(--sdr-font-mono);
-  font-size: 0.75rem;
-  font-weight: 300;
+  font: var(--sdr-type-mono-light-12);
 }
 
 .devDisplayTitle {
   margin: 0;
-  font-family: var(--sdr-font-serif);
-  font-size: min(11.5cqw, 8.5rem);
-  font-weight: 300;
-  line-height: 0.96;
-  letter-spacing: -0.03em;
+  font: var(--sdr-type-display-serif-feature-110);
+  font-size: min(8.09cqw, 8.5rem);
+  letter-spacing: var(--sdr-tracking-display-serif-feature-110);
+  white-space: nowrap;
 }
 
 .specimenPlate {
   position: absolute;
   top: -1.125rem;
-  left: 34%;
+  left: 34.3%;
   z-index: 1;
-  width: 17.5rem;
+  /* Stay inside the 61% title track, including at narrow desktop widths. */
+  width: min(25%, 17.5rem);
   height: 23rem;
   background: var(--sdr-mint);
   overflow: hidden;
@@ -132,9 +136,9 @@
 .plateRing {
   position: absolute;
   top: 2rem;
-  left: 2.1875rem;
-  width: 13.125rem;
-  height: 13.125rem;
+  left: 12.5%;
+  width: 75%;
+  height: auto;
 }
 
 .plateVerticalTag {
@@ -142,11 +146,9 @@
   right: -1.5rem;
   top: 8.75rem;
   transform: rotate(-90deg);
-  font-family: var(--sdr-font-sans);
-  font-size: 2.125rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: rgba(24, 24, 24, 0.35);
+  font: var(--sdr-type-heading-feature-34);
+  letter-spacing: var(--sdr-tracking-heading-feature-34);
+  color: var(--sdr-line-section);
   white-space: nowrap;
 }
 
@@ -174,7 +176,7 @@ html:not([data-theme="light"]) .plateFooter {
 }
 
 html:not([data-theme="light"]) .plateVerticalTag {
-  color: rgba(236, 236, 236, 0.28);
+  color: var(--sdr-line-navigation);
 }
 
 .rowColMeta {
@@ -184,15 +186,17 @@ html:not([data-theme="light"]) .plateVerticalTag {
   flex-direction: column;
   justify-content: space-between;
   gap: 2rem;
-  font-family: var(--sdr-font-mono);
-  font-size: 0.75rem;
-  font-weight: 300;
+  font: var(--sdr-type-mono-light-12);
 }
 
 .metaBlock {
   display: flex;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: var(--sdr-space-2);
+}
+
+.metaBlock:last-child .metaKey {
+  align-self: center;
 }
 
 .metaKey {
@@ -203,21 +207,21 @@ html:not([data-theme="light"]) .plateVerticalTag {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.2rem;
+  gap: var(--sdr-space-half);
   text-align: right;
-  line-height: 1.45;
+  font: var(--sdr-type-mono-light-relaxed-12);
 }
 
 .exploreRow {
+  margin-left: var(--indent);
+  text-decoration: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 1.125rem 0;
   border-bottom: 1px solid var(--sdr-color-hairline);
-  font-family: var(--sdr-font-mono);
-  font-size: 0.75rem;
-  font-weight: 300;
-  letter-spacing: 0.04em;
+  font: var(--sdr-type-mono-segment-12);
+  letter-spacing: var(--sdr-tracking-mono-segment-12);
   transition: opacity 150ms ease;
 }
 
@@ -226,9 +230,17 @@ html:not([data-theme="light"]) .plateVerticalTag {
 }
 
 .exploreArrow {
-  font-family: var(--sdr-font-sans);
-  font-size: 1.25rem;
-  font-weight: 500;
+  font: var(--sdr-type-button-arrow-20);
+}
+
+@media (max-width: 1150px) {
+  .inner {
+    --indent: 10%;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+  }
 }
 
 @media (max-width: 1023px) {
@@ -238,11 +250,11 @@ html:not([data-theme="light"]) .plateVerticalTag {
   }
 
   .inner {
-    padding-top: 2.75rem;
+    padding-top: var(--sdr-space-11);
   }
 
-  .folderTab {
-    top: -2.75rem;
+  .bgArt {
+    height: calc(100% - 1.5625rem);
   }
 }
 
@@ -253,7 +265,11 @@ html:not([data-theme="light"]) .plateVerticalTag {
   }
 
   .inner {
-    padding-top: 2.25rem;
+    padding-top: var(--sdr-space-8);
+  }
+
+  .bgArt {
+    height: calc(100% - 1.8125rem);
   }
 
   .folderTab {

@@ -5,7 +5,7 @@ export function MarketingLink(props: MarketingLinkProps) {
   return (
     <Link
       {...props}
-      activeOptions={props.to === "/" ? { exact: true, includeHash: true } : undefined}
+      activeOptions={{ exact: true, includeHash: props.to === "/", includeSearch: false }}
     />
   );
 }

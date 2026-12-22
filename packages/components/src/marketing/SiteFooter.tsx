@@ -39,25 +39,27 @@ function WaitlistForm({
       }}
       noValidate
     >
-      <h2 className={styles.waitlistHeading}>GET EARLY ACCESS TO SDR</h2>
-      <div className={styles.inputRow}>
-        <label htmlFor="waitlist-email" className={styles.srOnly}>
-          Email address
-        </label>
-        <input
-          id="waitlist-email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          placeholder="YOU@EXAMPLE.COM"
-          value={email}
-          readOnly={locked}
-          onChange={(event) => onEmailChange(event.target.value)}
-          aria-invalid={status === "error"}
-          aria-describedby="waitlist-feedback"
-          className={styles.emailInput}
-          required
-        />
+      <div className={styles.waitlistFields}>
+        <h2 className={styles.waitlistHeading}>GET EARLY ACCESS TO SDR</h2>
+        <div className={styles.inputRow}>
+          <label htmlFor="waitlist-email" className={styles.srOnly}>
+            Email address
+          </label>
+          <input
+            id="waitlist-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="YOU@EXAMPLE.COM"
+            value={email}
+            readOnly={locked}
+            onChange={(event) => onEmailChange(event.target.value)}
+            aria-invalid={status === "error"}
+            aria-describedby="waitlist-feedback"
+            className={styles.emailInput}
+            required
+          />
+        </div>
       </div>
       <p id="waitlist-feedback" role={failed ? "alert" : "status"} className={styles.waitlistNote}>
         {feedback[status]}
@@ -105,12 +107,12 @@ export function SiteFooter({ signInHref, Link = MarketingLink, ...waitlist }: Si
               <Link to="/" className={styles.navLink}>
                 HOME
               </Link>
-              <a href="/#developers" className={styles.navLink}>
+              <Link to="/" hash="developers" className={styles.navLink}>
                 DEVELOPERS
-              </a>
-              <a href="/#agents" className={styles.navLink}>
+              </Link>
+              <Link to="/" hash="agents" className={styles.navLink}>
                 AGENTS
-              </a>
+              </Link>
             </div>
             <div className={styles.navGroup}>
               <Link to="/capabilities" className={styles.navLink}>
@@ -133,7 +135,7 @@ export function SiteFooter({ signInHref, Link = MarketingLink, ...waitlist }: Si
         </div>
       </div>
 
-      <div className={`${styles.ruleWrap} ${styles.marqueeRule}`}>
+      <div className={styles.ruleWrap}>
         <div className={styles.solidRule} />
       </div>
 

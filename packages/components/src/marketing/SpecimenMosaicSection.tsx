@@ -74,7 +74,7 @@ function SpecimenCards() {
 
 export function SpecimenMosaicSection({ Dial = "div", Disc = "div" }: SpecimenMosaicSectionProps) {
   return (
-    <section className={styles.section} aria-label="SDR specimen mosaic">
+    <section className={styles.section} aria-label="SDR specimen mosaic" data-sdr-artwork="">
       <div className={styles.inner}>
         <SpecimenCards />
         <div className={styles.discsRow}>
@@ -85,8 +85,8 @@ export function SpecimenMosaicSection({ Dial = "div", Disc = "div" }: SpecimenMo
             <img className={styles.dialRingArt} src={mosaicDialRing} alt="" aria-hidden="true" />
             {DIAL_NUMERALS.map((num, idx) => {
               const angleRad = ((idx * 30 - 90) * Math.PI) / 180;
-              const xPct = 50 + Math.cos(angleRad) * 44;
-              const yPct = 50 + Math.sin(angleRad) * 44;
+              const xPct = 50 + Math.cos(angleRad) * 45;
+              const yPct = 50 + Math.sin(angleRad) * 45;
               return (
                 <span
                   key={num}
