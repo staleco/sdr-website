@@ -26,7 +26,8 @@ describe("waitlist policies", () => {
     const nav = article.getByRole("navigation", { name: "On this page" });
     const link = within(nav).getAllByRole("link", { name: topic })[0];
     expect(link).toHaveAttribute("href", `#${heading.id}`);
-    expect(article.queryByText(/PostHog|API keys|Clerk|analytics preferences/i)).toBeNull();
+    expect(article.queryByText(/API keys|Clerk|dashboard/i)).toBeNull();
+    expect(screen.queryByRole("heading", { name: /allow optional analytics/i })).toBeNull();
     expect(article.queryByRole("button")).toBeNull();
     expect(localStorage.getItem(ANALYTICS_PREFERENCE_KEY)).toBe("legacy");
   });
@@ -39,5 +40,6 @@ describe("waitlist policies", () => {
     expect(await screen.findByRole("heading", { name: "Cookie Policy" })).toBeInTheDocument();
     expect(screen.getByText(/sdr-theme/)).toBeInTheDocument();
     expect(screen.getByText(/we do not use analytics cookies/i)).toBeInTheDocument();
+    expect(screen.getByText(/up to 90 days/i)).toBeInTheDocument();
   });
 });

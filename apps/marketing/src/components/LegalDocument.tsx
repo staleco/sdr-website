@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import styles from "./LegalDocument.module.css";
 
 interface Section {
@@ -48,7 +49,7 @@ function Contents({ sections }: { sections: Section[] }) {
   );
 }
 
-export function LegalDocument({ source }: { source: string }) {
+export function LegalDocument({ source, children }: { source: string; children?: ReactNode }) {
   const { title, summary, sections } = readDocument(source);
   const split = title.lastIndexOf(" ");
   return (
@@ -67,6 +68,7 @@ export function LegalDocument({ source }: { source: string }) {
       <div className={styles.layout}>
         <Contents sections={sections} />
         <div className={styles.reading}>
+          {children}
           {sections.map(({ id, heading, paragraphs }) => (
             <section key={id} aria-labelledby={id}>
               <h2 id={id}>{heading}</h2>

@@ -45,6 +45,11 @@ describe("marketing action boundary", () => {
       { ...view, session_id: "synthetic" },
       { ...view, schema_version: 2 },
       { ...view, source: "dashboard" },
+      { ...view, name: "marketing_navigation_clicked", target: "sign-in" },
+      { ...view, name: "waitlist_cta_clicked", placement: "guest@example.test" },
+      { ...view, name: "waitlist_registration_failed", reason: "duplicate" },
+      { ...view, name: "waitlist_registration_failed" },
+      { ...view, name: "waitlist_registration_completed", email: "guest@example.test" },
       Object.defineProperty({ ...view }, "prompt", { value: "synthetic" }),
       { ...view, [Symbol("extra")]: true },
     ]) {

@@ -72,18 +72,18 @@ describe("analytics preferences", () => {
     ["an array", "[]"],
     ["an unknown state", JSON.stringify({ state: "accepted" })],
     ["legacy grant", JSON.stringify({ state: "granted", expiresAt: 2000 })],
-    ["different policy", JSON.stringify({ state: "granted", policyVersion: 0, expiresAt: 2000 })],
-    ["excessive expiry", JSON.stringify({ state: "granted", policyVersion: 1, expiresAt: 9e12 })],
+    ["previous policy", JSON.stringify({ state: "granted", policyVersion: 1, expiresAt: 2000 })],
+    ["excessive expiry", JSON.stringify({ state: "granted", policyVersion: 2, expiresAt: 9e12 })],
     [
       "extra fields",
-      JSON.stringify({ state: "granted", policyVersion: 1, expiresAt: 2000, id: "synthetic" }),
+      JSON.stringify({ state: "granted", policyVersion: 2, expiresAt: 2000, id: "synthetic" }),
     ],
     ["a missing expiry", JSON.stringify({ state: "granted" })],
     [
       "a non-integer expiry",
-      JSON.stringify({ state: "granted", policyVersion: 1, expiresAt: 1.5 }),
+      JSON.stringify({ state: "granted", policyVersion: 2, expiresAt: 1.5 }),
     ],
-    ["a non-positive expiry", JSON.stringify({ state: "granted", policyVersion: 1, expiresAt: 0 })],
+    ["a non-positive expiry", JSON.stringify({ state: "granted", policyVersion: 2, expiresAt: 0 })],
   ])("rejects stored preference with %s", (_label, value) => {
     const { storage } = memoryStorage({ [ANALYTICS_PREFERENCE_KEY]: value });
     const preferences = createAnalyticsPreferences({ storage, now: () => 1_000 });

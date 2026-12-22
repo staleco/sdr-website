@@ -9,6 +9,27 @@ All four apps deploy to **Cloudflare Workers** using Workers Static Assets (no P
 - Public build-time variable: `VITE_ACCOUNTS_URL` (defaults to `http://localhost:5174`).
 - Requires no Clerk keys or Worker secrets.
 
+### Waitlist analytics
+
+The default build does not read analytics preferences, show a prompt or send analytics requests.
+The following public build inputs must all be set for the marketing app to offer a choice:
+
+| Variable | Required value |
+| --- | --- |
+| `VITE_WAITLIST_ANALYTICS` | Exactly `true` |
+| `VITE_POSTHOG_REGION` | `eu` or `us`, matching the reviewed project |
+| `VITE_POSTHOG_PROJECT_TOKEN` | Public `phc_` project token, never a personal API key |
+
+Supply these in the build environment so Turbo hashes their values. When changing local env files,
+build directly with `pnpm --filter @staleco/sdr-marketing build` to bypass cached output. To
+disable collection, remove the switch and rebuild and redeploy. An already open tab can continue
+using its original bundle; confirm a provider-side emergency stop before rollout.
+
+Complete [legal publication](#legal-publication) and the [provider checks](../architecture/data-platform.md#activation-and-future-expansion)
+before enabling production. Confirm the ingest host in the site's `connect-src` policy, anonymous
+capture, IP suppression, disabled geolocation and permitted properties on received events.
+Use separate test and production projects. Review campaign codes before distributing links.
+
 ### Legal publication
 
 The [waitlist policies](../README.md#legal-copy) are compiled into `/privacy`, `/terms` and

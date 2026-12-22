@@ -1,16 +1,13 @@
 import { Button } from "@staleco/sdr-components";
-import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useCallback, useEffect, useState } from "react";
 import type { AnalyticsConsent as AnalyticsConsentState } from "../lib/analytics/consent";
-import {
-  ANALYTICS_PREFERENCE_KEY,
-  type AnalyticsPreferences,
-  createAnalyticsPreferences,
-} from "../lib/analytics/preferences";
+import { ANALYTICS_PREFERENCE_KEY, type AnalyticsPreferences } from "../lib/analytics/preferences";
 import styles from "./AnalyticsConsent.module.css";
 
 export interface AnalyticsConsentProps {
-  readonly preferences?: AnalyticsPreferences;
-  readonly showNoticeLink?: boolean;
+  readonly preference: ReturnType<typeof usePreference>;
+  readonly banner?: boolean;
 }
 
 function statusCopy(consent: AnalyticsConsentState): string {
@@ -30,9 +27,18 @@ function statusCopy(consent: AnalyticsConsentState): string {
   }
 }
 
-function usePreference(preferences?: AnalyticsPreferences) {
-  const [store] = useState(() => preferences ?? createAnalyticsPreferences());
-  const [consent, setConsent] = useState<AnalyticsConsentState>({ state: "unknown" });
+export function usePreference(
+  store: AnalyticsPreferences,
+  apply: (choice: AnalyticsConsentState) => void,
+) {
+  const [consent, update] = useState<AnalyticsConsentState>();
+  const setConsent = useCallback(
+    (choice: AnalyticsConsentState) => {
+      apply(choice);
+      update(choice);
+    },
+    [apply],
+  );
   useEffect(() => {
     const refresh = () => setConsent(store.read());
     const onStorage = (event: StorageEvent) => {
@@ -41,30 +47,32 @@ function usePreference(preferences?: AnalyticsPreferences) {
     refresh();
     window.addEventListener("storage", onStorage);
     window.addEventListener("focus", refresh);
+    window.addEventListener("pageshow", refresh);
     return () => {
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("focus", refresh);
+      window.removeEventListener("pageshow", refresh);
     };
-  }, [store]);
+  }, [store, setConsent]);
 
   useEffect(() => {
-    if (consent.state !== "granted") return;
+    if (consent?.state !== "granted") return;
     const remaining = consent.expiresAt - Date.now();
     const timer = setTimeout(() => setConsent(store.read()), Math.min(remaining, 2_147_483_647));
     return () => clearTimeout(timer);
-  }, [store, consent]);
+  }, [store, consent, setConsent]);
   return { consent, setConsent, store };
 }
 
 function PreferenceActions({ consent, setConsent, store }: ReturnType<typeof usePreference>) {
-  if (consent.state === "granted") {
+  if (consent?.state === "granted") {
     return (
       <Button variant="outline" onClick={() => setConsent(store.withdraw())}>
         Withdraw consent
       </Button>
     );
   }
-  if (consent.state === "unavailable") {
+  if (consent?.state === "unavailable") {
     return (
       <Button variant="outline" onClick={() => setConsent(store.refuse())}>
         Retry saving analytics off
@@ -73,43 +81,52 @@ function PreferenceActions({ consent, setConsent, store }: ReturnType<typeof use
   }
   return (
     <>
-      <Button variant="outline" onClick={() => setConsent(store.grant())}>
-        Allow analytics
+      <Button
+        variant="outline"
+        aria-label="Accept analytics"
+        onClick={() => setConsent(store.grant())}
+      >
+        Accept<span className={styles.suffix}> analytics</span>
       </Button>
-      <Button variant="outline" onClick={() => setConsent(store.refuse())}>
-        Decline analytics
+      <Button
+        variant="outline"
+        aria-label="Reject analytics"
+        onClick={() => setConsent(store.refuse())}
+      >
+        Reject<span className={styles.suffix}> analytics</span>
       </Button>
     </>
   );
 }
 
-export function AnalyticsConsent({ preferences, showNoticeLink = true }: AnalyticsConsentProps) {
-  const preference = usePreference(preferences);
-
+export function AnalyticsConsent({ preference, banner = false }: AnalyticsConsentProps) {
+  if (!preference.consent) return null;
   return (
-    <section className={styles.panel} aria-labelledby="analytics-preferences-heading">
+    <section
+      className={styles.panel}
+      data-banner={banner}
+      aria-labelledby="analytics-preferences-heading"
+    >
       <div className={styles.copy}>
         <h2 id="analytics-preferences-heading" className={styles.heading}>
-          Analytics preferences
+          {banner ? "Allow optional analytics?" : "Analytics preferences"}
         </h2>
         <p className={styles.body}>
-          May we use PostHog to count public page views and clicks to our docs? We remember your
-          choice for up to 90 days in this browser and never link your visit to an account.
+          May we use PostHog to measure how you found SDR, which pages you visit and whether you
+          join the waitlist? We never send your email. You can change your choice anytime under
+          Cookies. We remember it for up to 90 days.
         </p>
-        {showNoticeLink && (
-          <a href="/privacy" className={styles.link}>
-            Read the privacy notice
-          </a>
-        )}
       </div>
-
-      <div className={styles.controls}>
+      {!banner && (
         <output aria-live="polite" className={styles.status}>
           {statusCopy(preference.consent)}
         </output>
-        <div className={styles.actions}>
-          <PreferenceActions {...preference} />
-        </div>
+      )}
+      <div className={styles.actions}>
+        <PreferenceActions {...preference} />
+        <Link to={banner ? "/cookies" : "/privacy"} className={styles.link}>
+          {banner ? "Cookie policy" : "Privacy policy"}
+        </Link>
       </div>
     </section>
   );

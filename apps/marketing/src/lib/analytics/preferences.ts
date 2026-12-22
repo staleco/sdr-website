@@ -2,7 +2,7 @@ import type { AnalyticsConsent } from "./consent";
 
 export const ANALYTICS_PREFERENCE_KEY = "sdr.marketing.analytics.consent.v1";
 export const ANALYTICS_CONSENT_DURATION_MS = 90 * 24 * 60 * 60 * 1000;
-export const ANALYTICS_POLICY_VERSION = 1;
+export const ANALYTICS_POLICY_VERSION = 2;
 const WRITE_PROBE = `${ANALYTICS_PREFERENCE_KEY}.probe`;
 
 export interface PreferenceStorage {

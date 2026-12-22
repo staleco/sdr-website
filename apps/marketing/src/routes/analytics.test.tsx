@@ -1,0 +1,203 @@
+import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { StrictMode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ANALYTICS_PREFERENCE_KEY, createAnalyticsPreferences } from "../lib/analytics/preferences";
+import { routeTree } from "../routeTree.gen";
+
+const token = "phc_syntheticprojecttoken";
+const receive = vi.fn<typeof fetch>();
+
+async function visit(path: string) {
+  const history = createMemoryHistory({ initialEntries: [path] });
+  const router = createRouter({ routeTree, history });
+  render(
+    <StrictMode>
+      <RouterProvider router={router} />
+    </StrictMode>,
+  );
+  await screen.findByRole("heading", { level: 1 });
+  return router;
+}
+
+function events() {
+  return receive.mock.calls.map(([, request]) => JSON.parse(String(request?.body)));
+}
+
+function submit(email: string) {
+  fireEvent.change(screen.getByRole("textbox", { name: "Email address" }), {
+    target: { value: email },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Join Waitlist" }));
+}
+
+describe("waitlist analytics", () => {
+  beforeEach(() => {
+    vi.stubEnv("VITE_WAITLIST_ANALYTICS", "true");
+    vi.stubEnv("VITE_POSTHOG_PROJECT_TOKEN", token);
+    vi.stubEnv("VITE_POSTHOG_REGION", "eu");
+    vi.stubGlobal("fetch", receive.mockResolvedValue(new Response()));
+    HTMLElement.prototype.scrollIntoView = vi.fn();
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+    localStorage.clear();
+    receive.mockReset();
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ["VITE_WAITLIST_ANALYTICS", undefined],
+    ["VITE_WAITLIST_ANALYTICS", "false"],
+    ["VITE_POSTHOG_PROJECT_TOKEN", "private-token"],
+    ["VITE_POSTHOG_REGION", "https://example.test"],
+  ])("stays dormant with invalid configuration: %s = %s", async (key, value) => {
+    vi.stubEnv(key, value);
+    createAnalyticsPreferences().grant();
+    const storage = vi.spyOn(Storage.prototype, "getItem");
+    await visit("/access");
+    submit("guest@example.test");
+    expect(storage).not.toHaveBeenCalledWith(ANALYTICS_PREFERENCE_KEY);
+    expect(receive).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Accept analytics" })).toBeNull();
+  });
+
+  it("sends only explicit actions after acceptance and never reports unsaved registrations", async () => {
+    await visit("/?utm_source=github&utm_campaign=waitlist&email=guest%40example.test");
+    const panel = within(await screen.findByRole("region", { name: "Allow optional analytics?" }));
+    expect(panel.getByRole("link", { name: "Cookie policy" })).toHaveAttribute("href", "/cookies");
+    submit("guest@example.test");
+    expect(receive).not.toHaveBeenCalled();
+    fireEvent.click(panel.getByRole("button", { name: "Accept analytics" }));
+    expect(receive).toHaveBeenCalledTimes(1);
+    expect(receive.mock.calls[0]?.[0]).toBe("https://eu.i.posthog.com/i/v0/e/");
+    expect(receive.mock.calls[0]?.[1]).toMatchObject({
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      redirect: "error",
+      method: "POST",
+    });
+    const [view] = events();
+    expect(view).toEqual({
+      api_key: token,
+      event: "marketing_page_viewed",
+      distinct_id: expect.stringMatching(/^[a-f0-9-]{36}$/),
+      timestamp: expect.any(String),
+      properties: {
+        source: "marketing",
+        schema_version: 2,
+        page: "home",
+        $ip: null,
+        $geoip_disable: true,
+        $process_person_profile: false,
+        utm_source: "github",
+        utm_campaign: "waitlist",
+        device_category: "desktop",
+        browser_family: "other",
+        os_family: expect.any(String),
+      },
+    });
+    submit("invalid");
+    submit("guest@example.test");
+    const nav = within(screen.getByRole("navigation", { name: "Primary" }));
+    fireEvent.click(nav.getByRole("link", { name: "WAITLIST" }));
+    await waitFor(() => expect(events()).toHaveLength(4));
+    expect(events().slice(1)).toMatchObject([
+      { event: "waitlist_registration_failed", properties: { reason: "invalid" } },
+      { event: "waitlist_registration_failed", properties: { reason: "unavailable" } },
+      { event: "waitlist_cta_clicked", properties: { placement: "navigation" } },
+    ]);
+    expect(JSON.stringify(events())).not.toMatch(/guest|example\.test|email|completed/i);
+    expect(new Set(events().map((event) => event.distinct_id))).toEqual(
+      new Set([view.distinct_id]),
+    );
+  });
+
+  it("counts each completed page once, excluding hash changes and legal routes", async () => {
+    createAnalyticsPreferences().grant();
+    const router = await visit("/");
+    await waitFor(() => expect(receive).toHaveBeenCalledTimes(1));
+    await act(() => router.navigate({ to: "/", hash: "developers" }));
+    const nav = within(screen.getByRole("navigation", { name: "Primary" }));
+    fireEvent.click(nav.getByRole("link", { name: /DOCS/ }));
+    await waitFor(() => expect(events()).toHaveLength(3));
+    expect(events()).toMatchObject([
+      { event: "marketing_page_viewed", properties: { page: "home" } },
+      { event: "marketing_navigation_clicked", properties: { target: "capabilities" } },
+      { event: "marketing_page_viewed", properties: { page: "capabilities" } },
+    ]);
+    for (const to of ["/terms", "/privacy", "/cookies"] as const) {
+      await act(() => router.navigate({ to }));
+      submit("guest@example.test");
+    }
+    expect(receive).toHaveBeenCalledTimes(3);
+    await act(() => router.navigate({ to: "/capabilities" }));
+    expect(receive).toHaveBeenCalledTimes(4);
+  });
+
+  it("keeps analytics off when the browser cannot persist acceptance", async () => {
+    await visit("/access");
+    const accept = await screen.findByRole("button", { name: "Accept analytics" });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("storage blocked");
+    });
+    fireEvent.click(accept);
+    submit("guest@example.test");
+    expect(screen.getByText(/Analytics is off/)).toBeInTheDocument();
+    expect(receive).not.toHaveBeenCalled();
+  });
+
+  it("ends a visit on page hide and checks the saved choice on browser restore", async () => {
+    const store = createAnalyticsPreferences();
+    store.grant();
+    receive.mockImplementation(() => new Promise(() => {}));
+    await visit("/access");
+    await waitFor(() => expect(receive).toHaveBeenCalledTimes(1));
+    fireEvent(window, new Event("pagehide"));
+    expect(receive.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+    store.withdraw();
+    fireEvent(window, new Event("pageshow"));
+    submit("guest@example.test");
+    expect(receive).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows rejection, a later grant and immediate cancellation from the cookie page", async () => {
+    receive.mockImplementation(() => new Promise(() => {}));
+    const router = await visit("/access");
+    fireEvent.click(await screen.findByRole("button", { name: "Reject analytics" }));
+    submit("guest@example.test");
+    fireEvent.click(screen.getByRole("link", { name: "COOKIES" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Accept analytics" }));
+    expect(receive).not.toHaveBeenCalled();
+    await act(() => router.navigate({ to: "/access" }));
+    const signal = receive.mock.calls[0]?.[1]?.signal;
+    expect(signal?.aborted).toBe(false);
+    await act(() => router.navigate({ to: "/cookies" }));
+    fireEvent.click(screen.getByRole("button", { name: "Withdraw consent" }));
+    expect(signal?.aborted).toBe(true);
+    await act(() => router.navigate({ to: "/access" }));
+    expect(receive).toHaveBeenCalledTimes(1);
+  });
+
+  it("cancels an active request on cross-tab withdrawal and checks storage before each action", async () => {
+    receive.mockImplementation(() => new Promise(() => {}));
+    const store = createAnalyticsPreferences();
+    store.grant();
+    await visit("/access");
+    await waitFor(() => expect(receive).toHaveBeenCalledTimes(1));
+    store.withdraw();
+    fireEvent(window, new StorageEvent("storage", { key: ANALYTICS_PREFERENCE_KEY }));
+    expect(receive.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+    store.grant();
+    fireEvent(window, new StorageEvent("storage", { key: ANALYTICS_PREFERENCE_KEY }));
+    expect(receive).toHaveBeenCalledTimes(2);
+    expect(events()[0].distinct_id).not.toBe(events()[1].distinct_id);
+    localStorage.clear();
+    submit("guest@example.test");
+    expect(receive.mock.calls[1]?.[1]?.signal?.aborted).toBe(true);
+    expect(receive).toHaveBeenCalledTimes(2);
+  });
+});

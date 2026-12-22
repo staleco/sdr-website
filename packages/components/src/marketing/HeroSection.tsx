@@ -10,9 +10,10 @@ import bgHeroLight from "./assets/bg-hero-swiss-light.svg";
 export interface HeroSectionProps {
   readonly ref?: Ref<HTMLElement>;
   readonly videoSrc?: string;
+  readonly onJoinWaitlist?: () => void;
 }
 
-export function HeroSection({ ref, videoSrc }: HeroSectionProps) {
+export function HeroSection({ ref, videoSrc, onJoinWaitlist }: HeroSectionProps) {
   const isTablet = useMediaQuery("(max-width: 1023px)");
   const isMobile = useMediaQuery("(max-width: 639px)");
 
@@ -148,7 +149,7 @@ export function HeroSection({ ref, videoSrc }: HeroSectionProps) {
         )}
 
         <div className={styles.ctaRow} data-hero-reveal="">
-          <SplitTileAction href="#waitlist" label="Join Waitlist" />
+          <SplitTileAction href="#waitlist" label="Join Waitlist" onClick={onJoinWaitlist} />
 
           <div className={styles.statusRibbon}>
             <span className={styles.liveDot} aria-hidden="true" />

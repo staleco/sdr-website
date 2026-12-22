@@ -40,6 +40,9 @@ authentication. Root `.env.local` supplies browser `VITE_*` vars to all four app
 `envDir` to the monorepo root, and only `VITE_*` values are exposed to the client), while
 `apps/<app>/.dev.vars` holds Worker secrets.
 
+[Marketing analytics](docs/setup/deployment.md#waitlist-analytics) is optional and off by default.
+Configured builds offer a choice on public product pages and preferences under Cookies.
+
 For [SDR Accounts](apps/accounts), set `VITE_CLERK_PUBLISHABLE_KEY` to your Clerk development
 publishable key. Visit `/sign-in` or `/sign-up` on port `5174`. Both forms accept a `redirect_url`
 on the configured dashboard or admin origin; other destinations fall back to the dashboard.

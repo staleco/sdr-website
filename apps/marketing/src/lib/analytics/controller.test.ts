@@ -5,11 +5,11 @@ import type { MarketingEvent } from "./events";
 const view = { name: "marketing_page_viewed", page: "home" } as const;
 const click = { name: "marketing_docs_clicked", page: "home" } as const;
 
-function setup(publicLaunch?: boolean) {
+function setup(enabled?: boolean) {
   const navigation = { pathname: "/", id: 1 };
   const send = vi.fn<(event: MarketingEvent, signal: AbortSignal) => void | Promise<void>>();
   const analytics = createMarketingAnalytics({
-    publicLaunch,
+    enabled,
     currentNavigation: () => navigation,
     send,
   });
@@ -27,10 +27,10 @@ describe("marketing analytics", () => {
     vi.useRealTimers();
   });
 
-  it("creates no identity or traffic before launch, without opt-in or on excluded paths", async () => {
+  it("creates no identity or traffic when disabled, without opt-in or on excluded paths", async () => {
     const uuid = vi.spyOn(crypto, "randomUUID");
-    for (const launch of [undefined, false]) {
-      const analytics = setup(launch);
+    for (const enabled of [undefined, false]) {
+      const analytics = setup(enabled);
       analytics.grant();
       await analytics.track(view);
       expect(analytics.send).not.toHaveBeenCalled();
@@ -55,7 +55,7 @@ describe("marketing analytics", () => {
     expect(send.mock.calls[0]?.[0]).toEqual({
       ...click,
       source: "marketing",
-      schema_version: 1,
+      schema_version: 2,
       occurred_at: new Date().toISOString(),
       session_id: expect.any(String),
     });

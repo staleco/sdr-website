@@ -23,9 +23,28 @@ waitlist email and asking us to remove you. You do not need to give a reason.
 
 ## Browser preferences
 
-We use your browser’s local storage to remember the theme you choose. The waitlist site does not use
-optional product analytics, advertising trackers or session recording. Our Cookie Policy explains how
-to manage browser storage.
+We use your browser’s local storage to remember your theme and your choice about analytics.
+Our Cookie Policy explains how to manage these settings.
+
+## Optional analytics
+
+If you accept analytics, we use PostHog to learn how visitors find SDR and where they encounter
+difficulties joining the waitlist. We count visits to public product pages, selected navigation
+clicks, clicks to join the waitlist and registration outcomes. For an unsuccessful attempt, we
+record only a general reason, such as invalid input or an unavailable service.
+
+We send the page category, interaction, time and a random identifier for this visit. Page views
+can include a recognized campaign code or referring domain and broad categories for your device,
+browser and operating system. As with other internet requests, PostHog receives your IP address
+and browser information when it handles the request.
+
+We do not send your email address, form contents, full web addresses or account details as
+analytics data. We do not link visits to accounts, record sessions or track you for advertising.
+Declining analytics has no effect on your place on the waitlist or your access to the site.
+
+Choose Cookies in the footer to change your decision or withdraw consent. Withdrawal stops new
+collection. It does not delete events already received. Once a visit ends, we may be unable to
+locate its events from your email address because we keep these records separate.
 
 ## Sharing and safeguards
 
@@ -41,7 +60,8 @@ service. Where information crosses borders, we use the safeguards required by ap
 We keep your waitlist entry until you leave the list, complete registration or the list closes.
 We remove entries that are no longer needed. We may retain a limited record of an opt-out to avoid
 contacting you again. We keep technical records only as needed to investigate faults, prevent abuse
-or meet legal obligations.
+or meet legal obligations. We delete or de-identify analytics events when we no longer need them
+to evaluate how visitors discover SDR and use the waitlist.
 
 ## Your rights and requests
 

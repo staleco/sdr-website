@@ -1,10 +1,10 @@
 # SDR Data Platform and Policy
 
-**Architecture accepted in [ADR-0008](../decisions/0008-posthog-analytics-and-data-policy.md).**
-The [waitlist website](../legal/waitlist/privacy-policy.md) does not mount analytics controls,
-read analytics preferences or send analytics events. The [marketing foundation](#marketing-foundation)
-and [launch policies](../README.md#legal-copy) are separate from the public site.
-This is an engineering guide, not a public privacy notice.
+**Architecture:** [ADR-0008](../decisions/0008-posthog-analytics-and-data-policy.md), amended by
+[ADR-0009](../decisions/0009-waitlist-analytics.md) for waitlist analytics.
+Public marketing collection requires both [build configuration](../setup/deployment.md#waitlist-analytics)
+and a current visitor opt-in. The [public policy](../legal/waitlist/privacy-policy.md) is distinct
+from this engineering guide.
 
 ## What counts as active use?
 
@@ -20,7 +20,9 @@ windows as partial rather than interpreting missing days as inactivity.
 
 | Question | Proposed measure | Source and limits |
 | --- | --- | --- |
-| Do visitors find the docs? | Sessions with a docs click after a page view / sessions with a page view | Opted-in marketing sessions after launch |
+| Do visitors try to join? | Visits with a waitlist CTA click after a view / visits with a view | Opted-in marketing visits; direct form use can bypass the CTA |
+| Do visitors join? | Visits with a confirmed completion after a view / visits with a view | Opted-in visits only, once intake exists. Count actual registrations in the waitlist database. |
+| Do visitors find the docs? | Visits with a docs handoff after a view / visits with a view | Requires a real documentation link; internal navigation does not qualify |
 | Do developers try setup? | Share of accounts shown quick connect that subsequently select a method | Opted-in dashboard accounts in the same reporting week |
 | Do new accounts activate? | Share of newly admitted accounts that make a first successful reference request within seven days of gaining access | SDR backend; include only cohorts with seven days of follow-up |
 | Do developers return? | Share of first-use accounts active on UTC day 7 or day 30 after first use | SDR backend; report each cohort only after its follow-up day ends |
@@ -34,7 +36,7 @@ not authorize it.
 
 | Owner | Responsibility |
 | --- | --- |
-| `apps/marketing` | After public launch and opt-in, send approved public interactions to PostHog. Keep the site static and free of Clerk and BFF dependencies. |
+| `apps/marketing` | Send approved public interactions to PostHog after opt-in, including during the waitlist. Keep the site static and free of Clerk and BFF dependencies. |
 | `apps/dashboard` | Send approved interactions through `packages/api-client` to the same-origin dashboard BFF. The BFF verifies the session, active status, consent and schema before forwarding. |
 | `apps/accounts`, `apps/admin` | Keep sign-in, signup, callbacks, redirects and administrative workflows outside PostHog. |
 | SDR backend | Enforce quotas and produce usage counters and approved activity aggregates. Keep request content out of reporting. |
@@ -47,16 +49,20 @@ which events qualify. Shared styles and components do not initialize analytics.
 
 ## Initial event contract
 
-Each event has a stable name, `schema_version: 1`, a source (`marketing` or
-`dashboard`), an occurrence time and the [source-specific identifier](#consent-and-identity).
+Marketing events use `schema_version: 2`, `source: marketing`, a page category, an occurrence
+time and a [visit identifier](#consent-and-identity). Dashboard and experiment events remain proposals.
 Only marketing can emit `marketing_*`, only the dashboard can emit `quick_connect_*`, and
 experiments must match their approved source. The table lists the only event-specific fields.
 Use enumerated values from app state, never raw URLs, DOM text or callback payloads.
 
 | Event | Trigger and purpose | Allowed fields |
 | --- | --- | --- |
-| `marketing_page_viewed` | Once per completed eligible navigation, to measure discovery | `page`: `home`, `capabilities`, `access` |
-| `marketing_docs_clicked` | Explicit docs link activation, to measure handoff | `page`: same enum as above |
+| `marketing_page_viewed` | Current eligible page on opt-in and each completed page change | Reviewed campaign codes, referring domain and coarse device/browser/OS categories below |
+| `marketing_navigation_clicked` | Selected internal links | `target`: `home`, `developers`, `agents`, `capabilities` |
+| `waitlist_cta_clicked` | Link to the waitlist form | `placement`: `hero`, `navigation` |
+| `waitlist_registration_failed` | Submission rejected locally or unavailable | `reason`: `invalid`, `unavailable` |
+| `waitlist_registration_completed` | Confirmed save only; no live trigger until intake exists | None |
+| `marketing_docs_clicked` | Reserved for an actual documentation handoff | None |
 | `quick_connect_viewed` | First display of the setup options per dashboard visit, to measure reach | None |
 | `quick_connect_selected` | Developer chooses a setup method, to measure intent | `method`: `cli`, `mcp` |
 | `experiment_exposed` | First actual display of an assigned variant per experiment and subject, to measure exposure | Reviewed `experiment` and `variant` codes from the experiment registry |
@@ -68,40 +74,49 @@ added by the provider. Disable automatic page views, autocapture, replay and exc
 
 **Never include** email addresses, raw Clerk IDs, credentials, API keys, key names or prefixes, session
 tokens, prompts, SDR query text, source code, private payloads, form values, full URLs, query
-strings, fragments or referrers. Exclude waitlist interactions and key creation, reveal and copy
-flows. Send no optional traffic on pre-launch or signup routes.
+strings, fragments, raw referrers or IP addresses in event fields. Exclude account signup,
+authentication, key creation, reveal and copy flows. No form values, free-text errors, membership
+signals or generic click listeners.
 
 ### Marketing foundation
 
-The [controller](../../apps/marketing/src/lib/analytics/controller.ts) is not connected to the
-router, UI or PostHog. It takes an explicit public-launch switch (off by default), a function
-that reads the current completed navigation and an injected sender. No SDK, storage or network
-access is needed to use it with a test sender.
+The [marketing provider](../../apps/marketing/src/components/MarketingAnalytics.tsx) owns one
+[visit](../../apps/marketing/src/lib/analytics/visit.ts) per mounted app. Without valid build
+configuration it renders only the site. Otherwise it shows a banner on eligible pages for
+undecided visitors and keeps preferences available on `/cookies`, linked from the footer.
+Legal routes can change consent but never emit events.
 
-- Call `track` with only `name` and `page`. The [event validator](../../apps/marketing/src/lib/analytics/events.ts)
-  checks the page against the router pathname (`/`, `/capabilities` or `/access`). Supply a
-  local navigation sequence number, never a URL. Advance it once per completed page navigation,
-  not for query or fragment changes. Repeated views of that navigation are dropped.
-- The app must only call `marketing_docs_clicked` for a real documentation handoff. The current
-  “Explore Docs” link to `/capabilities` is internal navigation. Never derive events from
-  generic DOM clicks, waitlist interactions or sign-in links.
+- The [validator](../../apps/marketing/src/lib/analytics/events.ts) checks the exact action
+  shape and matches `page` to `/` (`home`), `/capabilities` or `/access`. The local navigation
+  sequence advances only on completed pathname changes. Query and fragment changes do not count
+  as new views. “Explore Docs” goes to `/capabilities` and counts only as navigation.
+- [Discovery properties](../../apps/marketing/src/lib/analytics/discovery.ts) use only the current
+  page's query at capture time. Allow a single reviewed value each for `utm_source`, `utm_medium`,
+  `utm_campaign`, `utm_content` and `utm_term`. Drop unrecognized codes, repeated keys and queries
+  over 2,048 characters. Reduce the document referrer to a known HTTPS domain or omit it.
+  Classify `device_category`, `browser_family` and `os_family` locally without versions.
+  Do not persist attribution. Measure campaign outcomes within the same opted-in visit.
 - The [consent gate](../../apps/marketing/src/lib/analytics/consent.ts) takes a choice through
   `setConsent`. A grant requires a future `expiresAt` in Unix milliseconds. The controller
   creates `session_id` on the first eligible action and supplies `source`, `schema_version`
   and `occurred_at` (UTC ISO timestamp). Withdrawal, expiry and `dispose()` clear the session
-  and abort pending sends. The controller remains disconnected from the marketing routes.
-- The isolated [preference store](../../apps/marketing/src/lib/analytics/preferences.ts) saves
+  and abort pending sends, including on page hide. Recheck storage before each event.
+- The [preference store](../../apps/marketing/src/lib/analytics/preferences.ts) saves
   only `state`, `policyVersion` and `expiresAt` under `sdr.marketing.analytics.consent.v1` in
-  `localStorage`. Grants, refusals and withdrawals expire after 90 days. Bump the policy version
+  `localStorage`. Grants, refusals and withdrawals expire after 90 days. Policy version 2 rejects
+  grants for the old purpose. Bump the policy version
   for material changes. Reject older or malformed records and out-of-range expiries. When
   restoring a grant, test writability with a transient empty probe rather than rewriting the grant.
 - A failed save returns `unavailable`, attempts to clear any old grant and keeps the current
   store off until a successful choice. If a browser blocks both writing and removing a prior
   grant, a durable withdrawal is impossible until the visitor retries or clears site data.
-  The isolated [controls](../../apps/marketing/src/components/AnalyticsConsent.tsx) report this
-  failure. At launch, connect all changes (including expiry and withdrawals in another tab)
-  to the controller across routes, and verify cancellation before enabling a sender.
-- A sender must honor the supplied `AbortSignal` and check it after asynchronous initialization.
+  The [controls](../../apps/marketing/src/components/AnalyticsConsent.tsx) report this failure
+  and synchronize changes on storage events, focus and browser restore.
+- The [PostHog adapter](../../apps/marketing/src/lib/analytics/posthog.ts) uses direct capture,
+  mapping the random `session_id` to `distinct_id` and `occurred_at` to `timestamp`. It sets
+  `$process_person_profile: false`, `$geoip_disable: true` and `$ip: null`. Omit browser credentials
+  and referrer, reject redirects and pass the controller's `AbortSignal`. The provider still
+  receives network metadata. Verify stored properties and project settings before activation.
   Each send has a five-second deadline. A skipped, cancelled or failed action is never retried
   or queued. Cancellation cannot recall an event a receiver already accepted.
 

@@ -23,8 +23,28 @@ technical information involved in loading the site.
 
 ## Analytics and advertising
 
+Optional analytics is off unless you accept it. When you agree, we use PostHog to measure how
+visitors find SDR, which product pages and links they use and whether they join the waitlist.
+We group these events with a random identifier held in memory for this visit. We discard the
+identifier when the visit ends, consent expires or you withdraw it. We do not link it to your
+email address or an account.
+
 We do not use analytics cookies, advertising cookies, tracking pixels or session replay on the
 waitlist site. Joining the waitlist does not give permission to track your browsing.
+
+## Changing your analytics choice
+
+When analytics is offered, you can accept or reject it in the banner or under Analytics
+preferences on this page. Choose Cookies in the footer to return here and change your choice.
+Withdrawal stops new analytics. It does not erase events already sent to PostHog.
+
+We remember your choice in this browser’s local storage for up to 90 days. The record contains
+only your decision, the policy version and the expiry time. The same period applies to acceptance,
+rejection and withdrawal. This period applies to the choice, not to the events themselves.
+
+Analytics stays off if the choice expires, the policy changes materially or we cannot verify
+your choice. If your browser blocks a change, clear site data to remove an earlier choice or
+retry when storage is available.
 
 ## Managing site data
 

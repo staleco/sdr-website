@@ -7,6 +7,7 @@ import {
 } from "@staleco/sdr-components/marketing";
 import { createFileRoute } from "@tanstack/react-router";
 import { MotionConfig } from "motion/react";
+import { useMarketingInteraction } from "../components/MarketingAnalytics";
 import { MarketingLink } from "../components/MarketingLink";
 import {
   AnimatedDial,
@@ -22,10 +23,14 @@ export const Route = createFileRoute("/")({
 
 export function MarketingHomePage() {
   const { hero, manifesto } = useHomeReveals();
+  const track = useMarketingInteraction();
   return (
     <MotionConfig reducedMotion="user">
       <div className={styles.page}>
-        <HeroSection ref={hero} />
+        <HeroSection
+          ref={hero}
+          onJoinWaitlist={() => track?.({ name: "waitlist_cta_clicked", placement: "hero" })}
+        />
         <ShowcaseSection Link={MarketingLink} Plate={AnimatedPlate} />
         <SpecimenMosaicSection Dial={AnimatedDial} Disc={AnimatedDisc} />
         <ManifestoSection ref={manifesto} />

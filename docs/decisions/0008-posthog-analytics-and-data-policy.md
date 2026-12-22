@@ -1,6 +1,6 @@
 # 0008: Use PostHog for Opt-In Product Analytics and Experiments
 
-- **Status:** Accepted
+- **Status:** Superseded by [0009](0009-waitlist-analytics.md) for marketing timing and waitlist events
 - **Date:** 2026-12-21
 
 ## Context

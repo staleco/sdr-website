@@ -2,7 +2,7 @@ import { createConsentGate } from "./consent";
 import { type MarketingAction, type MarketingEvent, readMarketingAction } from "./events";
 
 interface MarketingAnalyticsOptions {
-  readonly publicLaunch?: boolean;
+  readonly enabled?: boolean;
   /** A local sequence number per completed navigation, never a URL or user ID. */
   readonly currentNavigation: () => { id: number; pathname: string };
   readonly send: (event: MarketingEvent, signal: AbortSignal) => void | Promise<void>;
@@ -56,7 +56,7 @@ export function createMarketingAnalytics(options: MarketingAnalyticsOptions) {
 
   async function track(input: MarketingAction): Promise<DispatchResult> {
     const grant = consent.currentSignal();
-    if (!grant || options.publicLaunch !== true) return "skipped";
+    if (!grant || options.enabled !== true) return "skipped";
 
     try {
       const { pathname, id } = options.currentNavigation();
@@ -71,7 +71,7 @@ export function createMarketingAnalytics(options: MarketingAnalyticsOptions) {
 
       const event: MarketingEvent = {
         ...action,
-        schema_version: 1,
+        schema_version: 2,
         source: "marketing",
         session_id: visit.id,
         occurred_at: new Date().toISOString(),
