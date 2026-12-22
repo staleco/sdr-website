@@ -23,7 +23,7 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/wa
 - [x] Redesigned Signal-A × Format × Illoca homepage (`Website - Home` Figma sync) with Light/Dark parity
 - [x] Early-access form with local validation and accessible feedback states
 - [x] Optional [waitlist analytics](decisions/0009-waitlist-analytics.md) with consent controls and allowlisted PostHog delivery, disabled by default
-- [x] [Local waitlist intake](architecture/overview.md#waitlist-intake) with D1 persistence, duplicate-safe retries, rate limits and confirmation-only completion events
+- [x] [Waitlist intake](architecture/overview.md#waitlist-intake) with Node and SQLite locally, D1 in the Worker, duplicate-safe retries, rate limits and confirmation-only completion events
 - [ ] Verify analytics provider settings and production activation separately
 - [ ] Verify Turnstile, production bindings, routing, confirmation emails and removal handling before public intake
 - [ ] Public capabilities & documentation handoff links (`Docs ↗`, `Sign In` via `VITE_ACCOUNTS_URL`)

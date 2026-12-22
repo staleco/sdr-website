@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { readSubmission } from "./submission";
+import { readSubmission } from "./submission.ts";
 
 interface Dependencies {
   limit: (key: string) => Promise<{ success: boolean }>;

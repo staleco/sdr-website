@@ -426,6 +426,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: 5.20261216.1
         version: 5.20261216.1
+      '@hono/node-server':
+        specifier: ^2.1.13
+        version: 2.1.13(hono@4.13.27)
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12

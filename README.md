@@ -41,8 +41,9 @@ authentication. Root `.env.local` supplies browser `VITE_*` vars to the four SPA
 `envDir` to the monorepo root, and only `VITE_*` values are exposed to the client), while
 `apps/<app>/.dev.vars` holds Worker secrets.
 
-For [local waitlist intake](docs/setup/deployment.md#local-waitlist-intake), run the Worker
-separately and enable the marketing dev proxy flow. The default form sends no address.
+For [local waitlist intake](docs/setup/deployment.md#local-waitlist-intake), run the Node
+server separately and enable intake in marketing. SQLite persists registrations across restarts.
+Local signup requires neither Wrangler nor Cloudflare credentials. The default form sends no address.
 
 [Marketing analytics](docs/setup/deployment.md#waitlist-analytics) is optional and off by default.
 Configured builds offer a choice on public product pages and preferences under Cookies.

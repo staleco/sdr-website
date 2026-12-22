@@ -51,26 +51,27 @@ separately. Publishing a document does not activate analytics.
 
 ### Local waitlist intake
 
-Use synthetic addresses only. Start with Node `22.19+` or the project's Node `24.20.0` and
-a supported `workerd` host (macOS `13.5+` or Linux with glibc `2.35+`). From the repository root,
-apply the migration locally, then run the Worker and marketing dev servers in separate terminals:
+Use synthetic addresses only. With Node `22.19+` or the project's Node `24.20.0`, run these
+commands from the repository root in separate terminals. Local signup needs no Wrangler,
+`workerd`, Cloudflare credentials or manual migration.
 
 ```bash
-pnpm --filter @staleco/sdr-waitlist exec wrangler d1 migrations apply WAITLIST_DB --local
 pnpm --filter @staleco/sdr-waitlist dev:local
 VITE_WAITLIST_INTAKE=true pnpm --filter @staleco/sdr-marketing dev
 ```
 
-Open `http://localhost:5173`. Vite proxies `/waitlist/signup` to `127.0.0.1:8788`. Submit
-`reader@example.test` twice, reloading between attempts. Both should confirm, with one local
-row and the original timestamp. The Worker uses local D1 state in `apps/waitlist/.wrangler/`.
-The [handler tests](../../apps/waitlist/src/app.test.ts) exercise the SQL with in-memory SQLite
-on hosts without `workerd`. They do not verify Cloudflare bindings.
+Open `http://localhost:5173`. Vite proxies `/waitlist/signup` to the [Node server](../../apps/waitlist/scripts/dev.ts)
+on `127.0.0.1:8788`. Submit `reader@example.test` twice, reloading between attempts. Both
+should confirm, with one row and the original timestamp. The marketing switch requires exactly
+`true` and a loopback hostname. The [shared handler](../architecture/overview.md#waitlist-intake)
+separately checks the origin and host. Analytics is independent.
 
-The marketing switch requires exactly `true` and a loopback hostname. The Worker separately
-checks the [request origin and host](../architecture/overview.md#waitlist-intake). Analytics is
-independent. After binding changes, regenerate the checked-in declarations with
-`pnpm --filter @staleco/sdr-waitlist exec wrangler types --include-runtime=false --include-main-module=false`.
+The server applies the [initial D1 migration](../../apps/waitlist/migrations/0001_waitlist.sql)
+to a new SQLite database at `apps/waitlist/.local/waitlist.sqlite`. This Git-ignored file
+persists across restarts and is separate from Cloudflare D1. All local clients share a rolling
+limit of ten attempts per minute. Restarting the server resets only the in-memory limit.
+The [HTTP tests](../../apps/waitlist/scripts/local-server.test.ts) exercise this adapter
+without touching the development database.
 
 ### Public activation prerequisites
 
@@ -89,6 +90,9 @@ preview URLs. The zero database ID is a local placeholder. Public activation req
 4. Route the signup path on the marketing host to `sdr-waitlist` ahead of the static SPA.
    Verify new and duplicate entries, rejected challenges, rate limits, storage outages and
    retries in a test environment before accepting public submissions.
+
+After changing Worker bindings, regenerate the checked-in declarations on a Wrangler-capable
+host with `pnpm --filter @staleco/sdr-waitlist exec wrangler types --include-runtime=false --include-main-module=false`.
 
 ## `apps/accounts` (`sdr-accounts`, `accounts.<domain>`)
 

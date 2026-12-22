@@ -40,9 +40,12 @@ repository.
 ## Waitlist intake
 
 The [marketing client](../../apps/marketing/src/lib/waitlist.ts) submits to the
-[signup Worker](../../apps/waitlist/src/app.ts) without cookies or Clerk authentication.
+[signup handler](../../apps/waitlist/src/app.ts) without cookies or Clerk authentication.
 [Local development](../setup/deployment.md#local-waitlist-intake) is the only enabled path.
-The Worker requires an HTTP loopback host and an `Origin` of `http://localhost:5173` or
+The [Node adapter](../../apps/waitlist/scripts/local-server.ts) injects SQLite and an in-memory
+rate limiter. The [Worker entry point](../../apps/waitlist/src/index.ts) uses Cloudflare D1 and
+the rate limit binding. Both run the same Hono routes and parameterized SQL.
+The handler requires an HTTP loopback host and an `Origin` of `http://localhost:5173` or
 `http://127.0.0.1:5173`. It does not enable CORS.
 
 ```http
@@ -54,13 +57,13 @@ Content-Type: application/json
 ```
 
 Send only `email`, with no query string, in up to 1,024 bytes of uncompressed UTF-8 JSON.
-The Worker trims whitespace and accepts ASCII addresses up to 254 characters with an unquoted
+The handler trims whitespace and accepts ASCII addresses up to 254 characters with an unquoted
 local part of at most 64 characters and a dotted domain. It lowercases the domain, preserves
 the first local-part spelling and compares the whole address case-insensitively. It does not
 strip dots or `+` tags. The [migration](../../apps/waitlist/migrations/0001_waitlist.sql)
 defaults new entries to `pending` with a UTC timestamp.
 
-Both new and existing entries return `200 {"data":{"registered":true}}` after D1 succeeds.
+Both new and existing entries return `200 {"data":{"registered":true}}` after the database confirms the write.
 Responses specify `Cache-Control: no-store`. Errors use `{"error":{"code":"…","message":"…"}}`.
 
 | Status | Code | Recovery |
@@ -72,7 +75,7 @@ Responses specify `Cache-Control: no-store`. Errors use `{"error":{"code":"…",
 | `429` | `rate_limited` | Wait for `Retry-After: 60` before retrying. |
 | `503` | `unavailable` | Retry later. The limiter, storage or request deadline prevented confirmation. |
 
-The Worker stops waiting after six seconds and the client after eight. A write already in
+The handler stops waiting after six seconds and the client after eight. A write already in
 progress may still commit. Network failures, unexpected responses and timeouts never confirm
 signup. Repeating the submission is safe. See [ADR-0010](../decisions/0010-waitlist-intake.md).
 
