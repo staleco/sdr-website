@@ -1,8 +1,9 @@
 # SDR Data Platform and Policy
 
 **Architecture accepted in [ADR-0008](../decisions/0008-posthog-analytics-and-data-policy.md).**
-Implementation and production activation are pending. This guide defines the initial measurement
-plan and the checks required before collection. It is not a public privacy notice.
+The [marketing foundation](#marketing-foundation) runs in isolation with synthetic tests.
+Application integration and production activation are pending. This is an engineering guide,
+not a public privacy notice.
 
 ## What counts as active use?
 
@@ -45,7 +46,7 @@ which events qualify. Shared styles and components do not initialize analytics.
 
 ## Initial event contract
 
-Each proposed event has a stable name, `schema_version: 1`, a source (`marketing` or
+Each event has a stable name, `schema_version: 1`, a source (`marketing` or
 `dashboard`), an occurrence time and the [source-specific identifier](#consent-and-identity).
 Only marketing can emit `marketing_*`, only the dashboard can emit `quick_connect_*`, and
 experiments must match their approved source. The table lists the only event-specific fields.
@@ -68,6 +69,29 @@ added by the provider. Disable automatic page views, autocapture, replay and exc
 tokens, prompts, SDR query text, source code, private payloads, form values, full URLs, query
 strings, fragments or referrers. Exclude waitlist interactions and key creation, reveal and copy
 flows. Send no optional traffic on pre-launch or signup routes.
+
+### Marketing foundation
+
+The [controller](../../apps/marketing/src/lib/analytics/controller.ts) is not connected to the
+router, UI or PostHog. It takes an explicit public-launch switch (off by default), a function
+that reads the current completed navigation and an injected sender. No SDK, storage or network
+access is needed to use it with a test sender.
+
+- Call `track` with only `name` and `page`. The [event validator](../../apps/marketing/src/lib/analytics/events.ts)
+  checks the page against the router pathname (`/`, `/capabilities` or `/access`). Supply a
+  local navigation sequence number, never a URL. Advance it once per completed page navigation,
+  not for query or fragment changes. Repeated views of that navigation are dropped.
+- The app must only call `marketing_docs_clicked` for a real documentation handoff. The current
+  “Explore Docs” link to `/capabilities` is internal navigation. Never derive events from
+  generic DOM clicks, waitlist interactions or sign-in links.
+- The [consent gate](../../apps/marketing/src/lib/analytics/consent.ts) takes a choice through
+  `setConsent`. A grant requires a future `expiresAt` in Unix milliseconds. The controller
+  creates `session_id` on the first eligible action and supplies `source`, `schema_version`
+  and `occurred_at` (UTC ISO timestamp). Withdrawal, expiry and `dispose()` clear the session
+  and abort pending sends. The consent UI and preference lifetime remain to be defined.
+- A sender must honor the supplied `AbortSignal` and check it after asynchronous initialization.
+  Each send has a five-second deadline. A skipped, cancelled or failed action is never retried
+  or queued. Cancellation cannot recall an event a receiver already accepted.
 
 ## Consent and identity
 

@@ -35,9 +35,12 @@
 - Implement BFF routes (`/api/keys`, `/api/usage`) backed by `SDR_API`.
 - Build key creation modal with one-time in-memory secret reveal/copy, scope management
   (`mcp:connect`, etc.), revocation flows, and usage/rate-limit views with TanStack Query.
-- Finalize backend activity metrics, consent and event contracts under the accepted
-  [ADR-0008](decisions/0008-posthog-analytics-and-data-policy.md). Implement and validate
-  opt-in PostHog analytics, interface flags and experiments with synthetic data.
+- Under [ADR-0008](decisions/0008-posthog-analytics-and-data-policy.md), the isolated
+  [marketing foundation](architecture/data-platform.md#marketing-foundation) implements event
+  validation, consent gating and cancellable dispatch with a synthetic sender in tests.
+- Add the privacy notice and consent controls before connecting the marketing routes to PostHog.
+  Finalize backend activity metrics and the dashboard consent and event contracts, then validate
+  authenticated analytics, interface flags and experiments with synthetic data.
 
 ## Phase 5 — Production Hardening (Planned)
 
