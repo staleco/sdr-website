@@ -47,6 +47,7 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/ac
 - [ ] **Revoke Key (`DELETE /api/keys/:id`):** immediate revocation with `["keys"]` query invalidation
 - [ ] **Usage Telemetry (`GET /api/usage?window=24h|7d|30d`):** aggregated request volume chart + `cli` / `mcp` / `http` surface and per-key breakdown
 - [ ] **In-Flow Quick Connect:** copyable Go CLI login and MCP server (`POST /mcp`) configuration snippets with placeholder tokens
+- [ ] **PostHog Growth Analytics, Feature Flags & Experiments:** implement opt-in analytics and interface experiments on public marketing pages after launch and eligible dashboard views per [ADR-0008](decisions/0008-posthog-analytics-and-data-policy.md). Exclude signup and secret handling, use opaque dashboard IDs and verify the [data platform safeguards](architecture/data-platform.md) before activation.
 
 ## `v1.0` — Production Hardening
 

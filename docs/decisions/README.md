@@ -14,6 +14,7 @@ This directory records the durable architectural decisions made for **SDR Websit
 | [0005](0005-cloudflare-workers-static-assets-deployment.md)       | Deploy both apps on Cloudflare Workers Static Assets                                   | Accepted | 2026-12-20 |
 | [0006](0006-accounts-dashboard-scope-and-modules.md)              | Define `apps/dashboard` scope, modules, and BFF data boundaries                        | Proposed | 2026-12-20 |
 | [0007](0007-split-accounts-dashboard-and-admin-apps.md)           | Split auth (`apps/accounts`), user portal (`apps/dashboard`), and `apps/admin`         | Accepted | 2026-12-20 |
+| [0008](0008-posthog-analytics-and-data-policy.md)                 | Use PostHog for opt-in product analytics and experiments                               | Accepted | 2026-12-21 |
 
 ## Adding or superseding a decision
 

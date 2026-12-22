@@ -35,8 +35,14 @@
 - Implement BFF routes (`/api/keys`, `/api/usage`) backed by `SDR_API`.
 - Build key creation modal with one-time in-memory secret reveal/copy, scope management
   (`mcp:connect`, etc.), revocation flows, and usage/rate-limit views with TanStack Query.
+- Finalize backend activity metrics, consent and event contracts under the accepted
+  [ADR-0008](decisions/0008-posthog-analytics-and-data-policy.md). Implement and validate
+  opt-in PostHog analytics, interface flags and experiments with synthetic data.
 
 ## Phase 5 — Production Hardening (Planned)
 
 - End-to-end tests for critical auth/key flows, security header review, custom domains, and
   production Cloudflare Workers deployment checklists.
+- Verify the [data platform activation checks](architecture/data-platform.md#activation-and-future-expansion)
+  before enabling production analytics. Keep marketing collection off until public launch and
+  review dashboard rollout separately. Defer warehouse adoption until reporting needs justify it.
