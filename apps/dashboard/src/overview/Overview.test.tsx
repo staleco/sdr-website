@@ -3,6 +3,7 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { DashboardShell } from "../components/DashboardShell";
+import { TestRouter } from "../test/TestRouter";
 import { active, empty } from "../test/overview-fixtures";
 import { Overview } from "./Overview";
 
@@ -14,7 +15,7 @@ afterEach(() => {
 });
 
 it("distinguishes a confirmed new workspace from unavailable data", () => {
-  const view = render(<Overview snapshot={empty} />);
+  const view = render(<Overview snapshot={empty} />, { wrapper: TestRouter });
   expect(screen.getByRole("heading", { name: /Mint your first/i })).toBeVisible();
   expect(screen.getByRole("meter", { name: "Active Keys" })).toHaveAttribute("aria-valuenow", "0");
   expect(screen.getByText(/Traffic appears/)).toBeVisible();
@@ -28,7 +29,7 @@ it("distinguishes a confirmed new workspace from unavailable data", () => {
 it("shows masked inventory, changes request ranges and copies the literal CLI template", async () => {
   const writeText = vi.fn().mockResolvedValue(undefined);
   vi.stubGlobal("navigator", { clipboard: { writeText } });
-  render(<Overview snapshot={active} />);
+  render(<Overview snapshot={active} />, { wrapper: TestRouter });
   const keys = within(screen.getByRole("table", { name: "Active API keys" }));
   expect(keys.getAllByRole("rowheader")).toHaveLength(3);
   expect(keys.getByText("sdr_test_····4f9a")).toBeVisible();
@@ -53,6 +54,7 @@ it("exposes account controls on mobile, saves theme and closes after navigation"
     <DashboardShell name="Test Developer" detail="test@example.com" onSignOut={vi.fn()}>
       <Overview snapshot={null} />
     </DashboardShell>,
+    { wrapper: TestRouter },
   );
   const trigger = screen.getByRole("button", { name: "Toggle Dashboard" });
   fireEvent.click(trigger);
@@ -61,7 +63,7 @@ it("exposes account controls on mobile, saves theme and closes after navigation"
   fireEvent.click(menu.getByRole("button", { name: "Switch to Paper" }));
   expect(localStorage.getItem("sdr-theme")).toBe("light");
   const link = menu.getByRole("link", { name: "API Keys" });
-  expect(link).toHaveAttribute("href", "#keys");
+  expect(link).toHaveAttribute("href", "/keys");
   fireEvent.click(link);
   expect(trigger).toHaveAttribute("aria-expanded", "false");
 });

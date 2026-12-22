@@ -113,6 +113,24 @@
 .option:has(:checked) input:focus-visible {
   outline-color: currentColor;
 }
+.option[data-paper="true"]:not(:has(:checked)) {
+  background: var(--sdr-paper-canvas);
+  color: var(--sdr-ink-on-light-muted);
+}
+.option[data-paper="true"] input {
+  appearance: none;
+  border: var(--sdr-rule) solid var(--sdr-border-unchecked);
+  cursor: inherit;
+}
+.option[data-paper="true"] input:checked {
+  background: var(--sdr-mint);
+  border: calc(var(--sdr-space-1) + var(--sdr-rule)) solid var(--sdr-accent-on-mint);
+}
+@media (forced-colors: active) {
+  .option[data-paper="true"] input {
+    appearance: auto;
+  }
+}
 .option span small {
   display: block;
   margin-top: var(--sdr-space-1);

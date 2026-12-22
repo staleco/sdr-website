@@ -110,10 +110,11 @@ export function Checkbox({ label, ...input }: CheckboxProps) {
 export function PermissionOption({
   label,
   description,
+  paper,
   ...props
-}: CheckboxProps & { description: string }) {
+}: CheckboxProps & { description: string; paper?: boolean }) {
   return (
-    <label className={styles.option}>
+    <label className={styles.option} data-paper={paper}>
       <input {...props} type="checkbox" />
       <span>
         {label}

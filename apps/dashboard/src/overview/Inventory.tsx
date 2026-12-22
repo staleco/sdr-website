@@ -1,38 +1,29 @@
 import {
   ActionLink,
-  Badge,
   DataTable,
   EmptyState,
-  SplitTileAction,
   type TableColumn,
   useMediaQuery,
 } from "@staleco/sdr-components";
+import { Link } from "@tanstack/react-router";
+import { MintLink } from "../components/PageHeader";
+import { KeyIdentity, ScopeBadges } from "../keys/KeyCells";
+import type { KeyRow } from "../keys/model";
 import { documentationUrl } from "../lib/accounts-url";
 import table from "./Inventory.module.css";
 import styles from "./Overview.module.css";
-import type { KeyRow, OverviewProps } from "./snapshot";
+import type { OverviewProps } from "./snapshot";
 
 const columns: TableColumn<KeyRow>[] = [
   {
     id: "key",
     label: "Key",
-    render: (key) => (
-      <div className={table.identity} data-warning={key.expiring}>
-        {key.name}
-        <small>{key.masked}</small>
-      </div>
-    ),
+    render: (key) => <KeyIdentity row={key} />,
   },
   {
     id: "scopes",
     label: "Scopes",
-    render: (key) => (
-      <div className={table.scopes}>
-        {key.scopes.map((scope) => (
-          <Badge key={scope}>{scope}</Badge>
-        ))}
-      </div>
-    ),
+    render: (key) => <ScopeBadges scopes={key.scopes} />,
   },
   { id: "used", label: "Last used", render: (key) => key.lastUsed },
   {
@@ -60,13 +51,7 @@ function FirstKey({ policy, mobile }: { policy: string; mobile: boolean }) {
       footer={policy}
       actions={
         <>
-          <SplitTileAction
-            label="Mint First Key"
-            icon="+"
-            treatment="split"
-            fullWidth={mobile}
-            disabled
-          />
+          <MintLink first fullWidth={mobile} />
           {docs && <ActionLink href={docs}>Browse Quickstart ↗</ActionLink>}
         </>
       }
@@ -83,7 +68,9 @@ export function Inventory({ snapshot }: OverviewProps) {
   return (
     <section className={styles.keys} id="keys" tabIndex={-1}>
       <div className={styles.title}>
-        <h2>API Keys</h2>
+        <h2>
+          <Link to="/keys">API Keys</Link>
+        </h2>
         {snapshot &&
           (mobile
             ? `${snapshot.keys.length} / ${snapshot.keyLimit} active`

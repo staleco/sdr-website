@@ -30,6 +30,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  history.replaceState(null, "", "/");
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.resetAllMocks();
@@ -86,7 +87,26 @@ it("waits for Clerk and verifies the BFF identity before exposing the shell", as
   expect(screen.queryByRole("meter")).toBeNull();
   expect(screen.queryByText(/Free tier|Mint your first|No requests/)).toBeNull();
   expect(screen.getByRole("radio", { name: "30D" })).toBeDisabled();
-  expect(screen.getByRole("button", { name: "Mint API Key" })).toBeDisabled();
+  expect(screen.getByRole("link", { name: "Mint API Key" })).toHaveAttribute("href", "/keys/new");
+});
+
+it("guards deep links and navigates between unavailable key screens without requesting key data", async () => {
+  history.replaceState(null, "", "/keys/new");
+  request.mockImplementation(async () => me("user_a"));
+  render(<DashboardApp />);
+  expect(await screen.findByText(/Key creation is unavailable/)).toBeVisible();
+  expect(screen.queryByRole("textbox")).toBeNull();
+  const link = screen.getByRole("link", { name: "API Keys" });
+  expect(link).toHaveAttribute("aria-current", "page");
+  fireEvent.click(link);
+  expect(
+    await screen.findByText(/inventory, creation and revocation are unavailable/),
+  ).toBeVisible();
+  expect(screen.queryByRole("table")).toBeNull();
+  fireEvent.click(screen.getByRole("link", { name: "Mint API Key" }));
+  expect(await screen.findByRole("heading", { name: "Mint API Key" })).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(request).toHaveBeenCalledWith("/api/me", expect.anything());
 });
 
 it("discards a verified match on session switch and rejects an identity mismatch", async () => {

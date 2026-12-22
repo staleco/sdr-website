@@ -46,31 +46,6 @@
     border-radius: var(--sdr-radius-round);
   }
 }
-.identity {
-  font: var(--sdr-type-nav-default-14);
-  font-weight: 500;
-}
-.identity[data-warning="true"] {
-  padding-inline-start: var(--sdr-space-2-5);
-  border-inline-start: var(--sdr-rule-strong) solid var(--sdr-accent-gold);
-}
-.identity small {
-  display: block;
-  font: var(--sdr-type-mono-data-11);
-  color: var(--sdr-ink-secondary);
-  margin-top: var(--sdr-space-1);
-}
-.scopes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sdr-space-1-5);
-}
-.scopes span {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  padding-block: var(--sdr-space-half);
-  min-height: 1.375rem;
-}
 .inventory p {
   border-top: var(--rule);
   padding-top: var(--sdr-space-3-5);
@@ -88,7 +63,7 @@
 .first section > div:first-of-type {
   max-width: 34.5rem;
 }
-.first section a {
+.first section a:not(:has(span)) {
   font: var(--sdr-type-mono-data-11);
 }
 .first section footer {
@@ -183,10 +158,5 @@
   }
   .inventory table tbody td:nth-child(4) > div::before {
     content: "· ";
-  }
-  .inventory .scopes span {
-    font: var(--sdr-type-mono-emphasis-10);
-    padding-inline: var(--sdr-space-1-5);
-    min-height: 1.1875rem;
   }
 }

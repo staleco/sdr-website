@@ -94,7 +94,7 @@ Keep a newly minted key only in the owner's in-memory state. `SecretReveal` copi
 request. Its required `onDismiss` callback must clear that state and unmount the reveal.
 Never put a secret in a URL, storage, logs, or an example.
 
-## Dashboard Overview
+## Dashboard Overview and API Keys
 
 The [shell](../../apps/dashboard/src/components/DashboardShell.tsx) uses `NavigationRail` at
 75rem and above and `TopBar` below it, with the `menu-lines` disclosure under 48rem. Import
@@ -109,6 +109,17 @@ The optional `highlight` marks the first literal match without changing the copi
 The presentation snapshot is not an API schema. A missing snapshot renders unavailable states;
 only an explicit empty inventory shows the first-key prompt. The
 [test fixtures](../../apps/dashboard/src/test/overview-fixtures.ts) are excluded from the app entry.
+
+[API Keys](../../apps/dashboard/src/keys/KeyInventory.tsx) shares the page heading and masked
+key cells with Overview. `FilterTabs` separates active, expiring and historical keys. Expiring
+keys count toward capacity. On narrow screens a disclosure opens the scope filters.
+
+[Mint API Key](../../apps/dashboard/src/keys/CreateKey.tsx) uses `PermissionOption` with the
+`paper` treatment, `Segments` and `SecretReveal`. Configuration and reveal stack below 75rem.
+The reveal accepts a warning, connection examples and a dismissal hint. Examples use the
+literal `${SDR_API_KEY}` placeholder. The secret belongs to the mounted creation screen only;
+dismissal, leaving the screen, a session change or a browser `pagehide` clears the reveal.
+The [sample policy and responses](../../apps/dashboard/src/test/key-fixtures.ts) are test-only.
 
 ## Marketing collection
 

@@ -45,16 +45,18 @@
 - Implemented the responsive Dashboard shell and Overview at `/`. The root `beforeLoad` guard
   sends signed-out users to Accounts and verifies Clerk identity via `/api/me`. The router and
   query cache are scoped to the current session. Live cross-subdomain handoff still needs verification.
-- API Keys and Usage currently link to Overview sections. The active and day-zero layouts use
+- Usage currently links to an Overview section. The active and day-zero layouts use
   synthetic data only in tests. Complete Settings and connect live workspace status and limits.
 - Wire account provisioning in `apps/dashboard` and account status operations in `apps/admin`
   through the `SDR_API` Cloudflare Service Binding.
 
-## Phase 4 — SDR API Keys & Usage Telemetry (Planned)
+## Phase 4 — SDR API Keys & Usage Telemetry (In Progress)
 
-- Implement BFF routes (`/api/keys`, `/api/usage`) backed by `SDR_API`.
-- Build key creation modal with one-time in-memory secret reveal/copy, scope management
-  (`mcp:connect`, etc.), revocation flows, and usage/rate-limit views with TanStack Query.
+- Implemented protected `/keys` and `/keys/new` screens. The dedicated creation page keeps
+  configuration and one-time reveal together on desktop and stacks them on narrow screens.
+  Filtering, revocation confirmation, creation and copying use synthetic data in tests only.
+- Confirm scopes, expiration choices and limits. Implement BFF routes (`/api/keys`, `/api/usage`)
+  backed by `SDR_API`, connect live key actions and add usage/rate-limit views with TanStack Query.
 - Complete the [launch policy review](setup/deployment.md#legal-publication) and publish the four
   launch documents. Finalize backend activity metrics and dashboard consent and event contracts, then validate
   authenticated analytics, interface flags and experiments with synthetic data.

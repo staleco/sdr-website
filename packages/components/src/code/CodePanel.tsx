@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Button } from "../components/Button";
 import { Warning } from "../feedback/Feedback";
 import styles from "./Code.module.css";
@@ -50,6 +51,9 @@ export interface SecretRevealProps {
   label?: string;
   treatment?: "inset" | "rule";
   onDismiss: () => void;
+  warning?: ReactNode;
+  children?: ReactNode;
+  dismissHint?: string;
 }
 
 export function SecretReveal({
@@ -57,6 +61,9 @@ export function SecretReveal({
   label = "Raw API secret",
   treatment = "rule",
   onDismiss,
+  warning,
+  children,
+  dismissHint,
 }: SecretRevealProps) {
   return (
     <div className={styles.reveal}>
@@ -67,10 +74,18 @@ export function SecretReveal({
         </div>
         <code>{secret}</code>
       </div>
-      <Warning heading="Save this key now">The full key will not be shown again.</Warning>
-      <Button variant="outline" className={styles.dismiss} onClick={onDismiss}>
-        I have saved this key — Done
-      </Button>
+      <Warning
+        heading={warning ? "Save this key now — it will not be shown again." : "Save this key now"}
+      >
+        {warning ?? "The full key will not be shown again."}
+      </Warning>
+      {children}
+      <div className={styles.dismiss} data-hint={!!dismissHint}>
+        <Button variant="outline" onClick={onDismiss}>
+          I have saved this key — Done
+        </Button>
+        {dismissHint && <span>{dismissHint}</span>}
+      </div>
     </div>
   );
 }

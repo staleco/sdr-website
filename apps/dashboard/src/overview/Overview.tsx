@@ -1,4 +1,5 @@
-import { CodePanel, SplitTileAction, useMediaQuery } from "@staleco/sdr-components";
+import { CodePanel, useMediaQuery } from "@staleco/sdr-components";
+import { PageHeader } from "../components/PageHeader";
 import { Inventory } from "./Inventory";
 import { Metrics } from "./Metrics";
 import styles from "./Overview.module.css";
@@ -8,13 +9,10 @@ import type { OverviewProps } from "./snapshot";
 export function Overview({ snapshot }: OverviewProps) {
   return (
     <>
-      <header className={styles.heading}>
-        <div>
-          <h1>Dashboard</h1>
-          {snapshot?.workspace ?? "Workspace details unavailable"}
-        </div>
-        <SplitTileAction treatment="split" label="Mint API Key" icon="+" disabled />
-      </header>
+      <PageHeader
+        title="Dashboard"
+        description={snapshot?.workspace ?? "Workspace details unavailable"}
+      />
       <Metrics snapshot={snapshot} />
       <div className={styles.panels} data-empty={snapshot?.keys.length === 0}>
         <Inventory snapshot={snapshot} />
@@ -35,7 +33,7 @@ function QuickConnect({ snapshot }: OverviewProps) {
       : "CLI · Remote MCP"
     : "Ready once minted";
   return (
-    <section className={styles.connect}>
+    <section className={styles.connect} id="connect" tabIndex={-1}>
       <div className={styles.title}>
         <h2>Quick Connect</h2>
         {snippets && hint}

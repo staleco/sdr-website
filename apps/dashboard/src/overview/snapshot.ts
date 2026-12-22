@@ -1,12 +1,5 @@
-import type { ApiKeySummary } from "@staleco/sdr-api-client";
 import type { BarPoint } from "@staleco/sdr-components";
-
-export type KeyRow = Pick<ApiKeySummary, "id" | "name" | "scopes"> & {
-  masked: string;
-  lastUsed: string;
-  expires: string;
-  expiring?: boolean;
-};
+import type { KeyRow, KeySnapshot } from "../keys/model";
 
 export type Range = "24H" | "7D" | "30D";
 
@@ -22,7 +15,7 @@ export interface OverviewSnapshot {
   successRate: number | null;
   latency: { median: number; p95: number } | null;
   volume: Record<Range, { points: BarPoint[]; compact: BarPoint[]; maximum: number }>;
-  connect: { command: string; configuration: string; compactConfiguration: string };
+  connect: KeySnapshot["connect"];
 }
 
 export interface OverviewProps {

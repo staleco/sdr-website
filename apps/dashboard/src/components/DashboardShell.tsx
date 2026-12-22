@@ -8,6 +8,7 @@ import {
   useMediaQuery,
   useTheme,
 } from "@staleco/sdr-components";
+import { Link, useLinkProps, useLocation } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { documentationUrl } from "../lib/accounts-url";
 import styles from "./DashboardShell.module.css";
@@ -23,15 +24,25 @@ interface ShellProps {
 
 function Navigation({ count, tablet }: { count?: number; tablet: boolean }) {
   const docs = documentationUrl();
+  const overview = useLinkProps({ to: "/", activeOptions: { exact: true, includeHash: true } });
+  const keys = useLinkProps({ to: "/keys" });
+  const usage = useLinkProps({ to: "/", hash: "usage", activeOptions: { includeHash: true } });
   return (
     <>
-      <NavigationItem href="#overview" active>
+      <NavigationItem {...overview} href={overview.href ?? "/"} active={!!overview["aria-current"]}>
         Overview
       </NavigationItem>
-      <NavigationItem href="#keys" count={tablet ? undefined : count}>
+      <NavigationItem
+        {...keys}
+        href={keys.href ?? "/keys"}
+        active={!!keys["aria-current"]}
+        count={tablet ? undefined : count}
+      >
         API Keys
       </NavigationItem>
-      <NavigationItem href="#usage">Usage</NavigationItem>
+      <NavigationItem {...usage} href={usage.href ?? "/#usage"} active={!!usage["aria-current"]}>
+        Usage
+      </NavigationItem>
       <NavigationItem href="/settings" disabled>
         Settings
       </NavigationItem>
@@ -39,6 +50,19 @@ function Navigation({ count, tablet }: { count?: number; tablet: boolean }) {
         {tablet ? "Docs" : "Documentation"} <Icon name="arrow-up-right" size={14} />
       </NavigationItem>
     </>
+  );
+}
+
+function MobileAction() {
+  const creating = useLocation({ select: (location) => location.pathname === "/keys/new" });
+  return creating ? (
+    <Link to="/keys" className={styles.back}>
+      ← Keys
+    </Link>
+  ) : (
+    <Link to="/keys/new" className={styles.mint}>
+      + Mint
+    </Link>
   );
 }
 
@@ -102,15 +126,7 @@ export function DashboardShell({ name, detail, keyCount, onSignOut, children }: 
         <TopBar
           label="Dashboard"
           menuIcon="menu-lines"
-          actions={
-            mobile ? (
-              <button type="button" className={styles.mint} disabled>
-                + Mint
-              </button>
-            ) : (
-              actions
-            )
-          }
+          actions={mobile ? <MobileAction /> : actions}
         >
           {nav}
           {mobile && footer}

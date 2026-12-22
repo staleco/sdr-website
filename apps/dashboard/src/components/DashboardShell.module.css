@@ -75,6 +75,11 @@
 .signOut:hover {
   text-decoration: underline;
 }
+.back,
+.mint {
+  text-decoration: none;
+  font: var(--sdr-type-mono-data-11);
+}
 .mint {
   border: 0;
   background: var(--sdr-mint);
