@@ -1,0 +1,48 @@
+/* Opt-in Studio presets, prints and registration marks. */
+[data-sdr-artwork] {
+  --sdr-studio: url("./assets/studio-desktop-dark.svg");
+  --sdr-celadon: url("./assets/celadon-desktop-dark.svg");
+  /* Keep the 16px pitch and fourth-line emphasis at intermediate widths. */
+  --sdr-mesh-lines: linear-gradient(var(--sdr-mask-mesh-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sdr-mask-mesh-minor) 1px, transparent 1px),
+    linear-gradient(var(--sdr-mask-mesh-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sdr-mask-mesh-minor) 1px, transparent 1px);
+  --sdr-mesh-sizes: var(--sdr-space-4) var(--sdr-space-4), var(--sdr-space-4) var(--sdr-space-4),
+    var(--sdr-grid-size) var(--sdr-grid-size), var(--sdr-grid-size) var(--sdr-grid-size);
+  --sdr-crosshair: url("./assets/crosshair-dark.svg");
+}
+[data-theme="light"] [data-sdr-artwork] {
+  --sdr-studio: url("./assets/studio-desktop-light.svg");
+  --sdr-celadon: url("./assets/celadon-desktop-light.svg");
+  --sdr-crosshair: url("./assets/crosshair-light.svg");
+}
+@media (min-width: 100rem) {
+  [data-sdr-artwork] {
+    --sdr-studio: url("./assets/studio-xl-dark.svg");
+    --sdr-celadon: url("./assets/celadon-xl-dark.svg");
+  }
+  [data-theme="light"] [data-sdr-artwork] {
+    --sdr-studio: url("./assets/studio-xl-light.svg");
+    --sdr-celadon: url("./assets/celadon-xl-light.svg");
+  }
+}
+@media (48rem <= width < 75rem) {
+  [data-sdr-artwork] {
+    --sdr-studio: url("./assets/studio-tablet-dark.svg");
+    --sdr-celadon: url("./assets/celadon-tablet-dark.svg");
+  }
+  [data-theme="light"] [data-sdr-artwork] {
+    --sdr-studio: url("./assets/studio-tablet-light.svg");
+    --sdr-celadon: url("./assets/celadon-tablet-light.svg");
+  }
+}
+@media (width < 48rem) {
+  [data-sdr-artwork] {
+    --sdr-studio: url("./assets/studio-mobile-dark.svg");
+    --sdr-celadon: url("./assets/celadon-tablet-dark.svg");
+  }
+  [data-theme="light"] [data-sdr-artwork] {
+    --sdr-studio: url("./assets/studio-mobile-light.svg");
+    --sdr-celadon: url("./assets/celadon-mobile-light.svg");
+  }
+}

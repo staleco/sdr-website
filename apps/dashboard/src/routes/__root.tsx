@@ -1,37 +1,42 @@
-import type { QueryClient } from "@tanstack/react-query";
+import { useClerk, useUser } from "@clerk/clerk-react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, createRootRouteWithContext } from "@tanstack/react-router";
+import { DashboardShell } from "../components/DashboardShell";
+import { SessionError, SessionNotice } from "../components/SessionNotice";
 import { buildAccountsSignInUrl } from "../lib/accounts-url";
-import styles from "./index.module.css";
-
-export interface DashboardRouterContext {
-  queryClient: QueryClient;
-}
+import { type DashboardRouterContext, requireSession, sessionQuery } from "../lib/session";
 
 export const Route = createRootRouteWithContext<DashboardRouterContext>()({
+  beforeLoad: ({ context, location }) => requireSession(context, location),
   component: DashboardRootLayout,
+  pendingMs: 0,
+  pendingMinMs: 0,
+  pendingComponent: () => <SessionNotice>Verifying your session…</SessionNotice>,
+  errorComponent: SessionError,
+  notFoundComponent: () => (
+    <SessionNotice>
+      Page not found. <Link to="/">Go to Overview</Link>
+    </SessionNotice>
+  ),
 });
 
 function DashboardRootLayout() {
-  const signInHref = buildAccountsSignInUrl(
-    typeof window !== "undefined" ? window.location.origin : undefined,
-  );
+  const { session } = Route.useRouteContext();
+  const { user } = useUser();
+  const { signOut } = useClerk();
+  const identity = useQuery(sessionQuery(session));
+  if (identity.isError) return <SessionError error={identity.error} />;
+  if (!identity.data || !user || user.id !== identity.data.userId) {
+    return <SessionNotice>Loading your profile…</SessionNotice>;
+  }
 
   return (
-    <div className={styles.shell}>
-      <header className={styles.header}>
-        <span className={styles.brand}>SDR Dashboard</span>
-        <nav className={styles.nav} aria-label="Primary">
-          <Link to="/" className={styles.link}>
-            Overview
-          </Link>
-          <a href={signInHref} className={styles.link}>
-            Sign In
-          </a>
-        </nav>
-      </header>
-      <main className={styles.main}>
-        <Outlet />
-      </main>
-    </div>
+    <DashboardShell
+      name={user.fullName || user.username || "Personal workspace"}
+      detail={user.primaryEmailAddress?.emailAddress ?? ""}
+      onSignOut={() => signOut({ redirectUrl: buildAccountsSignInUrl() })}
+    >
+      <Outlet />
+    </DashboardShell>
   );
 }

@@ -6,6 +6,7 @@ export const paths = {
   "chevron-down": "M6 9L12 15L18 9",
   "chevron-right": "M9 6L15 12L9 18",
   "menu-grid": "M4 4H10V10H4V4ZM14 4H20V10H14V4ZM4 14H10V20H4V14ZM14 14H20V20H14V14Z",
+  "menu-lines": "M3 8H21M3 15H21",
   "close-x": "M6 6L18 18M18 6L6 18",
   "external-link": "M19 10V5H14M19 5L10 14M19 14V19H5V5H10",
   search:

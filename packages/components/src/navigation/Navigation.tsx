@@ -66,7 +66,8 @@ export function TopBar({
   children,
   actions,
   segmented,
-}: NavigationProps & { segmented?: boolean }) {
+  menuIcon,
+}: NavigationProps & { segmented?: boolean; menuIcon?: "menu-grid" | "menu-lines" }) {
   const compact = useMediaQuery(segmented ? "(max-width: 63.99rem)" : "(max-width: 47.99rem)");
   return (
     <header className={styles.bar} data-segmented={segmented && !compact} data-compact={compact}>
@@ -78,12 +79,20 @@ export function TopBar({
       )}
       {!compact && <nav aria-label={label}>{children}</nav>}
       {actions && <div className={styles.actions}>{actions}</div>}
-      {compact && <CompactMenu label={label}>{children}</CompactMenu>}
+      {compact && (
+        <CompactMenu label={label} icon={menuIcon}>
+          {children}
+        </CompactMenu>
+      )}
     </header>
   );
 }
 
-function CompactMenu({ label, children }: Pick<NavigationProps, "label" | "children">) {
+function CompactMenu({
+  label,
+  children,
+  icon = "menu-grid",
+}: Pick<NavigationProps, "label" | "children"> & { icon?: "menu-grid" | "menu-lines" }) {
   const [open, setOpen] = useState(false);
   const menu = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -103,7 +112,7 @@ function CompactMenu({ label, children }: Pick<NavigationProps, "label" | "child
         onKeyDown={closeOnEscape}
         onClick={() => setOpen(!open)}
       >
-        <Icon name={open ? "close-x" : "menu-grid"} />
+        <Icon name={open ? "close-x" : icon} />
       </button>
       <nav
         aria-label={label}

@@ -25,9 +25,12 @@
 ## Phase 3 — Clerk Auth & Account Profile (In Progress)
 
 - Implemented Clerk sign-in, sign-up, the account menu, and allowlisted return URLs in `apps/accounts`.
-- Add TanStack Router `beforeLoad` auth guards in `apps/dashboard` and verify session handoff
-  across subdomains.
-- Wire `/api/me` and account provisioning in `apps/dashboard` and initial waitlist/account status
+- Implemented the responsive Dashboard shell and Overview at `/`. The root `beforeLoad` guard
+  sends signed-out users to Accounts and verifies Clerk identity via `/api/me`. The router and
+  query cache are scoped to the current session. Live cross-subdomain handoff still needs verification.
+- API Keys and Usage currently link to Overview sections. The active and day-zero layouts use
+  synthetic data only in tests. Complete Settings and connect live workspace status and limits.
+- Wire account provisioning in `apps/dashboard` and initial waitlist/account status
   operations in `apps/admin` through the `SDR_API` Cloudflare Service Binding.
 
 ## Phase 4 — SDR API Keys & Usage Telemetry (Planned)

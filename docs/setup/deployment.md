@@ -33,7 +33,9 @@ All four apps deploy to **Cloudflare Workers** using Workers Static Assets (no P
   with `run_worker_first: ["/api/*"]`.
 - **Public build-time variables (browser):**
   - `VITE_CLERK_PUBLISHABLE_KEY`
-  - `VITE_ACCOUNTS_URL` (unauthenticated sign-in redirect target)
+  - `VITE_ACCOUNTS_URL` (required production sign-in and sign-out target; use the Accounts
+    origin without embedded credentials)
+  - `VITE_MARKETING_URL` (optional; links Documentation to the marketing `/capabilities` page)
 - **Worker secrets (never prefix with `VITE_`):**
   - `CLERK_SECRET_KEY` — set locally in `.dev.vars` and in production via `wrangler secret put`.
   - `CLERK_PUBLISHABLE_KEY` — optional Worker-side companion to `CLERK_SECRET_KEY`.

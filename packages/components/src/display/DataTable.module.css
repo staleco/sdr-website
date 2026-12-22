@@ -19,6 +19,14 @@
 .table caption {
   padding-bottom: var(--sdr-space-4);
 }
+.table .visuallyHidden {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+}
 .table thead th,
 .label {
   color: var(--sdr-ink-secondary);

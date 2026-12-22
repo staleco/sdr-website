@@ -9,18 +9,37 @@ export interface CodePanelProps {
   format?: "command" | "configuration";
   dense?: boolean;
   bordered?: boolean;
+  highlight?: string;
 }
 
-export function CodePanel({ label, code, format = "command", dense, bordered }: CodePanelProps) {
+export function CodePanel({
+  label,
+  code,
+  format = "command",
+  dense,
+  bordered,
+  highlight,
+}: CodePanelProps) {
+  const index = highlight ? code.indexOf(highlight) : -1;
   return (
-    <div className={styles.plate} data-dense={dense} data-bordered={bordered}>
+    <div className={styles.plate} data-dense={dense} data-bordered={bordered} data-format={format}>
       <div className={styles.header}>
         {label}
         <CopyButton text={code} />
       </div>
       <pre>
         {format === "command" && <span aria-hidden="true">$ </span>}
-        <code>{code}</code>
+        <code>
+          {highlight && index >= 0 ? (
+            <>
+              {code.slice(0, index)}
+              <mark>{highlight}</mark>
+              {code.slice(index + highlight.length)}
+            </>
+          ) : (
+            code
+          )}
+        </code>
       </pre>
     </div>
   );

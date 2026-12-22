@@ -1,3 +1,10 @@
 import { createApiClient } from "@staleco/sdr-api-client";
 
-export const apiClient = createApiClient();
+export const apiClient = createApiClient({
+  fetchImpl: (input, init) =>
+    fetch(input, {
+      ...init,
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    }),
+});

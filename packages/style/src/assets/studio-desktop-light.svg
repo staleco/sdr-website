@@ -1,0 +1,43 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1440" height="928" viewBox="0 0 1440 928" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="SDR/Mask/Studio Light" clip-path="url(#clip0_0_335)">
+<g id="Studio Cast Shadow" filter="url(#filter0_f_0_335)">
+<path d="M1060 0H1440V928H780L1060 0Z" fill="url(#paint0_linear_0_335)"/>
+</g>
+<g id="Studio Sun Beam" filter="url(#filter1_f_0_335)">
+<path d="M460 0H890L580 928H190L460 0Z" fill="url(#paint1_linear_0_335)"/>
+</g>
+<g id="Sun Sliver" filter="url(#filter2_f_0_335)">
+<path d="M940 0H1035L760 928H680L940 0Z" fill="#FFFDF8"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_0_335" x="750" y="-30" width="720" height="988" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="15" result="effect1_foregroundBlur_0_335"/>
+</filter>
+<filter id="filter1_f_0_335" x="168" y="-22" width="744" height="972" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="11" result="effect1_foregroundBlur_0_335"/>
+</filter>
+<filter id="filter2_f_0_335" x="666" y="-14" width="383" height="956" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="7" result="effect1_foregroundBlur_0_335"/>
+</filter>
+<linearGradient id="paint0_linear_0_335" x1="767.37" y1="207.489" x2="1420.25" y2="491.551" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7A6F5D" stop-opacity="0.055"/>
+<stop offset="0.55" stop-color="#7A6F5D" stop-opacity="0.02"/>
+<stop offset="1" stop-color="#7A6F5D" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_335" x1="45.6701" y1="430.515" x2="744.864" y2="664.92" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFFDF7" stop-opacity="0.5"/>
+<stop offset="0.65" stop-color="#FFFDF7" stop-opacity="0.22"/>
+<stop offset="1" stop-color="#FFFDF7" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="clip0_0_335">
+<rect width="1440" height="928" fill="white"/>
+</clipPath>
+</defs>
+</svg>

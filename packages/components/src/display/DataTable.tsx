@@ -9,6 +9,7 @@ export interface TableColumn<Row> {
 
 export interface DataTableProps<Row> {
   caption: string;
+  hideCaption?: boolean;
   columns: readonly TableColumn<Row>[];
   rows: readonly Row[];
   rowKey: (row: Row) => Key;
@@ -19,6 +20,7 @@ export interface DataTableProps<Row> {
 
 export function DataTable<Row>({
   caption,
+  hideCaption,
   columns,
   rows,
   rowKey,
@@ -29,7 +31,7 @@ export function DataTable<Row>({
   return (
     <div className={styles.wrap}>
       <table className={styles.table} data-layout={layout}>
-        <caption>{caption}</caption>
+        <caption className={hideCaption ? styles.visuallyHidden : undefined}>{caption}</caption>
         <thead>
           <tr>
             {columns.map((column) => (

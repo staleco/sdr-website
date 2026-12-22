@@ -28,7 +28,7 @@ function Gauge({
         <path
           key={angle}
           d={angle % 90 === 0 ? "M0 -120V-110" : "M0 -120V-114"}
-          stroke="currentColor"
+          stroke={calibrated && angle % 90 === 0 ? "var(--sdr-ink-primary)" : "currentColor"}
           transform={`rotate(${angle})`}
         />
       ))}

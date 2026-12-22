@@ -1,0 +1,135 @@
+// @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest";
+import { QueryClient } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode } from "react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { DashboardApp } from "./DashboardApp";
+import { dashboardSignInUrl, resolveAccountsUrl } from "./lib/accounts-url";
+import { requireSession } from "./lib/session";
+
+const clerk = vi.hoisted(() => ({
+  auth: { isLoaded: true, isSignedIn: true, sessionId: "session_a", userId: "user_a" },
+  signOut: vi.fn(),
+}));
+vi.mock("@clerk/clerk-react", () => ({
+  useAuth: () => clerk.auth,
+  useUser: () => ({ user: { id: clerk.auth.userId, fullName: "Test Developer" } }),
+  useClerk: () => ({ signOut: clerk.signOut }),
+}));
+
+const request = vi.fn<typeof fetch>();
+const me = (userId: string) => Response.json({ data: { userId } });
+
+beforeEach(() => {
+  clerk.auth = { isLoaded: true, isSignedIn: true, sessionId: "session_a", userId: "user_a" };
+  vi.stubGlobal("fetch", request);
+  vi.stubGlobal("scrollTo", vi.fn());
+  vi.stubEnv("VITE_ACCOUNTS_URL", "https://accounts.example.com");
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.resetAllMocks();
+  document.documentElement.removeAttribute("data-theme");
+  localStorage.clear();
+});
+
+it("rejects missing and unsafe production sign-in destinations", () => {
+  vi.stubEnv("DEV", false);
+  expect(resolveAccountsUrl("")).toBeUndefined();
+  expect(resolveAccountsUrl("javascript:alert(1)")).toBeUndefined();
+  expect(resolveAccountsUrl("https://example@accounts.example.com")).toBeUndefined();
+});
+
+it("sends signed-out users to Accounts with an origin-bound return and no untrusted fragment", async () => {
+  const destination = new URL("https://accounts.example.com/sign-in");
+  destination.searchParams.set("redirect_url", `${location.origin}/#usage`);
+  await expect(
+    requireSession(
+      { queryClient: new QueryClient(), session: null },
+      { pathname: "/", hash: "usage" },
+    ),
+  ).rejects.toMatchObject({ options: { href: destination.href } });
+  const target = new URL(dashboardSignInUrl("//external.example.com", "other"));
+  expect(target.searchParams.get("redirect_url")).toBe(`${location.origin}//external.example.com`);
+  expect(request).not.toHaveBeenCalled();
+});
+
+it("waits for Clerk and verifies the BFF identity before exposing the shell", async () => {
+  clerk.auth.isLoaded = false;
+  const view = render(
+    <StrictMode>
+      <DashboardApp />
+    </StrictMode>,
+  );
+  expect(screen.getByRole("status")).toHaveTextContent("Loading sign-in");
+  expect(request).not.toHaveBeenCalled();
+  clerk.auth.isLoaded = true;
+  request.mockImplementation(async () => me("user_a"));
+  view.rerender(
+    <StrictMode>
+      <DashboardApp />
+    </StrictMode>,
+  );
+  expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeVisible();
+  expect(request).toHaveBeenCalledWith(
+    "/api/me",
+    expect.objectContaining({
+      credentials: "same-origin",
+      cache: "no-store",
+    }),
+  );
+  expect(screen.getByText(/Key inventory and key creation are unavailable/)).toBeVisible();
+  expect(screen.queryByRole("meter")).toBeNull();
+  expect(screen.queryByText(/Free tier|Mint your first|No requests/)).toBeNull();
+  expect(screen.getByRole("radio", { name: "30D" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Mint API Key" })).toBeDisabled();
+});
+
+it("discards a verified match on session switch and rejects an identity mismatch", async () => {
+  request.mockImplementation(async () => me("user_a"));
+  const view = render(<DashboardApp />);
+  await screen.findByRole("navigation");
+  clerk.auth.sessionId = "session_b";
+  clerk.auth.userId = "user_b";
+  view.rerender(<DashboardApp />);
+  expect(screen.queryByRole("navigation")).toBeNull();
+  expect(await screen.findByRole("alert")).toHaveTextContent("could not be verified");
+  expect(screen.getByRole("link", { name: "Sign in again" })).toHaveAttribute(
+    "href",
+    dashboardSignInUrl("/", ""),
+  );
+  expect(request).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  [401, "could not be verified"],
+  [403, "don’t have access"],
+  [429, "Too many requests"],
+] as const)("fails closed on %i without automatic retry", async (status, message) => {
+  request.mockResolvedValueOnce(
+    Response.json({ error: { code: "denied", message: "internal detail" } }, { status }),
+  );
+  render(<DashboardApp />);
+  expect(await screen.findByRole("alert")).toHaveTextContent(message);
+  expect(screen.queryByText(/internal detail/)).toBeNull();
+  expect(screen.queryByRole("navigation")).toBeNull();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("recovers from rate limiting and reports sign-out failures without losing the session", async () => {
+  request
+    .mockResolvedValueOnce(new Response(null, { status: 429 }))
+    .mockResolvedValueOnce(me("user_a"));
+  clerk.signOut.mockRejectedValueOnce(new Error("unavailable"));
+  render(<DashboardApp />);
+  fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Could not sign out");
+  expect(clerk.signOut).toHaveBeenCalledWith({
+    redirectUrl: "https://accounts.example.com/sign-in",
+  });
+});

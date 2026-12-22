@@ -19,8 +19,9 @@ repository.
   Sign-In, Sign-Up, and allowlisted post-login redirects. Uses `@clerk/clerk-react` with zero BFF
   Worker or `SDR_API` dependencies.
 - **`apps/dashboard`:** Authenticated React + Vite + TanStack Router + TanStack Query + Clerk SPA
-  (`dashboard.<domain>`) covering Overview, API Keys, Usage, and Settings, bundled with a thin
-  Web-standard Hono BFF Worker (`/api/*`) via `@cloudflare/vite-plugin`.
+  (`dashboard.<domain>`) bundled with a thin Web-standard Hono BFF Worker (`/api/*`) via
+  `@cloudflare/vite-plugin`. Overview verifies the signed-in identity through `/api/me`.
+  Dedicated API Keys, Usage, and Settings routes are [planned](../roadmap.md).
 - **`apps/admin`:** Isolated internal admin SPA (`admin.<domain>`) bundled with an Admin Hono BFF
   Worker (`/api/admin/*`) enforcing both Clerk session verification and server-side admin
   authorization, intended to sit behind Cloudflare Access at the edge.

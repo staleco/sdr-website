@@ -116,7 +116,7 @@
 }
 .graph {
   position: relative;
-  height: 9rem;
+  height: var(--sdr-plot-height, 9rem);
   border-bottom: var(--sdr-rule) solid var(--sdr-border-strong);
   border-top: var(--sdr-rule) dashed var(--sdr-border-control);
   background: linear-gradient(var(--sdr-border-hairline), var(--sdr-border-hairline)) center / 100%
@@ -136,7 +136,7 @@
   min-width: 0;
 }
 .bar > span[data-tone]:not([data-treatment]) {
-  width: 58%;
+  width: var(--sdr-bar-width, 58%);
   flex-shrink: 0;
   background: var(--series);
 }
@@ -149,6 +149,24 @@
   align-self: flex-start;
 }
 .bar:last-child [data-treatment="peak"] {
+  align-self: flex-end;
+}
+.plot[data-indexed="true"] .bar {
+  position: relative;
+}
+.plot[data-indexed="true"] .bar::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: var(--sdr-rule);
+  height: var(--sdr-space-1);
+  background: var(--sdr-border-strong);
+}
+.plot[data-indexed="true"] .bar:not(:nth-last-child(-n + 2)) [data-treatment="peak"] {
+  align-self: center;
+  transform: translateX(calc(50% + var(--sdr-space-1)));
+}
+.plot[data-indexed="true"] .bar:nth-last-child(-n + 2) [data-treatment="peak"] {
   align-self: flex-end;
 }
 .legend {

@@ -1,25 +1,42 @@
-const DEFAULT_ACCOUNTS_URL = "http://localhost:5174";
-
-export function resolveAccountsUrl(rawValue?: string): string {
+function publicUrl(rawValue?: string) {
   const candidate = rawValue?.trim();
-  if (!candidate) {
-    return DEFAULT_ACCOUNTS_URL;
-  }
-
+  if (!candidate) return;
   try {
     const parsed = new URL(candidate);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return DEFAULT_ACCOUNTS_URL;
+    if (parsed.username || parsed.password || !["http:", "https:"].includes(parsed.protocol)) {
+      return;
     }
-    return parsed.origin + parsed.pathname.replace(/\/+$/, "");
+    return parsed;
   } catch {
-    return DEFAULT_ACCOUNTS_URL;
+    return;
   }
 }
 
+export function resolveAccountsUrl(
+  rawValue: string | undefined = import.meta.env.VITE_ACCOUNTS_URL,
+) {
+  const parsed = publicUrl(rawValue);
+  if (!parsed) return import.meta.env.DEV ? "http://localhost:5174" : undefined;
+  return parsed.origin + parsed.pathname.replace(/\/+$/, "");
+}
+
+export function dashboardSignInUrl(pathname: string, hash: string) {
+  const target = new URL(window.location.origin);
+  target.pathname = pathname;
+  if (hash === "keys" || hash === "usage") target.hash = hash;
+  return buildAccountsSignInUrl(target.href);
+}
+
+export function documentationUrl() {
+  const base =
+    import.meta.env.VITE_MARKETING_URL || (import.meta.env.DEV ? "http://localhost:5173" : "");
+  const url = publicUrl(base);
+  return url && new URL("/capabilities", url).href;
+}
+
 export function buildAccountsSignInUrl(redirectTarget?: string, rawBase?: string): string {
-  const envBase = rawBase ?? (import.meta.env.VITE_ACCOUNTS_URL as string | undefined);
-  const base = resolveAccountsUrl(envBase);
+  const base = resolveAccountsUrl(rawBase);
+  if (!base) throw new Error("Dashboard sign-in is not configured");
   const signInUrl = new URL(`${base}/sign-in`);
   if (redirectTarget) {
     signInUrl.searchParams.set("redirect_url", redirectTarget);

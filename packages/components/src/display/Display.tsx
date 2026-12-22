@@ -64,7 +64,7 @@ export interface MetricCardProps {
   unit?: ReactNode;
   detail?: ReactNode;
   meter?: Omit<CapacityBarProps, "label">;
-  treatment?: "regular" | "dense" | "inline" | "grid" | "muted";
+  treatment?: "regular" | "dense" | "inline" | "grid" | "muted" | "ledger";
   end?: boolean;
 }
 

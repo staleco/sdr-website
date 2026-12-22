@@ -1,60 +1,36 @@
 import "@staleco/sdr-style/tokens.css";
 import "@staleco/sdr-style/base.css";
-import { ClerkProvider } from "@clerk/clerk-react";
-import { ApiError } from "@staleco/sdr-api-client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { RouterProvider, createRouter } from "@tanstack/react-router";
+import { ClerkFailed, ClerkLoaded, ClerkLoading, ClerkProvider } from "@clerk/clerk-react";
+import { applyTheme, readInitialTheme } from "@staleco/sdr-style";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { buildAccountsSignInUrl } from "./lib/accounts-url";
-import { routeTree } from "./routeTree.gen";
+import { DashboardApp } from "./DashboardApp";
+import { SessionNotice } from "./components/SessionNotice";
+import { buildAccountsSignInUrl, resolveAccountsUrl } from "./lib/accounts-url";
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry(failureCount, error) {
-        if (error instanceof ApiError && [401, 403, 404].includes(error.status)) {
-          return false;
-        }
-        return failureCount < 2;
-      },
-    },
-  },
-});
-
-const router = createRouter({
-  routeTree,
-  context: { queryClient },
-});
-
-declare module "@tanstack/react-router" {
-  interface Register {
-    router: typeof router;
-  }
-}
-
-const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
-const signInUrl = buildAccountsSignInUrl();
-
-const appTree = (
-  <QueryClientProvider client={queryClient}>
-    <RouterProvider router={router} />
-  </QueryClientProvider>
-);
-
+const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.trim();
+applyTheme(readInitialTheme());
 const rootElement = document.getElementById("root");
-if (!rootElement) {
-  throw new Error("Missing #root mount element");
-}
+if (!rootElement) throw new Error("Missing #root mount element");
 
 createRoot(rootElement).render(
   <StrictMode>
-    {publishableKey ? (
-      <ClerkProvider publishableKey={publishableKey} signInUrl={signInUrl}>
-        {appTree}
+    {publishableKey && resolveAccountsUrl() ? (
+      <ClerkProvider publishableKey={publishableKey} signInUrl={buildAccountsSignInUrl()}>
+        <ClerkFailed>
+          <SessionNotice error>
+            Sign-in could not load. Refresh the page to try again.
+          </SessionNotice>
+        </ClerkFailed>
+        <ClerkLoading>
+          <SessionNotice>Loading sign-in…</SessionNotice>
+        </ClerkLoading>
+        <ClerkLoaded>
+          <DashboardApp />
+        </ClerkLoaded>
       </ClerkProvider>
     ) : (
-      appTree
+      <SessionNotice error>Dashboard sign-in is not configured.</SessionNotice>
     )}
   </StrictMode>,
 );

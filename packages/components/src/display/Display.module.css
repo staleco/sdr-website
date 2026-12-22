@@ -106,6 +106,50 @@ div.metric {
 .metric[data-treatment="muted"] .value {
   color: var(--sdr-ink-secondary);
 }
+.metric[data-treatment="ledger"] {
+  padding: var(--sdr-space-4-5) var(--sdr-space-8) var(--sdr-space-5);
+  font: var(--sdr-type-nav-default-12);
+  border-color: var(--sdr-border-subtle);
+}
+.metric[data-treatment="ledger"] .value {
+  font: var(--sdr-type-metric-value-44);
+}
+.metric[data-treatment="ledger"] .capacity {
+  height: 3px;
+  width: min(100%, 10.5rem);
+  background-color: var(--sdr-bg-track);
+}
+.metric[data-treatment="ledger"] .capacity:has(span + span) {
+  width: min(100%, 7.875rem);
+  background-color: transparent;
+}
+@media (min-width: 100rem) {
+  .metric[data-treatment="ledger"] {
+    padding-inline: var(--sdr-space-10);
+  }
+  .metric[data-treatment="ledger"] .value {
+    font: var(--sdr-type-metric-value-48);
+  }
+}
+@media (width < 75rem) {
+  .metric[data-treatment="ledger"] {
+    padding-inline: var(--sdr-space-7);
+  }
+  .metric[data-treatment="ledger"] .value {
+    font: var(--sdr-type-metric-value-40);
+  }
+}
+@media (width < 48rem) {
+  .metric[data-treatment="ledger"] {
+    padding-inline: var(--sdr-space-4) var(--sdr-space-3);
+  }
+  .metric[data-treatment="ledger"] .value {
+    font: var(--sdr-type-metric-value-34);
+  }
+  .metric[data-treatment="ledger"] .capacity:has(span + span) {
+    width: min(100%, 6.625rem);
+  }
+}
 .metric[data-treatment="grid"] {
   background-image: linear-gradient(var(--sdr-color-mm-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--sdr-color-mm-grid) 1px, transparent 1px);

@@ -1,0 +1,22 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1440" height="928" viewBox="0 0 1440 928" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="SDR/Mask/Studio Light" clip-path="url(#clip0_0_355)">
+<g id="Diagonal Sheen Beam" filter="url(#filter0_f_0_355)">
+<path d="M440 0H920L580 928H160L440 0Z" fill="url(#paint0_linear_0_355)"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_0_355" x="136" y="-24" width="808" height="976" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="12" result="effect1_foregroundBlur_0_355"/>
+</filter>
+<linearGradient id="paint0_linear_0_355" x1="3.29896" y1="430.515" x2="748.955" y2="701.923" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.048"/>
+<stop offset="0.6" stop-color="white" stop-opacity="0.015"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="clip0_0_355">
+<rect width="1440" height="928" fill="white"/>
+</clipPath>
+</defs>
+</svg>

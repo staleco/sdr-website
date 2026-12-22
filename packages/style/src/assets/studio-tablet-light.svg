@@ -1,0 +1,35 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="768" height="1301" viewBox="0 0 768 1301" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="SDR/Mask/Studio Light" clip-path="url(#clip0_0_304)">
+<g id="Studio Sun Beam" filter="url(#filter0_f_0_304)">
+<path d="M246 0H492L323 1301H92L246 0Z" fill="url(#paint0_linear_0_304)"/>
+</g>
+<g id="Studio Cast Shadow" filter="url(#filter1_f_0_304)">
+<path d="M568 0H768V1301H415L568 0Z" fill="url(#paint1_linear_0_304)"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_0_304" x="70" y="-22" width="444" height="1345" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="11" result="effect1_foregroundBlur_0_304"/>
+</filter>
+<filter id="filter1_f_0_304" x="387" y="-28" width="409" height="1357" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="14" result="effect1_foregroundBlur_0_304"/>
+</filter>
+<linearGradient id="paint0_linear_0_304" x1="9.52577" y1="603.557" x2="445.823" y2="663.175" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFFDF7" stop-opacity="0.48"/>
+<stop offset="0.65" stop-color="#FFFDF7" stop-opacity="0.2"/>
+<stop offset="1" stop-color="#FFFDF7" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_304" x1="408.245" y1="290.887" x2="812.404" y2="357.974" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7A6F5D" stop-opacity="0.055"/>
+<stop offset="0.6" stop-color="#7A6F5D" stop-opacity="0.02"/>
+<stop offset="1" stop-color="#7A6F5D" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="clip0_0_304">
+<rect width="768" height="1301" fill="white"/>
+</clipPath>
+</defs>
+</svg>

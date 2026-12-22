@@ -53,6 +53,10 @@
 .plate pre span {
   color: var(--sdr-mint);
 }
+.plate pre mark {
+  color: var(--sdr-accent-gold);
+  background: transparent;
+}
 .header {
   display: flex;
   align-items: center;

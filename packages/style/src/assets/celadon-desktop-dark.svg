@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="420" height="352" viewBox="0 0 420 352" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="SDR/Mask/Celadon Field">
+<rect width="420" height="352" fill="url(#paint0_radial_0_324)"/>
+<path id="Risograph Halftone Dots" d="M400 74H401.5M392 74H393.5M384 74H385.5M376 74H377.5M368 74H369.5M360 74H361.5M352 74H353.5M344 74H345.5M336 74H337.5M328 74H329.5M400 82H401.5M392 82H393.5M384 82H385.5M376 82H377.5M368 82H369.5M360 82H361.5M352 82H353.5M344 82H345.5M336 82H337.5M328 82H329.5M400 90H401.5M392 90H393.5M384 90H385.5M376 90H377.5M368 90H369.5M360 90H361.5M352 90H353.5M344 90H345.5M336 90H337.5M328 90H329.5M400 98H401.5M392 98H393.5M384 98H385.5M376 98H377.5M368 98H369.5M360 98H361.5M352 98H353.5M344 98H345.5M336 98H337.5M328 98H329.5" stroke-width="1.5" stroke-linecap="round" stroke="#236348" stroke-opacity="0.14"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_324" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(207.529 173.929) scale(247.059 207.059)">
+<stop stop-color="#8CD4B0" stop-opacity="0.13"/>
+<stop offset="0.65" stop-color="#8CD4B0" stop-opacity="0.04"/>
+<stop offset="1" stop-color="#8CD4B0" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

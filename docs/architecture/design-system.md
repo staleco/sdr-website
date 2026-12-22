@@ -63,7 +63,7 @@ shorthand. Apply its matching `--sdr-tracking-*` or `--sdr-decoration-*` when pr
 - **Locked brand mark (`06 · Reference Index Grid`):** bundled locally in
   `packages/style/src/assets/brand-mark.svg` (exported as `@staleco/sdr-style/brand-mark.svg`) and
   copied to `/favicon.svg` in all four apps. Keep the copies byte-identical.
-- **Icons:** `Icon` accepts the 60 typed `IconName` values from the
+- **Icons:** `Icon` accepts typed `IconName` values from the
   [native 24×24 paths](../../packages/components/src/brand/icon-paths.ts). It inherits `currentColor`.
   Supply `label` for a meaningful standalone icon. Name an icon-only button on the button itself.
 - **Brand:** `BrandMark`, `BrandLockup`, `TricolorStripe`, `ThemeArtwork`, `ProviderMark` and
@@ -93,6 +93,22 @@ The first column identifies each row; narrow containers repeat the column labels
 Keep a newly minted key only in the owner's in-memory state. `SecretReveal` copies on explicit
 request. Its required `onDismiss` callback must clear that state and unmount the reveal.
 Never put a secret in a URL, storage, logs, or an example.
+
+## Dashboard Overview
+
+The [shell](../../apps/dashboard/src/components/DashboardShell.tsx) uses `NavigationRail` at
+75rem and above and `TopBar` below it, with the `menu-lines` disclosure under 48rem. Import
+`@staleco/sdr-style/surfaces.css` alongside the tokens to use the responsive Studio, Celadon,
+mesh and registration-mark properties on `[data-sdr-artwork]`. The mesh keeps its pitch when
+panels resize. These assets and primitives are shared across apps.
+
+[Overview](../../apps/dashboard/src/overview/Overview.tsx) composes `MetricCard` with the `ledger`
+treatment, a `DataTable` with a visually hidden caption, charts, range controls and `CodePanel`.
+The optional `highlight` marks the first literal match without changing the copied text.
+`--sdr-plot-height` and `--sdr-bar-width` resize `BarPlot` without changing its scale.
+The presentation snapshot is not an API schema. A missing snapshot renders unavailable states;
+only an explicit empty inventory shows the first-key prompt. The
+[test fixtures](../../apps/dashboard/src/test/overview-fixtures.ts) are excluded from the app entry.
 
 ## Marketing collection
 
