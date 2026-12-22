@@ -6,9 +6,9 @@
   "assets": {
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
-  }
-  // Configure the private SDR backend Service Binding when deploying or linking locally:
-  // "services": [
-  //   { "binding": "SDR_API", "service": "sdr" }
-  // ]
+  },
+  "services": [
+    { "binding": "WAITLIST_ADMIN", "service": "sdr-waitlist", "entrypoint": "WaitlistAdmin" }
+  ]
+  // Add SDR_API separately for account operations when available.
 }

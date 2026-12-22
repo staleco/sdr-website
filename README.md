@@ -1,31 +1,59 @@
-# SDR Website (`@staleco/sdr-web`)
+<p align="center">
+  <img src="packages/style/src/assets/brand-mark.svg" width="72" height="72" alt="SDR brand mark" />
+</p>
 
-Client monorepo for **SDR (System Design Record)** by Stale Co. Hosts the public marketing site,
-dedicated Clerk auth app (`accounts.*`), authenticated user dashboard (`dashboard.*` — API keys,
-scopes, usage telemetry, and settings), and isolated internal admin portal (`admin.*`). The SDR
-DS&A/systems reference catalog, HTTP API, Go CLI, and MCP server live in the separate `SDR`
-repository.
+<h1 align="center">SDR Website</h1>
+
+<p align="center">Public site and account portal for <strong>SDR (System Design Record)</strong> by Stale Co.</p>
+
+<p align="center">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" />
+  <img alt="React" src="https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=20232A" />
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" />
+  <img alt="TanStack Router" src="https://img.shields.io/badge/TanStack_Router-FF4154?style=flat-square" />
+  <img alt="TanStack Query" src="https://img.shields.io/badge/TanStack_Query-FF4154?style=flat-square" />
+  <img alt="Clerk" src="https://img.shields.io/badge/Clerk-6C47FF?style=flat-square" />
+  <img alt="Hono" src="https://img.shields.io/badge/Hono-E36002?style=flat-square&logo=hono&logoColor=white" />
+  <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare_Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white" />
+  <img alt="pnpm" src="https://img.shields.io/badge/pnpm-F69220?style=flat-square&logo=pnpm&logoColor=white" />
+  <img alt="Turborepo" src="https://img.shields.io/badge/Turborepo-EF4444?style=flat-square" />
+  <img alt="Biome" src="https://img.shields.io/badge/Biome-60A5FA?style=flat-square" />
+</p>
+
+<p align="center">
+  <a href="https://sdr.staleco.com">Website</a> ·
+  <a href="https://sdr.staleco.com/#waitlist">Waitlist</a> ·
+  <a href="docs/README.md">Documentation</a>
+</p>
+
+<p align="center">Phase 2 implemented · unreleased (<code>v0.0.0</code>) · see the <a href="docs/roadmap.md">roadmap</a>.</p>
+
+Client monorepo (`@staleco/sdr-web`) for **SDR (System Design Record)** by Stale Co., covering the
+public marketing site, Accounts, Dashboard, and Admin.
 
 ## Workspaces
 
-| Workspace                                      | Package                       | Purpose                                                                           |
-| ---------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------- |
-| [`apps/marketing`](apps/marketing)             | `@staleco/sdr-marketing`      | Public static marketing site (React, Vite, TanStack Router, CSS Modules)          |
-| [`apps/waitlist`](apps/waitlist)               | `@staleco/sdr-waitlist`       | Waitlist email verification, receipts and removal (Hono, D1; local intake only) |
-| [`apps/accounts`](apps/accounts)               | `@staleco/sdr-accounts`       | Dedicated Clerk Sign-In / Sign-Up static SPA (`accounts.*`)                       |
-| [`apps/dashboard`](apps/dashboard)             | `@staleco/sdr-dashboard`      | Authenticated user dashboard + thin Web-standard Hono BFF Worker (`/api/*`)       |
-| [`apps/admin`](apps/admin)                     | `@staleco/sdr-admin`          | Isolated internal admin portal + Admin Hono BFF Worker (`/api/admin/*`)           |
-| [`packages/style`](packages/style)             | `@staleco/sdr-style`          | SDR CSS custom-property tokens, base styles, brand mark, and theme helpers        |
-| [`packages/components`](packages/components)   | `@staleco/sdr-components`     | Shared React primitives and a `/marketing` collection built on SDR styles          |
-| [`packages/api-client`](packages/api-client)   | `@staleco/sdr-api-client`     | Typed HTTP clients and shared DTOs for same-origin `/api/*` BFF calls             |
+| Workspace | Package | Purpose |
+| --- | --- | --- |
+| [`apps/marketing`](apps/marketing) | `@staleco/sdr-marketing` | Public static marketing site (React, Vite, TanStack Router, CSS Modules) |
+| [`apps/waitlist`](apps/waitlist) | `@staleco/sdr-waitlist` | Waitlist email verification, receipts and removal (Hono, D1; local intake only) |
+| [`apps/accounts`](apps/accounts) | `@staleco/sdr-accounts` | Dedicated Clerk Sign-In / Sign-Up static SPA (`accounts.*`) |
+| [`apps/dashboard`](apps/dashboard) | `@staleco/sdr-dashboard` | Authenticated user dashboard + thin Web-standard Hono BFF Worker (`/api/*`) |
+| [`apps/admin`](apps/admin) | `@staleco/sdr-admin` | Isolated internal admin portal + Admin Hono BFF Worker (`/api/admin/*`) |
+| [`packages/style`](packages/style) | `@staleco/sdr-style` | SDR CSS custom-property tokens, base styles, brand mark, and theme helpers |
+| [`packages/components`](packages/components) | `@staleco/sdr-components` | Shared React primitives and a `/marketing` collection built on SDR styles |
+| [`packages/api-client`](packages/api-client) | `@staleco/sdr-api-client` | Typed HTTP clients and shared DTOs for same-origin `/api/*` BFF calls |
+| [`packages/dev-runtime`](packages/dev-runtime) | `@staleco/sdr-dev-runtime` | Vite-config helpers that pick the local BFF runtime (`workerd` or Node) for dashboard and admin |
 
-## Requirements
+## Quick start
+
+### Requirements
 
 - Node.js `>=22` (developed on Node `v24.20.0`)
 - `pnpm` `12.5.1` (pinned in [`package.json`](package.json))
 - The bundled `workerd` runtime requires macOS `13.5+` or Linux with glibc `2.35+`
 
-## Common commands
+### Commands
 
 ```bash
 pnpm install        # Install workspace dependencies
@@ -36,69 +64,52 @@ pnpm test           # Run all workspace Vitest suites
 pnpm dev            # Run marketing (5173), accounts (5174), dashboard (5175), admin (5176) locally
 ```
 
-Copy [`.env.example`](.env.example) to local ignored env files before testing live Clerk
-authentication. Root `.env.local` supplies browser `VITE_*` vars to the four SPAs (each app sets
-`envDir` to the monorepo root, and only `VITE_*` values are exposed to the client), while
-`apps/<app>/.dev.vars` holds Worker secrets.
+Copy [`.env.example`](.env.example) to root `.env.local` for the browser `VITE_*` variables and to
+`apps/<app>/.dev.vars` for Worker secrets. Only `VITE_*` values reach the client; the
+[deployment guide](docs/setup/deployment.md) lists what each app needs.
 
-For [local waitlist intake](docs/setup/deployment.md#local-waitlist-intake), run the Node
-server separately and enable intake in marketing. SQLite persists registrations across restarts.
-The browser and server use Cloudflare's public Turnstile test keys, so manual signup needs an
-internet connection but no account or Wrangler. Automated tests run offline. The default form
-sends no address and loads no challenge.
+## Running locally
 
-New local requests produce a verification preview in `apps/waitlist/.local/mail/`. Follow its
-link and choose **Confirm my email** on `/verify` to [join the waitlist](docs/architecture/overview.md#waitlist-email-verification).
-The welcome preview links to `/unsubscribe`, where removal also requires a click. Reopen the
-original email after refreshing either page. Use synthetic addresses and keep previews private.
-Node never sends real email.
+| App | Port | Needs |
+| --- | --- | --- |
+| Marketing + waitlist | 5173 | Node for [local intake](docs/setup/deployment.md#local-waitlist-intake); Turnstile test keys by default |
+| Accounts | 5174 | `VITE_CLERK_PUBLISHABLE_KEY`, `VITE_DASHBOARD_URL` |
+| Dashboard | 5175 | `VITE_ACCOUNTS_URL` for sign-in and sign-out; the Clerk user must pass `GET /api/me` |
+| Admin | 5176 | The same Clerk instance plus the `ADMIN_USER_IDS` allowlist; [local waitlist management](docs/setup/deployment.md#local-waitlist-administration) uses Node |
 
-[Marketing analytics](docs/setup/deployment.md#waitlist-analytics) is optional and off by default.
-Configured builds offer a choice on public product pages and preferences under Cookies.
+The public waitlist form is at [sdr.staleco.com/#waitlist](https://sdr.staleco.com/#waitlist).
+`pnpm dev` runs the dashboard and admin BFFs on `workerd` where the host supports it and falls back
+to Node elsewhere; set `SDR_DEV_RUNTIME=workerd` or `SDR_DEV_RUNTIME=node` to force either.
+Per-app variables, bindings, deploy steps, waitlist verification, mail previews, and analytics are
+in the [deployment guide](docs/setup/deployment.md).
 
-For [SDR Accounts](apps/accounts), set `VITE_CLERK_PUBLISHABLE_KEY` to your Clerk development
-publishable key. Visit `/sign-in` or `/sign-up` on port `5174`. Both forms accept a `redirect_url`
-on the configured dashboard or admin origin; other destinations fall back to the dashboard.
-Signed-in users can manage their profile or sign out from the account menu. Use the same Clerk
-instance for the dashboard and admin Workers, keeping `CLERK_SECRET_KEY` server-side.
+## Commits and versioning
 
-For [SDR Dashboard](apps/dashboard), configure `VITE_ACCOUNTS_URL` for sign-in and sign-out and
-`VITE_DASHBOARD_URL` in Accounts for the return origin. With the same publishable key, visit `/`
-on port `5175`. Overview, API Keys (`/keys`), Mint API Key (`/keys/new`) and Usage (`/usage`)
-check the Clerk user against `GET /api/me` before showing the workspace. The optional `VITE_MARKETING_URL` supplies
-the documentation link to `/capabilities`. Inventory, key actions, limits and telemetry show
-unavailable states until the [planned APIs](docs/roadmap.md) exist.
-
-`pnpm dev` runs the `apps/dashboard` and `apps/admin` BFFs on `workerd` where the host supports it.
-On hosts below macOS `13.5`, where the `workerd` binary cannot load, both BFFs are served on Node
-through Vite middleware instead, reading `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, and
-`ADMIN_USER_IDS` from `apps/<app>/.dev.vars` or `.env.local`. Set `SDR_DEV_RUNTIME=workerd` or
-`SDR_DEV_RUNTIME=node` to choose explicitly. `pnpm build` always bundles the Cloudflare Workers
-runtime. Edits to `.env.local` or `.dev.vars` are picked up on the next request without restarting
-the dev server.
-
-## Commits & Versioning (Commitizen Python)
-
-Conventional Commits and synchronized monorepo versioning are configured for Python Commitizen in
-[`.cz.toml`](.cz.toml) using root [`package.json`](package.json) as the version provider across
-all workspace manifests:
+Conventional Commits and synchronized monorepo versioning use Python Commitizen configured in
+[`.cz.toml`](.cz.toml). Start an interactive Conventional Commit:
 
 ```bash
-uvx --from commitizen cz commit                              # Interactive Conventional Commit
-uvx --from commitizen cz check --rev-range origin/main..HEAD # Validate commit messages
-uvx --from commitizen cz bump --dry-run                      # Preview SemVer bump & changelog
+uvx --from commitizen cz commit
 ```
 
-Using `uvx --from commitizen cz` avoids collisions with any global Node `cz` binary on `PATH`.
+Check and bump commands are in [Contributing](docs/README.md#contributing).
 
 ## Documentation
 
-- [Documentation Index](docs/README.md)
-- [What is a System Design Record?](docs/what-is-sdr.md)
-- [Architecture Overview](docs/architecture/overview.md)
-- [Architecture Decision Records (ADRs)](docs/decisions/README.md)
-- [BFF API Reference](docs/architecture/bff-api.md)
-- [Design System](docs/architecture/design-system.md)
-- [Deployment Guide](docs/setup/deployment.md)
-- [Features Matrix](docs/FEATURES.md)
-- [Roadmap](docs/roadmap.md)
+| Page | What it covers |
+| --- | --- |
+| [Documentation index](docs/README.md) | Entry point for architecture, legal, systems, setup, and planning docs |
+| [What is a System Design Record?](docs/what-is-sdr.md) | Product definition and a worked design-choice example |
+| [Architecture overview](docs/architecture/overview.md) | Workspace boundaries and the BFF + Cloudflare Service Binding design |
+| [Architecture Decision Records](docs/decisions/README.md) | Durable rationale, alternatives, and consequences |
+| [BFF API reference](docs/architecture/bff-api.md) | Same-origin `/api/*` contracts, Clerk session rules, error envelopes |
+| [Design system](docs/architecture/design-system.md) | Figma-synced tokens, typography, brand assets, and React components |
+| [Deployment guide](docs/setup/deployment.md) | Cloudflare Workers Static Assets, Clerk env vars, bindings, rollbacks |
+| [Features matrix](docs/FEATURES.md) | Release-gated feature list across `v0.1`–`v1.0` |
+| [Roadmap](docs/roadmap.md) | Phased delivery across marketing, accounts, API keys, telemetry, hardening |
+
+## Related repositories
+
+The separate `SDR` repository owns the SDR DS&A/systems reference catalog, the authenticated
+`/api/v1/*` HTTP API, the Go CLI, and the MCP server. This repository consumes them and does not
+contain that catalog or API implementation.

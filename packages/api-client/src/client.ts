@@ -5,6 +5,12 @@ import type {
   ApiErrorEnvelope,
   HealthResponse,
 } from "./types";
+import {
+  type ReviewCommand,
+  type WaitlistChange,
+  type WaitlistSearch,
+  isWaitlistPage,
+} from "./waitlist";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -78,10 +84,39 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
 export function createAdminApiClient(options: ApiClientOptions = {}) {
   const request = createRequester(options);
+  function post<T>(action: ReviewCommand["action"], body: object, signal?: AbortSignal) {
+    return request<T>(`/api/admin/waitlist/${action}`, {
+      method: "POST",
+      mode: "same-origin",
+      redirect: "error",
+      cache: "no-store",
+      referrerPolicy: "strict-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: signal
+        ? AbortSignal.any([signal, AbortSignal.timeout(8000)])
+        : AbortSignal.timeout(8000),
+    });
+  }
 
   return {
     getHealth: () => request<HealthResponse>("/api/health"),
-    getAdminMe: () => request<AdminSessionResponse>("/api/admin/me"),
+    getAdminMe: () =>
+      request<AdminSessionResponse>("/api/admin/me", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      }),
+    searchWaitlist: async (filter: WaitlistSearch, signal?: AbortSignal) => {
+      const data = await post<unknown>("search", filter, signal);
+      if (!isWaitlistPage(data))
+        throw new ApiError(502, "invalid_response", "Invalid waitlist page");
+      return data;
+    },
+    changeWaitlist: async ({ action, ...body }: WaitlistChange) => {
+      const data = await post<{ ok: true }>(action, body);
+      if (data?.ok !== true) throw new ApiError(502, "invalid_response", "Unconfirmed change");
+      return data;
+    },
   };
 }
 

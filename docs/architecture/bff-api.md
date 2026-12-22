@@ -81,7 +81,7 @@ Returns `404` with `{ "error": { "code": "not_found", "message": "API route not 
 ### `GET /api/admin/me`
 
 - **Auth:** Required — Clerk session verified server-side via `@clerk/backend` **and** server-side
-  admin privilege check (`ADMIN_USER_IDS` Worker secret allowlist or verified admin session claim).
+  admin privilege check (`ADMIN_USER_IDS` Worker secret allowlist).
 - **Success (`200`):**
 
 ```json
@@ -95,6 +95,53 @@ Returns `404` with `{ "error": { "code": "not_found", "message": "API route not 
 
 - **Unauthenticated (`401`):** `{ "error": { "code": "unauthorized", "message": "Authentication required" } }`
 - **Forbidden (`403`):** `{ "error": { "code": "forbidden", "message": "Admin access required" } }`
+
+### Waitlist management
+
+All five operations require the same admin checks as `/api/admin/me`, a matching `Origin`,
+and `Content-Type: application/json`. Send at most 1,024 bytes of uncompressed UTF-8 JSON,
+with exactly the fields shown and no query string. Responses specify `Cache-Control: no-store`.
+The server supplies the actor. The [client](../../packages/api-client/src/client.ts) uses POST
+for search as well as changes to keep addresses out of URLs.
+
+| POST path | Example body | Effect |
+| --- | --- | --- |
+| `/api/admin/waitlist/search` | `{"status":"all","invitation":"all","search":"","after":0}` | Read up to 20 entries by ascending ID, with global totals. |
+| `/api/admin/waitlist/add` | `{"email":"reader@example.test"}` | Queue verification for a new address. |
+| `/api/admin/waitlist/invite` | `{"email":"reader@example.test"}` | Queue an invitation to join for a new address. |
+| `/api/admin/waitlist/resend` | `{"id":12}` | Replace an admin-initiated pending link with a fresh one of the same kind. |
+| `/api/admin/waitlist/remove` | `{"id":12}` | Delete a pending request or confirmed membership and its private links. |
+
+`status`: `all`, `pending` or `confirmed`. `invitation`: `all`, `none`, `queued`, `sending`,
+`sent`, `failed`, `accepted` or `legacy` (an existing invited member). `search` is a literal,
+case-insensitive email substring of 0–254 printable non-space ASCII characters. Start with
+`after: 0`; when `hasMore` is true, pass the last positive entry ID. IDs are safe integers.
+`date` is the latest request time or the registration time in UTC. `canResend` indicates
+eligibility by message type; time limits still apply. Example `200`:
+
+```json
+{
+  "data": {
+    "entries": [
+      {"id":12,"email":"reader@example.test","date":"2026-12-22 12:00:00","status":"pending","invitation":"sent","canResend":true}
+    ],
+    "totals": {"pending":1,"confirmed":0},
+    "hasMore": false
+  }
+}
+```
+
+Changes return `200 {"data":{"ok":true}}` for a committed write, not proof of delivery.
+Addresses follow [signup validation](overview.md#waitlist-intake). A recipient must
+[confirm](overview.md#waitlist-email-verification) before joining.
+
+| Status | Code and recovery |
+| --- | --- |
+| `400`, `415` | `invalid_request`, `invalid_email`, `unsupported_type`: check fields, size, address and encoding. |
+| `401`, `403` | `unauthorized`, `forbidden`: sign in with an authorized account and use the same origin. |
+| `409` | `conflict`: refresh for an existing address, stale ID or ineligible resend. |
+| `429` | `limited`: ten successful changes per admin per rolling minute. Wait 60 seconds between requests to the same address; five resends per rolling day including public resends. |
+| `502`, `503` | `invalid_response`, `unavailable`: check the private service. Refresh before retrying because a timed-out write may commit. |
 
 ### Unknown `/api/*`
 

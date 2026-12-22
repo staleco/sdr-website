@@ -92,7 +92,11 @@ it("upgrades a v1 database without backfilling receipts or resetting invitations
         confirmation: "legacy",
         due_at: null,
       });
-      expect(db.prepare("PRAGMA user_version").get()?.user_version).toBe(3);
+      expect(db.prepare("PRAGMA user_version").get()?.user_version).toBe(4);
+      expect(db.prepare("SELECT member, request FROM waitlist_review").get()).toEqual({
+        member: "Reader@example.test",
+        request: null,
+      });
     } finally {
       db.close();
     }

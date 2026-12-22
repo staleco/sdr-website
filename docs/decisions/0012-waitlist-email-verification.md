@@ -1,6 +1,6 @@
 # 0012: Require email confirmation before joining the waitlist
 
-- **Status:** Accepted
+- **Status:** Superseded in part by [0013](0013-public-waitlist-administration.md) for invitations to join
 - **Date:** 2026-12-22
 
 ## Context

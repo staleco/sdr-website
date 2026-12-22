@@ -8,11 +8,13 @@ import type { Delivery } from "../src/email/delivery.ts";
 import type { Query } from "../src/registrations.ts";
 import { siteverify } from "../src/turnstile.ts";
 import { startMail } from "./local-mail.ts";
+import { startReviewServer } from "./review-server.ts";
 
 const migrations = [
   "0001_waitlist.sql",
   "0002_waitlist_email.sql",
   "0003_waitlist_verification.sql",
+  "0004_waitlist_review.sql",
 ];
 
 export function openDatabase(path: string) {
@@ -52,6 +54,7 @@ interface LocalOptions {
   now?: () => number;
   send?: typeof fetch;
   mail?: Delivery;
+  reviewDirectory?: string;
 }
 
 export function createLocalServer(path: string, options: LocalOptions = {}) {
@@ -69,10 +72,21 @@ export function createLocalServer(path: string, options: LocalOptions = {}) {
   });
   const listener = getRequestListener(app.fetch, { overrideGlobalObjects: false });
   const server = createServer({ headersTimeout: 8000, requestTimeout: 10_000 }, listener);
+  const review = options.reviewDirectory && openReview(options.reviewDirectory, query);
   const stopMail = options.mail && startMail(query, options.mail);
   server.once("close", async () => {
+    if (review) review.close();
     if (stopMail) await stopMail();
     db.close();
   });
   return server;
+}
+
+function openReview(directory: string, query: Query) {
+  try {
+    return startReviewServer(directory, query);
+  } catch {
+    // Private socket prerequisites must not prevent public loopback signup.
+    console.error("Private waitlist review socket unavailable");
+  }
 }

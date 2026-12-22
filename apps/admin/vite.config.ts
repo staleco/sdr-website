@@ -18,7 +18,7 @@ function devBff(): PluginOption {
   }
   return nodeBff({
     label: "sdr-admin-bff",
-    entry: "./src/worker/index.ts",
+    entry: "./scripts/node-admin.ts",
     envKeys: BFF_ENV_KEYS,
     requiredEnvKeys: REQUIRED_BFF_ENV_KEYS,
     reason: selection.reason,
@@ -27,6 +27,11 @@ function devBff(): PluginOption {
 
 export default defineConfig(({ command }) => ({
   envDir: "../..",
+  server: {
+    fs: {
+      deny: [".env", ".env.*", ".dev.vars*", "*.{crt,pem}", "**/.git/**", "**/waitlist/.local/**"],
+    },
+  },
   plugins: [
     tanstackRouter({
       target: "react",

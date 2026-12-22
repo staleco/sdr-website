@@ -110,6 +110,30 @@ entry intact. Confirm removal to send `POST /waitlist/unsubscribe` through the V
 Reopen the original email after a refresh because the page clears the URL fragment. A fresh
 signup after removal requires verification again; the old link no longer applies.
 
+### Local waitlist administration
+
+Start [local intake](#local-waitlist-intake) and marketing. Use the same Clerk development
+instance for Accounts and Admin. Set `VITE_ADMIN_URL` to `http://localhost:5176` for the
+Accounts return allowlist and `VITE_ACCOUNTS_URL` to `http://localhost:5174` for Admin.
+Provide the admin Worker secrets below, including your development user ID in `ADMIN_USER_IDS`.
+In separate terminals:
+
+```bash
+pnpm --filter @staleco/sdr-accounts dev
+SDR_DEV_RUNTIME=node pnpm --filter @staleco/sdr-admin dev
+```
+
+Visit `http://localhost:5176/waitlist`. Manual authentication needs Clerk connectivity.
+The Node BFF connects to `apps/waitlist/.local/admin/review.sock` in a private directory
+owned by the current OS user. Use the same user for both processes and a checkout path
+short enough for the full socket path to fit 103 bytes. No Wrangler, Cloudflare credentials
+or public management port are required. A missing socket returns `503`.
+
+Use synthetic addresses. **Add address** queues verification; **Invite to waitlist** queues
+an invitation. Inspect the private HTML preview, confirm on `/verify`, then refresh Admin.
+Check that the entry moves from pending to confirmed. **Remove** requires confirmation and
+invalidates the entry's links. Public signup works without starting Admin or Accounts.
+
 ### Public activation prerequisites
 
 The [Worker configuration](../../apps/waitlist/wrangler.jsonc) disables `workers.dev` and
@@ -122,7 +146,7 @@ preview URLs. The zero database ID is a local placeholder. Public activation req
    secrets. Review the site's `script-src` and `frame-src` rules for `https://challenges.cloudflare.com`.
    Replace the client and server loopback restrictions together with reviewed production
    origin checks. Configuration alone cannot open public intake.
-2. Bind a dedicated D1 database per environment, apply all three [migrations](../../apps/waitlist/migrations) in order
+2. Bind a dedicated D1 database per environment, apply all four [migrations](../../apps/waitlist/migrations) in order
    and confirm a unique `SIGNUP_LIMIT` namespace. The limit is ten attempts per 60 seconds per
    key per Cloudflare location, not a global quota. The Worker uses `CF-Connecting-IP` solely
    as a limiter key, falling back to a shared local key. Keep request bodies, email addresses
@@ -153,10 +177,11 @@ preview URLs. The zero database ID is a local placeholder. Public activation req
 6. Verify [email confirmation](../decisions/0012-waitlist-email-verification.md) on D1.
    Test just before and exactly at expiry, delayed delivery, resend limits, replacement links,
    concurrent confirmation and cleanup of unconfirmed requests. Opening a link must not enroll
-   anyone. Verify that only confirmed members receive invitations.
+   anyone. Test both public signup and optional invitations to join. Only confirmed members
+   receive welcome emails.
 7. Assign an owner to `support@sdr.stale.com` and verify inbound delivery and handling of
    verification and removal requests. Check the [contact addresses](../decisions/0012-waitlist-email-verification.md#contact-addresses)
-    in error screens and waitlist policies. Confirm that neither automated email sets `Reply-To`.
+   in error screens and waitlist policies. Confirm that no automated email sets `Reply-To`.
 
 For rollback, pause signup and dispatch first. Keep cleanup, the upgraded schema and removal
 available. Review outstanding claims before resuming. Do not restore an older signup handler:
@@ -214,10 +239,12 @@ host with `pnpm --filter @staleco/sdr-waitlist exec wrangler types --include-run
   - `CLERK_SECRET_KEY`
   - `CLERK_PUBLISHABLE_KEY` (optional)
   - `ADMIN_USER_IDS` — comma-separated allowlist of authorized Clerk admin user IDs.
-- **Service Binding:**
-  - Uncomment `services` in `apps/admin/wrangler.jsonc` to bind `SDR_API` for privileged admin
-    account operations (status updates, tier/limit changes). Website waitlist management needs
-    a separate privileged integration with the waitlist service.
+- **Service Bindings:** `WAITLIST_ADMIN` targets the `WaitlistAdmin` named entrypoint on
+  `sdr-waitlist`. Limit this capability to the admin BFF. Apply migrations and make that
+  entrypoint available before enabling Admin. Verify Access, `401`/`403`, same-origin POSTs,
+  audit cleanup and the [waitlist operations](../architecture/bff-api.md#waitlist-management)
+  with synthetic data. Keep invocation logging, request body capture and tracing disabled.
+  Add `SDR_API` separately for future account operations.
 
 ## Rollback
 

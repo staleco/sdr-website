@@ -23,12 +23,17 @@ resend times, delivery status, the expiry time and a protected hash of the priva
 You join only when you follow the link and choose Confirm my email. Opening the link alone
 does not add you. If you did not make the request, you can ignore the email.
 
+An authorized Stale Co. administrator can also enter your address to send a verification
+email or an invitation to join the waitlist. We record the message type and whether you
+accepted an invitation. You can ignore either email. You can also sign up directly without
+an invitation or approval.
+
 Verification links expire 24 hours after we issue them. You can submit the form again after
 60 seconds to request a new link, up to five resends in any 24 hours. Only the newest link works.
 
 After you confirm, we keep your email address, registration time, invitation status, welcome
 email delivery records and hashes for unsubscribe links. We use these to manage your place,
-send the welcome email, access invitations and availability updates, and respond to questions.
+send the welcome email and availability updates, and respond to questions.
 Joining does not create an SDR account or subscribe you to unrelated marketing.
 
 You can leave at any time. Follow the unsubscribe link in your welcome email and confirm your
@@ -76,7 +81,11 @@ We delete unconfirmed requests, verification hashes, resend records and queued m
 days after your last accepted request or resend. After confirmation, we keep a hash of the
 used link until its original expiry so we can tell you if you have already confirmed.
 
-We keep your confirmed entry until you leave the list, complete account registration or the list
+Authorized administrators can review and remove pending requests and confirmed entries.
+To prevent abuse, we keep a record of changes for 30 days. It includes the administrator's
+identifier, the action, the time and an entry number, without your email address or private links.
+
+We keep your confirmed entry until removal, completion of account registration or the day the list
 closes. When we remove your entry, we also remove its confirmation records and deactivate its
 unsubscribe links. An email already on its way may still arrive. We keep technical records only
 as needed to investigate faults, prevent abuse or meet legal obligations. We delete or

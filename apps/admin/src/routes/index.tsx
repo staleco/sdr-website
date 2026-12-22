@@ -1,6 +1,6 @@
 import { Button, Card } from "@staleco/sdr-components";
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { adminApiClient } from "../lib/api";
 import { adminBffKeys } from "../lib/query-keys";
 import styles from "./index.module.css";
@@ -17,11 +17,11 @@ function AdminOperationsPage() {
 
   return (
     <Card>
-      <h1 className={styles.heading}>SDR Internal Operations</h1>
+      <h1 className={styles.heading}>Operations</h1>
       <p className={styles.muted}>
-        Isolated admin workspace for waitlist approvals, account status transitions, and quota
-        management behind Cloudflare Access and server-side Clerk admin checks.
+        Manage public signups, send invitations to join the waitlist and remove addresses.
       </p>
+      <Link to="/waitlist">Manage waitlist →</Link>
       <div className={styles.statusRow}>
         <span className={styles.muted}>
           Admin BFF status:{" "}

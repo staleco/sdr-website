@@ -41,9 +41,11 @@
 - Added `/verify` and `/unsubscribe` with explicit confirmation, responsive verification and
   welcome emails, support links and updated waitlist policies. Only `joined` can emit the
   [version 3 completion event](architecture/data-platform.md#initial-event-contract) with consent.
-- Next: add privileged waitlist management in `apps/admin`, invitations and activation.
-  Connect verified account completion to removal when activation is implemented.
-  Joining the list does not provision an account.
+- Implemented [admin waitlist management](architecture/overview.md#waitlist-administration):
+  search, filters, optional invitations to join, verification requests, resends and removal.
+  Public signup requires email confirmation only after the abuse checks.
+- Next: verify the private binding and admin access in the target environment. Connect verified
+  account completion to removal when activation is implemented. Joining does not provision an account.
 
 ## Phase 3 — Clerk Auth & Account Profile (In Progress)
 

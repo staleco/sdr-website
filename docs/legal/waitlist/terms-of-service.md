@@ -20,9 +20,10 @@ To leave, use the unsubscribe link in your welcome email and confirm your choice
 verification limit does not apply to unsubscribe links. If you need help, email
 support@sdr.stale.com. Our Privacy Policy explains how we handle your information.
 
-Joining the list is free. It does not create an account, reserve a particular place in an invitation
-order or guarantee access, a release date, a price or a specific feature. We may limit invitations
-based on capacity or eligibility. Invitations are intended for their recipients and cannot be sold.
+Joining the list is free and open to everyone. An administrator can send you a verification
+email or invite you to join, but you do not need an invitation or approval. If you want to
+join, confirm your own address. Joining does not create an account or guarantee access,
+a release date, a price or a specific feature.
 
 ## Website content
 

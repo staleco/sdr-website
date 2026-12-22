@@ -63,6 +63,48 @@ describe("createAdminApiClient", () => {
     );
   });
 
+  it("keeps private searches and writes out of URLs and refuses redirects", async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        Response.json({
+          data: { entries: [], totals: { pending: 0, confirmed: 0 }, hasMore: false },
+        }),
+      )
+      .mockImplementation(async () => Response.json({ data: { ok: true } }));
+    const client = createAdminApiClient({ fetchImpl });
+    const email = "reader@example.test";
+    const filter = { status: "pending", invitation: "all", search: email, after: 0 } as const;
+    await client.searchWaitlist(filter);
+    await client.changeWaitlist({ action: "invite", email });
+    await client.changeWaitlist({ action: "remove", id: 42 });
+    const expected = [
+      ["search", filter],
+      ["invite", { email }],
+      ["remove", { id: 42 }],
+    ];
+    for (const [action, input] of expected) {
+      expect(fetchImpl).toHaveBeenCalledWith(
+        `/api/admin/waitlist/${action}`,
+        expect.objectContaining({
+          body: JSON.stringify(input),
+          credentials: "same-origin",
+          method: "POST",
+          cache: "no-store",
+          mode: "same-origin",
+          redirect: "error",
+        }),
+      );
+    }
+  });
+
+  it("never treats a malformed success response as a waitlist change", async () => {
+    const client = createAdminApiClient({ fetchImpl: async () => Response.json({ data: {} }) });
+    await expect(client.changeWaitlist({ action: "remove", id: 3 })).rejects.toMatchObject({
+      status: 502,
+    });
+  });
+
   it("throws a typed 403 ApiError when admin access is forbidden", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       new Response(

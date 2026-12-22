@@ -9,6 +9,7 @@ const deadline = Date.UTC(2026, 11, 23, 9);
 describe("transactional messages", () => {
   it.each([
     ["verify", verification(origin, token, deadline)],
+    ["verify", verification(origin, token, deadline, "invite")],
     ["unsubscribe", confirmation(origin, token)],
   ] as const)("keeps the %s link private and embeds all artwork", (path, message) => {
     for (const body of [message.html, message.text]) {

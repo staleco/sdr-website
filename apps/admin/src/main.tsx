@@ -1,60 +1,33 @@
 import "@staleco/sdr-style/tokens.css";
 import "@staleco/sdr-style/base.css";
-import { ClerkProvider } from "@clerk/clerk-react";
-import { ApiError } from "@staleco/sdr-api-client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { RouterProvider, createRouter } from "@tanstack/react-router";
+import { ClerkFailed, ClerkLoaded, ClerkLoading, ClerkProvider } from "@clerk/clerk-react";
+import { applyTheme, readInitialTheme } from "@staleco/sdr-style";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { buildAdminSignInUrl } from "./lib/accounts-url";
-import { routeTree } from "./routeTree.gen";
+import { AdminApp } from "./AdminApp";
+import { buildAdminSignInUrl, resolveAccountsUrl } from "./lib/accounts-url";
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry(failureCount, error) {
-        if (error instanceof ApiError && [401, 403, 404].includes(error.status)) {
-          return false;
-        }
-        return failureCount < 2;
-      },
-    },
-  },
-});
-
-const router = createRouter({
-  routeTree,
-  context: { queryClient },
-});
-
-declare module "@tanstack/react-router" {
-  interface Register {
-    router: typeof router;
-  }
-}
-
-const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
-const signInUrl = buildAdminSignInUrl();
-
-const appTree = (
-  <QueryClientProvider client={queryClient}>
-    <RouterProvider router={router} />
-  </QueryClientProvider>
-);
-
+const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.trim();
 const rootElement = document.getElementById("root");
-if (!rootElement) {
-  throw new Error("Missing #root mount element");
-}
+if (!rootElement) throw new Error("Missing #root mount element");
+applyTheme(readInitialTheme());
 
 createRoot(rootElement).render(
   <StrictMode>
-    {publishableKey ? (
-      <ClerkProvider publishableKey={publishableKey} signInUrl={signInUrl}>
-        {appTree}
+    {publishableKey && resolveAccountsUrl() ? (
+      <ClerkProvider publishableKey={publishableKey} signInUrl={buildAdminSignInUrl()}>
+        <ClerkLoading>
+          <output>Loading sign-in…</output>
+        </ClerkLoading>
+        <ClerkFailed>
+          <p role="alert">Sign-in could not load. Refresh to try again.</p>
+        </ClerkFailed>
+        <ClerkLoaded>
+          <AdminApp />
+        </ClerkLoaded>
       </ClerkProvider>
     ) : (
-      appTree
+      <p role="alert">Admin sign-in is not configured.</p>
     )}
   </StrictMode>,
 );

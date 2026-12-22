@@ -9,7 +9,7 @@ const messages = {
   ready: {
     label: "Waitlist preferences",
     title: ["Leave the", "SDR waitlist?"],
-    detail: "You'll stop receiving waitlist updates and early access invitations from SDR.",
+    detail: "You'll stop receiving SDR waitlist updates.",
     action: "leave",
     icon: "leave",
   },
@@ -24,7 +24,7 @@ const messages = {
     label: "Unsubscribed",
     title: ["You're off", "the waitlist."],
     detail:
-      "You won't receive any more SDR waitlist updates or invitations. You're welcome to join again anytime.",
+      "You won't receive any more SDR waitlist updates. You're welcome to join again anytime.",
     action: "home",
     icon: "check",
   },

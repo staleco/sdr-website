@@ -1,6 +1,6 @@
 # 0007: Split Auth (`apps/accounts`), User Portal (`apps/dashboard`), and Internal Admin (`apps/admin`)
 
-- **Status:** Accepted
+- **Status:** Superseded in part by [0013](0013-public-waitlist-administration.md) for waitlist approval
 - **Date:** 2026-12-20
 
 ## Context

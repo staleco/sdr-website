@@ -41,7 +41,8 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/wa
 - [ ] `GET /api/me` integration with `SDR_API` over Cloudflare Service Binding (`userId`, `status`, `tier`, `limits`)
 - [ ] Fail-closed non-active account gates in `apps/dashboard` (`waitlisted`, `inactive`, `suspended`)
 - [ ] Settings route (`/settings`) in `apps/dashboard`: Clerk profile, email/OAuth/MFA, active sessions, Light/Dark theme preference, account deletion
-- [ ] Internal admin waitlist approval & account status controls in `apps/admin` behind Cloudflare Access + server-side admin verification
+- [x] [Admin waitlist management](architecture/overview.md#waitlist-administration) with server-side authorization, optional invitations, double opt-in and removal
+- [ ] Verify Cloudflare Access and private waitlist binding in production; implement account status controls separately
 
 ## `v0.3` — SDR API Keys & Usage Telemetry (`apps/dashboard`, Proposed in [ADR-0006](decisions/0006-accounts-dashboard-scope-and-modules.md))
 

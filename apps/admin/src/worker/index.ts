@@ -15,7 +15,11 @@ async function verifyClerkAdminSession(
       secretKey: env.CLERK_SECRET_KEY,
       publishableKey: env.CLERK_PUBLISHABLE_KEY,
     });
-    const state = await clerk.authenticateRequest(request);
+    // Session verification needs the headers, never the submitted address or search terms.
+    const url = new URL(request.url);
+    url.search = "";
+    const credentials = new Request(url, { method: request.method, headers: request.headers });
+    const state = await clerk.authenticateRequest(credentials);
     if (!state.isSignedIn) {
       return null;
     }
@@ -39,6 +43,7 @@ export default {
     const app = createAdminBffApp({
       verifySession: (req) => verifyClerkAdminSession(req, env),
       sdrApi: env.SDR_API,
+      waitlist: env.WAITLIST_ADMIN,
     });
     return app.fetch(request);
   },

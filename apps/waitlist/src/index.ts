@@ -1,6 +1,8 @@
+import { WorkerEntrypoint } from "cloudflare:workers";
 import { createWaitlistApp } from "./app";
 import { type MailConfig, processMail, workerDelivery } from "./email/delivery";
 import type { Query } from "./registrations";
+import { reviewWaitlist } from "./review";
 import { type TurnstileConfig, workerVerifier } from "./turnstile";
 
 type WaitlistEnv = Env & TurnstileConfig & MailConfig;
@@ -12,6 +14,17 @@ function database(db: D1Database): Query {
     if (result.success !== true) throw new Error("Waitlist storage unavailable");
     return result.results;
   };
+}
+
+// Only a binding to this named entrypoint can reach review operations.
+export class WaitlistAdmin extends WorkerEntrypoint<WaitlistEnv> {
+  async review(command: unknown) {
+    try {
+      return await reviewWaitlist(database(this.env.WAITLIST_DB), command);
+    } catch {
+      throw new Error("Waitlist review unavailable");
+    }
+  }
 }
 
 export default {

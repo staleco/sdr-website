@@ -173,6 +173,27 @@ authorized operator can use `purgeClosedBatch` with `waitlist-closed` until it r
 (up to 100 entries per call). These internal operations have no public route; account
 integration and operational execution are deferred. See [ADR-0011](../decisions/0011-waitlist-email-and-retention.md).
 
+### Waitlist administration
+
+The [admin page](../../apps/admin/src/waitlist/Waitlist.tsx) lists pending requests and
+confirmed members separately. Its session-scoped router verifies `/api/admin/me`. Each
+[management POST](bff-api.md#waitlist-management) independently checks Clerk and the admin
+allowlist. Search terms and results stay in memory. The BFF calls the `WaitlistAdmin`
+named RPC entrypoint via `WAITLIST_ADMIN`. Only the waitlist service owns D1. Local Node
+uses a [private socket](../setup/deployment.md#local-waitlist-administration) instead.
+
+The [fourth migration](../../apps/waitlist/migrations/0004_waitlist_review.sql) assigns
+non-reusable IDs to existing and future entries. Confirmation replaces the pending ID.
+A single [conditional command](../../apps/waitlist/src/review.ts) applies a change, records
+the verified actor, action, target ID and time, and clears the transient input. Each maintenance
+run removes up to 100 audit records at least 30 days old. Removing an entry also deletes its
+ID and invalidates its links. An in-flight message can still arrive.
+
+Admin additions and invitations use the existing verification queue and deadlines. A public
+resubmission can replace an admin request under the shared limits. It then uses the public
+template. Only confirmation with the invitation link marks an invitation accepted. No admin
+decision is required to join. See [ADR-0013](../decisions/0013-public-waitlist-administration.md).
+
 ## BFF & Cloudflare Service Binding design
 
 1. Browser requests in `apps/dashboard` and `apps/admin` call same-origin `/api/*` via
@@ -181,7 +202,7 @@ integration and operational execution are deferred. See [ADR-0011](../decisions/
    filesystem I/O) and verify Clerk sessions server-side via `@clerk/backend`.
 3. Missing or invalid Clerk sessions fail closed with `401`. In `apps/admin`, authenticated users
    lacking verified server-side admin privilege additionally fail closed with `403`.
-4. Once connected to the `SDR` Worker, authenticated account, API-key, telemetry, and admin
+4. Once connected to the `SDR` Worker, authenticated account, API-key, telemetry, and account admin
    operations are forwarded from each BFF to `env.SDR_API.fetch(...)` over a private Cloudflare
    Service Binding.
 5. `pnpm dev` serves both BFFs on `workerd` where the host supports it (macOS `13.5+`, or Linux with

@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@staleco/sdr-api-client": "workspace:*",
     "hono": "^4.7.0"
   },
   "devDependencies": {

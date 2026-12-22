@@ -54,7 +54,7 @@ async function deliver(delivery: Delivery, receipt: Receipt): Promise<Outcome> {
 async function sendVerification(query: Query, delivery: Delivery, clock: () => number) {
   const claim = await claimVerification(query, clock);
   if (!claim) return false;
-  const message = verification(delivery.origin, claim.token, claim.expiresAt);
+  const message = verification(delivery.origin, claim.token, claim.expiresAt, claim.message);
   const outcome = await deliver(delivery, { ...message, to: claim.to });
   await finishVerification(query, claim, outcome, clock());
   return true;

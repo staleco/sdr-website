@@ -11,7 +11,7 @@ const messages = {
     label: "Email verification",
     title: ["Confirm", "your email."],
     detail:
-      "Confirm your email to join the SDR waitlist. We'll email you when early access is available.",
+      "Confirm your email to join the SDR waitlist. We'll email you when SDR becomes available.",
     action: "confirm",
     icon: "verify",
   },
@@ -25,7 +25,7 @@ const messages = {
   joined: {
     label: "Waitlist confirmed",
     title: ["You're on the", "SDR waitlist."],
-    detail: "Your email is confirmed. We'll send you an invitation when access becomes available.",
+    detail: "Your email is confirmed. We'll email you when SDR becomes available.",
     action: "home",
     icon: "check",
   },

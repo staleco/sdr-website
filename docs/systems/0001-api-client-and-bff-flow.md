@@ -13,11 +13,12 @@ Authenticated browser apps (`apps/dashboard` and `apps/admin`) call their own sa
 routes through the typed `@staleco/sdr-api-client` package. Each app's thin Web-standard Hono BFF
 Worker verifies the Clerk session (and admin privilege in `apps/admin`) and, once connected,
 forwards operations to the `SDR` backend Worker over the private `SDR_API` Cloudflare Service
-Binding.
+Binding. [Waitlist management](../architecture/bff-api.md#waitlist-management) uses the
+separate `WAITLIST_ADMIN` binding to `apps/waitlist`.
 
 ## Context & Scope
 
-- **Problem:** The SDR backend (accounts, waitlist state, API key hashing and minting, quotas,
+- **Problem:** The SDR backend (accounts, API key hashing and minting, quotas,
   `/api/v1/*`, MCP) lives in the separate `SDR` repository. Browser code must manage keys and
   account state without holding secrets, calling provisioning endpoints over the public internet,
   or configuring cross-origin CORS.
@@ -38,8 +39,9 @@ Binding.
 | Dashboard BFF | `apps/dashboard/src/worker` | Hono Worker; verifies Clerk sessions; returns `401` on failure; forwards to `SDR_API` (planned) |
 | Admin BFF | `apps/admin/src/worker` | Hono Worker; verifies Clerk sessions and `ADMIN_USER_IDS`; returns `401` / `403`; forwards to `SDR_API` (planned) |
 | Clerk | Hosted vendor | Issues sessions; verified server-side via `@clerk/backend` |
-| `SDR_API` binding | Cloudflare | Private Service Binding from each BFF Worker to the `SDR` Worker (commented out in `wrangler.jsonc` until Phase 3–4) |
-| SDR backend | `SDR` repository | Source of truth for accounts, waitlist status, keys, quotas, and telemetry |
+| `WAITLIST_ADMIN` binding | Cloudflare | Private named entrypoint from Admin to the website-owned waitlist service |
+| `SDR_API` binding | Cloudflare | Planned private Service Binding from each BFF Worker to the `SDR` Worker |
+| SDR backend | `SDR` repository | Source of truth for accounts, keys, quotas, and telemetry |
 
 ## Data Flow
 
@@ -91,7 +93,8 @@ sequenceDiagram
 - **Client factories** ([`client.ts`](../../packages/api-client/src/client.ts)):
   - `createApiClient()`: `getHealth()` → `GET /api/health`, `getMe()` → `GET /api/me`.
   - `createAdminApiClient()`: `getHealth()` → `GET /api/health`, `getAdminMe()` →
-    `GET /api/admin/me`.
+    `GET /api/admin/me`, `searchWaitlist()` and `changeWaitlist()` →
+    [waitlist POSTs](../architecture/bff-api.md#waitlist-management).
 - **Shared types** ([`types.ts`](../../packages/api-client/src/types.ts)): `HealthResponse`
   (`service: "sdr-dashboard-bff" | "sdr-admin-bff"`), `AccountSessionResponse`,
   `AdminSessionResponse`, `ApiKeySummary`, `CreateApiKeyResponse`.
@@ -104,6 +107,7 @@ sequenceDiagram
 | `apps/dashboard` | `GET /api/me` | Clerk session | `200` / `401` |
 | `apps/admin` | `GET /api/health` | Public (Cloudflare Access in production) | `200` |
 | `apps/admin` | `GET /api/admin/me` | Clerk session + admin allowlist | `200` / `401` / `403` |
+| `apps/admin` | `POST /api/admin/waitlist/*` | Clerk session + admin allowlist + matching origin | `200` |
 | Both | Unknown `/api/*` | — | `404` |
 
 ## Failure Modes
@@ -150,7 +154,7 @@ sequenceDiagram
   `GET` / `POST` / `DELETE /api/keys`, and `GET /api/usage` per
   [ADR-0006](../decisions/0006-accounts-dashboard-scope-and-modules.md) and
   [Features](../FEATURES.md).
-- Add admin operations (waitlist approval, status transitions, quota overrides) to `apps/admin`.
+- Add account status transitions and quota overrides to `apps/admin`.
 - Define the internal `SDR` Worker contract the BFFs depend on; document required `SDR` repository
   changes as prerequisites.
 - Extract shared Clerk verification helpers into `packages/bff-core` if duplication between the two
