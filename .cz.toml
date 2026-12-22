@@ -13,6 +13,7 @@ version_files = [
   "apps/admin/package.json:version",
   "apps/dashboard/package.json:version",
   "apps/marketing/package.json:version",
+  "apps/waitlist/package.json:version",
   "packages/api-client/package.json:version",
   "packages/components/package.json:version",
   "packages/style/package.json:version",

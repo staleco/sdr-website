@@ -21,7 +21,7 @@ windows as partial rather than interpreting missing days as inactivity.
 | Question | Proposed measure | Source and limits |
 | --- | --- | --- |
 | Do visitors try to join? | Visits with a waitlist CTA click after a view / visits with a view | Opted-in marketing visits; direct form use can bypass the CTA |
-| Do visitors join? | Visits with a confirmed completion after a view / visits with a view | Opted-in visits only, once intake exists. Count actual registrations in the waitlist database. |
+| Do visitors join? | Visits with a confirmed completion after a view / visits with a view | Opted-in visits only. Retries can confirm existing entries. Count unique registrations in D1. |
 | Do visitors find the docs? | Visits with a docs handoff after a view / visits with a view | Requires a real documentation link; internal navigation does not qualify |
 | Do developers try setup? | Share of accounts shown quick connect that subsequently select a method | Opted-in dashboard accounts in the same reporting week |
 | Do new accounts activate? | Share of newly admitted accounts that make a first successful reference request within seven days of gaining access | SDR backend; include only cohorts with seven days of follow-up |
@@ -37,6 +37,7 @@ not authorize it.
 | Owner | Responsibility |
 | --- | --- |
 | `apps/marketing` | Send approved public interactions to PostHog after opt-in, including during the waitlist. Keep the site static and free of Clerk and BFF dependencies. |
+| `apps/waitlist` | Store [registrations](overview.md#waitlist-intake) in D1 without visit IDs or attribution. Never forward form data or database results to PostHog. |
 | `apps/dashboard` | Send approved interactions through `packages/api-client` to the same-origin dashboard BFF. The BFF verifies the session, active status, consent and schema before forwarding. |
 | `apps/accounts`, `apps/admin` | Keep sign-in, signup, callbacks, redirects and administrative workflows outside PostHog. |
 | SDR backend | Enforce quotas and produce usage counters and approved activity aggregates. Keep request content out of reporting. |
@@ -60,8 +61,8 @@ Use enumerated values from app state, never raw URLs, DOM text or callback paylo
 | `marketing_page_viewed` | Current eligible page on opt-in and each completed page change | Reviewed campaign codes, referring domain and coarse device/browser/OS categories below |
 | `marketing_navigation_clicked` | Selected internal links | `target`: `home`, `developers`, `agents`, `capabilities` |
 | `waitlist_cta_clicked` | Link to the waitlist form | `placement`: `hero`, `navigation` |
-| `waitlist_registration_failed` | Submission rejected locally or unavailable | `reason`: `invalid`, `unavailable` |
-| `waitlist_registration_completed` | Confirmed save only; no live trigger until intake exists | None |
+| `waitlist_registration_failed` | Invalid input or unconfirmed submission, including rate limits | `reason`: `invalid`, `unavailable` |
+| `waitlist_registration_completed` | Worker confirms a saved entry, including an existing address | None |
 | `marketing_docs_clicked` | Reserved for an actual documentation handoff | None |
 | `quick_connect_viewed` | First display of the setup options per dashboard visit, to measure reach | None |
 | `quick_connect_selected` | Developer chooses a setup method, to measure intent | `method`: `cli`, `mcp` |

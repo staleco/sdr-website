@@ -2,7 +2,12 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "env": ["VITE_WAITLIST_ANALYTICS", "VITE_POSTHOG_PROJECT_TOKEN", "VITE_POSTHOG_REGION"],
+      "env": [
+        "VITE_WAITLIST_INTAKE",
+        "VITE_WAITLIST_ANALYTICS",
+        "VITE_POSTHOG_PROJECT_TOKEN",
+        "VITE_POSTHOG_REGION"
+      ],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/legal/waitlist/*.md"]
     },
     "test": {

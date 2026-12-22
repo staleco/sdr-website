@@ -6,7 +6,7 @@ import { SiteFooterMarquee } from "./SiteFooterMarquee";
 export interface SiteFooterProps extends NavigationProps {
   readonly signInHref: string;
   readonly email: string;
-  readonly status: "idle" | "error" | "unavailable" | "submitting" | "submitted";
+  readonly status: "idle" | "error" | "unavailable" | "rateLimited" | "submitting" | "submitted";
   readonly onEmailChange: (email: string) => void;
   readonly onSubmit: () => void;
 }
@@ -14,7 +14,8 @@ export interface SiteFooterProps extends NavigationProps {
 const feedback = {
   idle: "JOIN THE WAITLIST TO BE NOTIFIED WHEN SDR IS AVAILABLE.",
   error: "Enter a valid email address.",
-  unavailable: "Waitlist signup is unavailable. Your email hasn’t been saved.",
+  unavailable: "We couldn’t confirm your signup. Please try again.",
+  rateLimited: "Too many attempts. Please try again in a minute.",
   submitting: "Adding you to the waitlist…",
   submitted: "You're on the waitlist. We'll notify you when SDR is available.",
 };
@@ -28,7 +29,7 @@ function WaitlistForm({
   const pending = status === "submitting";
   const joined = status === "submitted";
   const locked = pending || joined;
-  const failed = status === "error" || status === "unavailable";
+  const failed = status === "error" || status === "unavailable" || status === "rateLimited";
   return (
     <form
       className={styles.waitlistForm}
@@ -49,6 +50,7 @@ function WaitlistForm({
             id="waitlist-email"
             name="email"
             type="email"
+            maxLength={254}
             autoComplete="email"
             placeholder="YOU@EXAMPLE.COM"
             value={email}

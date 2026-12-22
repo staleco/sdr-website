@@ -11,6 +11,7 @@ repository.
 | Workspace                                      | Package                       | Purpose                                                                           |
 | ---------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------- |
 | [`apps/marketing`](apps/marketing)             | `@staleco/sdr-marketing`      | Public static marketing site (React, Vite, TanStack Router, CSS Modules)          |
+| [`apps/waitlist`](apps/waitlist)               | `@staleco/sdr-waitlist`       | Waitlist signup Worker (Hono, D1, rate limiting; local intake only)              |
 | [`apps/accounts`](apps/accounts)               | `@staleco/sdr-accounts`       | Dedicated Clerk Sign-In / Sign-Up static SPA (`accounts.*`)                       |
 | [`apps/dashboard`](apps/dashboard)             | `@staleco/sdr-dashboard`      | Authenticated user dashboard + thin Web-standard Hono BFF Worker (`/api/*`)       |
 | [`apps/admin`](apps/admin)                     | `@staleco/sdr-admin`          | Isolated internal admin portal + Admin Hono BFF Worker (`/api/admin/*`)           |
@@ -36,9 +37,12 @@ pnpm dev            # Run marketing (5173), accounts (5174), dashboard (5175), a
 ```
 
 Copy [`.env.example`](.env.example) to local ignored env files before testing live Clerk
-authentication. Root `.env.local` supplies browser `VITE_*` vars to all four apps (each app sets
+authentication. Root `.env.local` supplies browser `VITE_*` vars to the four SPAs (each app sets
 `envDir` to the monorepo root, and only `VITE_*` values are exposed to the client), while
 `apps/<app>/.dev.vars` holds Worker secrets.
+
+For [local waitlist intake](docs/setup/deployment.md#local-waitlist-intake), run the Worker
+separately and enable the marketing dev proxy flow. The default form sends no address.
 
 [Marketing analytics](docs/setup/deployment.md#waitlist-analytics) is optional and off by default.
 Configured builds offer a choice on public product pages and preferences under Cookies.

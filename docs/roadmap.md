@@ -22,11 +22,18 @@
 - Built multi-page `apps/marketing` (`/`, `/capabilities`, `/access`) with shared Studio chrome,
   Signal-A asymmetric hairline bands, and `VITE_ACCOUNTS_URL` links to `apps/accounts`.
 - Added `/privacy`, `/terms` and `/cookies` from the [waitlist documents](README.md#legal-copy).
-  Waitlist registration still validates addresses locally without submitting them. Connect email
-  storage, invitations and removal requests before accepting registrations.
 - Implemented [opt-in waitlist analytics](decisions/0009-waitlist-analytics.md), including
   preference controls, selected public interactions and PostHog delivery. Activation is off by
-  default. Connect the completion event only to a confirmed registration.
+  default. Only a confirmed registration can trigger a completion event.
+
+### Waitlist intake (`v0.1`, in progress)
+
+- Implemented the [website-owned signup Worker](decisions/0010-waitlist-intake.md), D1 migration,
+  rate limiting and footer integration for [local development](setup/deployment.md#local-waitlist-intake).
+- Next: verify Turnstile server-side and test abuse protection with the Cloudflare bindings.
+  Add confirmation emails, unsubscribe handling and retention enforcement before public intake.
+- Follow with privileged waitlist management in `apps/admin`, then invitations and activation.
+  Joining the list does not provision an account.
 
 ## Phase 3 — Clerk Auth & Account Profile (In Progress)
 
@@ -36,8 +43,8 @@
   query cache are scoped to the current session. Live cross-subdomain handoff still needs verification.
 - API Keys and Usage currently link to Overview sections. The active and day-zero layouts use
   synthetic data only in tests. Complete Settings and connect live workspace status and limits.
-- Wire account provisioning in `apps/dashboard` and initial waitlist/account status
-  operations in `apps/admin` through the `SDR_API` Cloudflare Service Binding.
+- Wire account provisioning in `apps/dashboard` and account status operations in `apps/admin`
+  through the `SDR_API` Cloudflare Service Binding.
 
 ## Phase 4 — SDR API Keys & Usage Telemetry (Planned)
 

@@ -31,8 +31,18 @@ function submit(email: string) {
   fireEvent.click(screen.getByRole("button", { name: "Join Waitlist" }));
 }
 
+function enableIntake() {
+  vi.stubEnv("VITE_WAITLIST_INTAKE", "true");
+  const intake = vi.fn<typeof fetch>();
+  vi.stubGlobal("fetch", (url: RequestInfo | URL, init?: RequestInit) =>
+    url === "/waitlist/signup" ? intake(url, init) : receive(url, init),
+  );
+  return intake;
+}
+
 describe("waitlist analytics", () => {
   beforeEach(() => {
+    vi.stubEnv("VITE_WAITLIST_INTAKE", undefined);
     vi.stubEnv("VITE_WAITLIST_ANALYTICS", "true");
     vi.stubEnv("VITE_POSTHOG_PROJECT_TOKEN", token);
     vi.stubEnv("VITE_POSTHOG_REGION", "eu");
@@ -114,6 +124,82 @@ describe("waitlist analytics", () => {
     expect(new Set(events().map((event) => event.distinct_id))).toEqual(
       new Set([view.distinct_id]),
     );
+  });
+
+  it("confirms only after a successful write and keeps form data out of analytics", async () => {
+    const intake = enableIntake();
+    let confirm = () => {};
+    intake.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          confirm = () => resolve(Response.json({ data: { registered: true } }));
+        }),
+    );
+    createAnalyticsPreferences().grant();
+    await visit("/access?utm_source=github");
+    await waitFor(() => expect(receive).toHaveBeenCalledTimes(1));
+    submit("reader@example.test");
+    expect(screen.getByRole("button", { name: "Joining…" })).toBeDisabled();
+    expect(intake).toHaveBeenCalledWith(
+      "/waitlist/signup",
+      expect.objectContaining({
+        method: "POST",
+        credentials: "omit",
+        mode: "same-origin",
+        redirect: "error",
+        referrerPolicy: "strict-origin",
+        body: JSON.stringify({ email: "reader@example.test" }),
+      }),
+    );
+    expect(receive).toHaveBeenCalledTimes(1);
+    confirm();
+    expect(await screen.findByText(/you're on the waitlist/i)).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Email address" })).toHaveValue("");
+    expect(events().map(({ event }) => event)).toEqual([
+      "marketing_page_viewed",
+      "waitlist_registration_completed",
+    ]);
+    expect(JSON.stringify(events())).not.toMatch(/reader|example\.test|email/i);
+  });
+
+  it("accepts signups independently of analytics consent", async () => {
+    const intake = enableIntake();
+    intake.mockResolvedValue(Response.json({ data: { registered: true } }));
+    await visit("/access");
+    fireEvent.click(await screen.findByRole("button", { name: "Reject analytics" }));
+    submit("reader@example.test");
+    expect(await screen.findByText(/you're on the waitlist/i)).toBeInTheDocument();
+    expect(receive).not.toHaveBeenCalled();
+  });
+
+  it("shows retry feedback and reports only coarse failures on rejected or uncertain writes", async () => {
+    const intake = enableIntake();
+    intake
+      .mockResolvedValueOnce(new Response(null, { status: 400 }))
+      .mockResolvedValueOnce(new Response(null, { status: 429 }))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(new Response("<html>SPA fallback</html>"))
+      .mockResolvedValueOnce(Response.json({ data: { registered: false } }))
+      .mockRejectedValueOnce(new Error("response lost"));
+    createAnalyticsPreferences().grant();
+    await visit("/access");
+    await waitFor(() => expect(receive).toHaveBeenCalledTimes(1));
+    const retry = /couldn’t confirm/i;
+    for (const message of [/valid email/i, /in a minute/i, retry, retry, retry, retry]) {
+      submit("reader@example.test");
+      expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    }
+    expect(
+      events()
+        .slice(1)
+        .map(({ event, properties }) => [event, properties.reason]),
+    ).toEqual(
+      ["invalid", ...Array(5).fill("unavailable")].map((reason) => [
+        "waitlist_registration_failed",
+        reason,
+      ]),
+    );
+    expect(JSON.stringify(events())).not.toMatch(/reader|example\.test|email|response lost/i);
   });
 
   it("counts each completed page once, excluding hash changes and legal routes", async () => {

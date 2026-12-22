@@ -61,6 +61,7 @@ describe("MarketingHomePage", () => {
   afterEach(() => {
     scrollIntoView.mockClear();
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
 
@@ -181,6 +182,9 @@ describe("MarketingHomePage", () => {
   });
 
   it("distinguishes invalid input from an unavailable signup without claiming success", async () => {
+    vi.stubEnv("VITE_WAITLIST_INTAKE", undefined);
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
     renderMarketingShell();
     const emailInput = await screen.findByRole("textbox", { name: "Email address" });
     const submitButton = screen.getByRole("button", { name: "Join Waitlist" });
@@ -194,7 +198,8 @@ describe("MarketingHomePage", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     fireEvent.click(submitButton);
     expect(emailInput).toBeValid();
-    expect(screen.getByRole("alert")).toHaveTextContent(/hasn’t been saved/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/couldn’t confirm your signup/);
     expect(screen.queryByText(/you're on the waitlist/i)).not.toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

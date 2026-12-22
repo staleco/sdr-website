@@ -124,9 +124,9 @@ This entry point keeps homepage art and section styles out of the shared primiti
   The header keeps the segmented links at tablet widths. Below 640px the menu uses a modal
   dialog; Escape restores trigger focus and following a link closes the drawer.
 - The app controls the footer's email, status, and callbacks. `error` indicates invalid input;
-  `unavailable` indicates signup could not be saved. The static site currently validates locally
-  and reports unavailable for valid input. `submitting` and `submitted` lock the field and button;
-  reserve `submitted` for confirmed intake.
+  `rateLimited` asks the visitor to wait a minute. `unavailable` means the app could not confirm
+  signup. `submitting` and `submitted` lock the field and button. The app clears the address and
+  shows `submitted` only after [confirmed intake](overview.md#waitlist-intake).
 - The hero accepts a `videoSrc` override. Hero and manifesto refs let the app scope GSAP reveals;
   the `Plate`, `Dial`, and `Disc` props let it supply Motion wrappers. Without these wrappers,
   the sections render static elements.

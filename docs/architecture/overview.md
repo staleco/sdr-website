@@ -15,6 +15,8 @@ repository.
 
 - **`apps/marketing`:** Public static React + Vite + TanStack Router SPA deployed on Cloudflare
   Workers Static Assets (`<domain>`). Zero Clerk SDK or BFF dependencies.
+- **`apps/waitlist`:** Standalone Hono Worker for [waitlist intake](#waitlist-intake). Owns
+  the website's D1 registration database independently of authenticated account status.
 - **`apps/accounts`:** Dedicated static Clerk Auth SPA (`accounts.<domain>`) hosting custom-styled
   Sign-In, Sign-Up, and allowlisted post-login redirects. Uses `@clerk/clerk-react` with zero BFF
   Worker or `SDR_API` dependencies.
@@ -34,6 +36,45 @@ repository.
   app code, Clerk, or `packages/api-client`.
 - **`packages/api-client`:** Shared DTOs, `ApiError`, `createApiClient()` (for `apps/dashboard`),
   and `createAdminApiClient()` (for `apps/admin`) targeting same-origin `/api/*` endpoints.
+
+## Waitlist intake
+
+The [marketing client](../../apps/marketing/src/lib/waitlist.ts) submits to the
+[signup Worker](../../apps/waitlist/src/app.ts) without cookies or Clerk authentication.
+[Local development](../setup/deployment.md#local-waitlist-intake) is the only enabled path.
+The Worker requires an HTTP loopback host and an `Origin` of `http://localhost:5173` or
+`http://127.0.0.1:5173`. It does not enable CORS.
+
+```http
+POST /waitlist/signup HTTP/1.1
+Origin: http://localhost:5173
+Content-Type: application/json
+
+{"email":"reader@example.test"}
+```
+
+Send only `email`, with no query string, in up to 1,024 bytes of uncompressed UTF-8 JSON.
+The Worker trims whitespace and accepts ASCII addresses up to 254 characters with an unquoted
+local part of at most 64 characters and a dotted domain. It lowercases the domain, preserves
+the first local-part spelling and compares the whole address case-insensitively. It does not
+strip dots or `+` tags. The [migration](../../apps/waitlist/migrations/0001_waitlist.sql)
+defaults new entries to `pending` with a UTC timestamp.
+
+Both new and existing entries return `200 {"data":{"registered":true}}` after D1 succeeds.
+Responses specify `Cache-Control: no-store`. Errors use `{"error":{"code":"…","message":"…"}}`.
+
+| Status | Code | Recovery |
+| --- | --- | --- |
+| `400` | `invalid_email`, `invalid_request` | Correct the body or remove query parameters. |
+| `403` | `forbidden` | Check the local host and origin. Public intake is closed. |
+| `404`, `405` | `not_found`, `method_not_allowed` | Use the exact path and `POST`. |
+| `413`, `415` | `too_large`, `unsupported_type` | Send only the address as uncompressed JSON. |
+| `429` | `rate_limited` | Wait for `Retry-After: 60` before retrying. |
+| `503` | `unavailable` | Retry later. The limiter, storage or request deadline prevented confirmation. |
+
+The Worker stops waiting after six seconds and the client after eight. A write already in
+progress may still commit. Network failures, unexpected responses and timeouts never confirm
+signup. Repeating the submission is safe. See [ADR-0010](../decisions/0010-waitlist-intake.md).
 
 ## BFF & Cloudflare Service Binding design
 

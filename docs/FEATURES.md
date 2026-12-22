@@ -1,6 +1,6 @@
 # SDR Website Feature Matrix (Release-Gated)
 
-This document tracks features across **SDR Website** (`apps/marketing`, `apps/accounts`,
+This document tracks features across **SDR Website** (`apps/marketing`, `apps/waitlist`, `apps/accounts`,
 `apps/dashboard`, and `apps/admin`) gated by target release. Implementation sequencing lives in
 [Roadmap](roadmap.md); durable technical decisions live in [ADRs](decisions/README.md).
 
@@ -16,15 +16,16 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/ac
 
 ---
 
-## `v0.1` — Public Marketing & Waitlist (`apps/marketing`)
+## `v0.1` — Public Marketing & Waitlist (`apps/marketing`, `apps/waitlist`)
 
 - [x] Static React + Vite + TanStack Router marketing shell decoupled from Clerk and BFF
 - [x] Obsidian Dark & Archival Paper Light token system (`packages/style`) and primitives (`packages/components`)
 - [x] Redesigned Signal-A × Format × Illoca homepage (`Website - Home` Figma sync) with Light/Dark parity
 - [x] Early-access form with local validation and accessible feedback states
 - [x] Optional [waitlist analytics](decisions/0009-waitlist-analytics.md) with consent controls and allowlisted PostHog delivery, disabled by default
-- [ ] Verify provider settings and production activation separately; connect completion only to confirmed waitlist saves
-- [ ] Connect waitlist intake and confirm signups only after an address is saved
+- [x] [Local waitlist intake](architecture/overview.md#waitlist-intake) with D1 persistence, duplicate-safe retries, rate limits and confirmation-only completion events
+- [ ] Verify analytics provider settings and production activation separately
+- [ ] Verify Turnstile, production bindings, routing, confirmation emails and removal handling before public intake
 - [ ] Public capabilities & documentation handoff links (`Docs ↗`, `Sign In` via `VITE_ACCOUNTS_URL`)
 
 ## `v0.2` — Auth, Dashboard Gating & Admin (`apps/accounts`, `apps/dashboard`, `apps/admin`)

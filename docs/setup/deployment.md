@@ -1,6 +1,7 @@
 # Deployment Guide (Cloudflare Workers)
 
-All four apps deploy to **Cloudflare Workers** using Workers Static Assets (no Pages presets).
+The four browser apps use **Cloudflare Workers Static Assets**. The standalone waitlist Worker
+has no static assets or public route.
 
 ## `apps/marketing` (`sdr-marketing`, `<domain>`)
 
@@ -36,7 +37,7 @@ The [waitlist policies](../README.md#legal-copy) are compiled into `/privacy`, `
 `/cookies`. Rebuild marketing after a copy change. Confirm the operator’s legal identity,
 contact address, applicable jurisdictions, effective dates, providers and retention practices
 before publication. Verify that waitlist emails accept replies and that removal requests reach a
-monitored inbox. The form currently validates locally and does not save or send an address.
+monitored inbox. The public form does not transmit addresses.
 
 The launch files are independent drafts outside the website bundle. Before public account signup,
 check the actual Clerk registration fields, identity providers, cookies and session lifetimes.
@@ -45,6 +46,49 @@ international transfers, retention and deletion schedules. Replace the waitlist 
 the reviewed launch documents, add `/acceptable-use` and link the appropriate policies from
 Accounts. Verify the [analytics activation checks](../architecture/data-platform.md#activation-and-future-expansion)
 separately. Publishing a document does not activate analytics.
+
+## `apps/waitlist` (`sdr-waitlist`)
+
+### Local waitlist intake
+
+Use synthetic addresses only. Start with Node `22.19+` or the project's Node `24.20.0` and
+a supported `workerd` host (macOS `13.5+` or Linux with glibc `2.35+`). From the repository root,
+apply the migration locally, then run the Worker and marketing dev servers in separate terminals:
+
+```bash
+pnpm --filter @staleco/sdr-waitlist exec wrangler d1 migrations apply WAITLIST_DB --local
+pnpm --filter @staleco/sdr-waitlist dev:local
+VITE_WAITLIST_INTAKE=true pnpm --filter @staleco/sdr-marketing dev
+```
+
+Open `http://localhost:5173`. Vite proxies `/waitlist/signup` to `127.0.0.1:8788`. Submit
+`reader@example.test` twice, reloading between attempts. Both should confirm, with one local
+row and the original timestamp. The Worker uses local D1 state in `apps/waitlist/.wrangler/`.
+The [handler tests](../../apps/waitlist/src/app.test.ts) exercise the SQL with in-memory SQLite
+on hosts without `workerd`. They do not verify Cloudflare bindings.
+
+The marketing switch requires exactly `true` and a loopback hostname. The Worker separately
+checks the [request origin and host](../architecture/overview.md#waitlist-intake). Analytics is
+independent. After binding changes, regenerate the checked-in declarations with
+`pnpm --filter @staleco/sdr-waitlist exec wrangler types --include-runtime=false --include-main-module=false`.
+
+### Public activation prerequisites
+
+The [Worker configuration](../../apps/waitlist/wrangler.jsonc) disables `workers.dev` and
+preview URLs. The zero database ID is a local placeholder. Public activation requires:
+
+1. Implement Turnstile with server-side verification before writes and review the production
+   origin allowlist. Replace both local-only gates together. A build flag alone cannot open intake.
+2. Bind a dedicated D1 database per environment, apply the [migration](../../apps/waitlist/migrations/0001_waitlist.sql)
+   and confirm a unique `SIGNUP_LIMIT` namespace. The limit is ten attempts per 60 seconds per
+   key per Cloudflare location, not a global quota. The Worker uses `CF-Connecting-IP` solely
+   as a limiter key, falling back to a shared local key. Keep request bodies, email addresses
+   and IPs out of application logs. Check platform logging and retention independently.
+3. Verify [legal publication](#legal-publication), confirmation messages, monitored removals,
+   entry deletion and database recovery procedures. Keep test and production records separate.
+4. Route the signup path on the marketing host to `sdr-waitlist` ahead of the static SPA.
+   Verify new and duplicate entries, rejected challenges, rate limits, storage outages and
+   retries in a test environment before accepting public submissions.
 
 ## `apps/accounts` (`sdr-accounts`, `accounts.<domain>`)
 
@@ -97,10 +141,12 @@ separately. Publishing a document does not activate analytics.
   - `ADMIN_USER_IDS` — comma-separated allowlist of authorized Clerk admin user IDs.
 - **Service Binding:**
   - Uncomment `services` in `apps/admin/wrangler.jsonc` to bind `SDR_API` for privileged admin
-    operations (waitlist approvals, status updates, tier/limit changes).
+    account operations (status updates, tier/limit changes). Website waitlist management needs
+    a separate privileged integration with the waitlist service.
 
 ## Rollback
 
 Deployments are developer-owned (`wrangler deploy`). Roll back faulty releases with
-`wrangler rollback` for the affected Worker (`sdr-marketing`, `sdr-accounts`, `sdr-dashboard`, or
-`sdr-admin`).
+`wrangler rollback` for the affected Worker (`sdr-marketing`, `sdr-waitlist`, `sdr-accounts`,
+`sdr-dashboard` or `sdr-admin`). For intake, close the route first. Rolling back Worker code
+does not undo D1 migrations or remove registrations. Check schema compatibility before reopening.
