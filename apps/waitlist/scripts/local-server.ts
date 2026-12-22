@@ -9,7 +9,11 @@ import type { Query } from "../src/registrations.ts";
 import { siteverify } from "../src/turnstile.ts";
 import { startMail } from "./local-mail.ts";
 
-const migrations = ["0001_waitlist.sql", "0002_waitlist_email.sql"];
+const migrations = [
+  "0001_waitlist.sql",
+  "0002_waitlist_email.sql",
+  "0003_waitlist_verification.sql",
+];
 
 export function openDatabase(path: string) {
   const db = new DatabaseSync(path);

@@ -1,5 +1,6 @@
 import { once } from "node:events";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -7,6 +8,29 @@ import { expect, it, vi } from "vitest";
 import type { Delivery } from "../src/email/delivery.ts";
 import { previewMail } from "./local-mail.ts";
 import { createLocalServer, openDatabase } from "./local-server.ts";
+
+// Mirror Vite's preserved Host header while connecting to an ephemeral loopback port.
+function confirm(url: string, token: string) {
+  return new Promise<string>((resolve, reject) => {
+    const headers = {
+      Host: "localhost:5173",
+      Origin: "http://localhost:5173",
+      "Content-Type": "application/json",
+    };
+    const endpoint = new URL("/waitlist/verify", url);
+    const options = { headers, method: "POST", signal: AbortSignal.timeout(2000) };
+    const req = request(endpoint.href, options, (res) => {
+      let body = "";
+      res.setEncoding("utf8");
+      res.on("data", (chunk) => {
+        body += chunk;
+      });
+      res.on("end", () => resolve(body));
+    });
+    req.on("error", reject);
+    req.end(JSON.stringify({ token }));
+  });
+}
 
 async function serve(path: string, now?: () => number, mail?: Delivery) {
   const server = createLocalServer(path, {
@@ -20,6 +44,7 @@ async function serve(path: string, now?: () => number, mail?: Delivery) {
   if (!address || typeof address === "string") throw new Error("Expected a loopback port");
   const url = `http://127.0.0.1:${address.port}/waitlist/signup`;
   return {
+    verify: (token: string) => confirm(url, token),
     unsubscribe: (token: string) =>
       fetch(new URL("/waitlist/unsubscribe", url), {
         method: "POST",
@@ -67,7 +92,7 @@ it("upgrades a v1 database without backfilling receipts or resetting invitations
         confirmation: "legacy",
         due_at: null,
       });
-      expect(db.prepare("PRAGMA user_version").get()?.user_version).toBe(2);
+      expect(db.prepare("PRAGMA user_version").get()?.user_version).toBe(3);
     } finally {
       db.close();
     }
@@ -76,7 +101,55 @@ it("upgrades a v1 database without backfilling receipts or resetting invitations
   }
 });
 
-it("previews a local receipt, then removes the member through its link over HTTP", async () => {
+it("preserves existing receipt state, invitation and removal links across the v2 upgrade", () => {
+  const directory = mkdtempSync(join(tmpdir(), "sdr-upgrade-"));
+  const path = join(directory, "waitlist.sqlite");
+  try {
+    const old = new DatabaseSync(path);
+    try {
+      for (const name of ["0001_waitlist.sql", "0002_waitlist_email.sql"]) {
+        old.exec(readFileSync(join(import.meta.dirname, "../migrations", name), "utf8"));
+      }
+      old.exec(`INSERT INTO waitlist (email, status, confirmation)
+        VALUES ('reader@example.test', 'invited', 'sent');
+        INSERT INTO waitlist_links VALUES ('${"a".repeat(64)}', 'reader@example.test');
+        PRAGMA user_version = 2`);
+    } finally {
+      old.close();
+    }
+    const db = openDatabase(path);
+    try {
+      expect(db.prepare("SELECT * FROM waitlist_requests").all()).toEqual([]);
+      expect(db.prepare("SELECT * FROM waitlist").get()).toMatchObject({
+        status: "invited",
+        confirmation: "sent",
+        due_at: null,
+      });
+      expect(db.prepare("SELECT digest FROM waitlist_links").get()?.digest).toBe("a".repeat(64));
+    } finally {
+      db.close();
+    }
+  } finally {
+    rmSync(directory, { recursive: true });
+  }
+});
+
+async function previewToken(mail: string, path: string) {
+  return vi.waitFor(
+    () => {
+      for (const file of readdirSync(mail).filter((name) => name.endsWith(".html"))) {
+        const html = readFileSync(join(mail, file), "utf8");
+        expect(html).not.toContain("reader@example.test");
+        const token = html.split(`http://localhost:5173/${path}#`)[1]?.split('"')[0];
+        if (token) return token;
+      }
+      throw new Error(`Missing ${path} preview`);
+    },
+    { timeout: 3000 },
+  );
+}
+
+it("previews verification and welcome messages and removes the member over HTTP", async () => {
   const directory = mkdtempSync(join(tmpdir(), "sdr-preview-"));
   const path = join(directory, "waitlist.sqlite");
   const mail = join(directory, "mail");
@@ -84,13 +157,12 @@ it("previews a local receipt, then removes the member through its link over HTTP
     const server = await serve(path, undefined, previewMail(mail));
     try {
       expect((await server.post("reader@example.test")).status).toBe(200);
-      await vi.waitFor(() => expect(readdirSync(mail)).toHaveLength(1), { timeout: 3000 });
-      const [file] = readdirSync(mail);
-      if (!file?.endsWith(".html")) throw new Error("Missing local preview");
-      const html = readFileSync(join(mail, file), "utf8");
-      expect(html).not.toContain("reader@example.test");
-      const token = html.match(/http:\/\/localhost:5173\/unsubscribe#([a-f0-9]{64})"/)?.[1];
-      if (!token) throw new Error("Missing unsubscribe link");
+      const verify = await previewToken(mail, "verify");
+      expect(readdirSync(mail)).toHaveLength(1);
+      expect(await server.verify(verify)).toBe('{"data":{"status":"joined"}}');
+      expect(await server.verify(verify)).toBe('{"data":{"status":"already_confirmed"}}');
+      const token = await previewToken(mail, "unsubscribe");
+      expect(readdirSync(mail)).toHaveLength(2);
       expect((await server.unsubscribe(token)).status).toBe(204);
       expect((await server.unsubscribe(token)).status).toBe(204);
     } finally {
@@ -100,6 +172,8 @@ it("previews a local receipt, then removes the member through its link over HTTP
     try {
       expect(db.prepare("SELECT * FROM waitlist").all()).toEqual([]);
       expect(db.prepare("SELECT * FROM waitlist_links").all()).toEqual([]);
+      expect(db.prepare("SELECT * FROM waitlist_verified").all()).toEqual([]);
+      expect(db.prepare("SELECT * FROM waitlist_requests").all()).toEqual([]);
     } finally {
       db.close();
     }
@@ -117,15 +191,16 @@ it("migrates local storage once and preserves the first signup across HTTP serve
       try {
         const result = await server.post(email);
         expect(result.status).toBe(200);
-        expect(await result.json()).toEqual({ data: { registered: true } });
+        expect(await result.json()).toEqual({ data: { accepted: true } });
       } finally {
         await server.close();
       }
     }
     const db = new DatabaseSync(path, { readOnly: true });
     try {
-      expect(db.prepare("SELECT email, status FROM waitlist").all()).toEqual([
-        { email: "Reader@example.test", status: "pending" },
+      expect(db.prepare("SELECT * FROM waitlist").all()).toEqual([]);
+      expect(db.prepare("SELECT email, delivery FROM waitlist_requests").all()).toEqual([
+        { email: "Reader@example.test", delivery: "queued" },
       ]);
     } finally {
       db.close();

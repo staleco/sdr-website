@@ -3,7 +3,7 @@ import type { SignupResult } from "../waitlist";
 export type MarketingPage = "home" | "capabilities" | "access";
 
 export type Interaction =
-  | { name: "marketing_page_viewed" | "marketing_docs_clicked" | "waitlist_registration_completed" }
+  | { name: "marketing_page_viewed" | "marketing_docs_clicked" }
   | {
       name: "marketing_navigation_clicked";
       target: "home" | "developers" | "agents" | "capabilities";
@@ -13,8 +13,7 @@ export type Interaction =
 
 export type MarketingAction = Interaction & { readonly page: MarketingPage };
 
-export function registrationAction(status: SignupResult): Interaction {
-  if (status === "submitted") return { name: "waitlist_registration_completed" };
+export function registrationFailure(status: Exclude<SignupResult, "submitted">): Interaction {
   const reason = status === "error" ? "invalid" : "unavailable";
   return { name: "waitlist_registration_failed", reason };
 }
@@ -43,14 +42,8 @@ function readInteraction(input: object): Interaction | undefined {
   const field = (key: string): unknown => Object.getOwnPropertyDescriptor(input, key)?.value;
   const name = field("name");
   const count = Reflect.ownKeys(input).length;
-  if (count === 2) {
-    if (
-      name === "marketing_page_viewed" ||
-      name === "marketing_docs_clicked" ||
-      name === "waitlist_registration_completed"
-    ) {
-      return { name };
-    }
+  if (count === 2 && (name === "marketing_page_viewed" || name === "marketing_docs_clicked")) {
+    return { name };
   }
   if (count !== 3) return;
   if (name === "marketing_navigation_clicked") {

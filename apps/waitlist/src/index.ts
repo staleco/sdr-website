@@ -1,5 +1,5 @@
 import { createWaitlistApp } from "./app";
-import { type MailConfig, processReceipts, workerDelivery } from "./email/delivery";
+import { type MailConfig, processMail, workerDelivery } from "./email/delivery";
 import type { Query } from "./registrations";
 import { type TurnstileConfig, workerVerifier } from "./turnstile";
 
@@ -23,12 +23,10 @@ export default {
     }).fetch(request);
   },
   async scheduled(_event, env: WaitlistEnv) {
-    const delivery = workerDelivery(env);
-    if (!delivery) throw new Error("Waitlist mail is not configured");
     try {
-      await processReceipts(database(env.WAITLIST_DB), delivery);
+      await processMail(database(env.WAITLIST_DB), workerDelivery(env));
     } catch {
-      throw new Error("Waitlist receipt processing unavailable");
+      throw new Error("Waitlist mail processing unavailable");
     }
   },
 } satisfies ExportedHandler<WaitlistEnv>;

@@ -5,7 +5,7 @@ export type SignupResult =
   | "unavailable"
   | "verificationFailed";
 
-function confirmed(value: unknown): boolean {
+function accepted(value: unknown): boolean {
   if (!value || typeof value !== "object" || !("data" in value)) return false;
   const { data } = value;
   return (
@@ -13,8 +13,8 @@ function confirmed(value: unknown): boolean {
     !!data &&
     typeof data === "object" &&
     Object.keys(data).length === 1 &&
-    "registered" in data &&
-    data.registered === true
+    "accepted" in data &&
+    data.accepted === true
   );
 }
 
@@ -41,7 +41,7 @@ export async function removeFromWaitlist(token: string, signal: AbortSignal) {
   }
 }
 
-export async function registerEmail(
+export async function requestVerification(
   email: string,
   token: string,
   signal: AbortSignal,
@@ -55,7 +55,7 @@ export async function registerEmail(
     if (response.status !== 200) return "unavailable";
     const type = response.headers.get("Content-Type")?.split(";")[0]?.trim().toLowerCase();
     if (type !== "application/json") return "unavailable";
-    return confirmed(await response.json()) ? "submitted" : "unavailable";
+    return accepted(await response.json()) ? "submitted" : "unavailable";
   } catch {
     // A lost response does not establish whether the write committed. Retrying is safe.
     return "unavailable";

@@ -199,7 +199,7 @@ describe("MarketingHomePage", () => {
     fireEvent.click(submitButton);
     expect(emailInput).toBeValid();
     expect(screen.getByRole("alert")).toHaveTextContent(/couldn’t confirm your signup/);
-    expect(screen.queryByText(/you're on the waitlist/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/check your inbox/i)).not.toBeInTheDocument();
     expect(fetch).not.toHaveBeenCalled();
   });
 });

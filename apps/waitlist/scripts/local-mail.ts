@@ -1,6 +1,6 @@
 import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Delivery, processReceipts } from "../src/email/delivery.ts";
+import { type Delivery, processMail } from "../src/email/delivery.ts";
 import type { Query } from "../src/registrations.ts";
 
 // A private development mailbox, never mounted as an HTTP directory.
@@ -24,8 +24,8 @@ export function startMail(query: Query, delivery: Delivery) {
   let active: Promise<void> | undefined;
   const tick = () => {
     if (active) return;
-    active = processReceipts(query, delivery)
-      .catch(() => console.error("Local receipt processing unavailable"))
+    active = processMail(query, delivery)
+      .catch(() => console.error("Local mail processing unavailable"))
       .finally(() => {
         active = undefined;
       });

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMarketingAnalytics } from "./controller";
 import { discoveryProperties } from "./discovery";
-import { registrationAction } from "./events";
+import { registrationFailure } from "./events";
 import { postHogSender } from "./posthog";
 
 describe("PostHog delivery", () => {
@@ -44,7 +44,7 @@ describe("PostHog delivery", () => {
     });
   });
 
-  it("sends a confirmed result without form data and contains provider errors", async () => {
+  it("sends a coarse failure without form data and contains provider errors", async () => {
     vi.stubEnv("VITE_WAITLIST_ANALYTICS", "true");
     vi.stubEnv("VITE_POSTHOG_PROJECT_TOKEN", "phc_syntheticprojecttoken");
     vi.stubEnv("VITE_POSTHOG_REGION", "us");
@@ -58,14 +58,15 @@ describe("PostHog delivery", () => {
       send,
     });
     analytics.setConsent({ state: "granted", expiresAt: Date.now() + 60_000 });
-    const action = { ...registrationAction("submitted"), page: "home" } as const;
+    const action = { ...registrationFailure("unavailable"), page: "home" } as const;
     expect(await analytics.track(action)).toBe("failed");
     analytics.dispose();
     expect(receive).toHaveBeenCalledTimes(1);
     expect(receive.mock.calls[0]?.[0]).toBe("https://us.i.posthog.com/i/v0/e/");
     const event = JSON.parse(String(receive.mock.calls[0]?.[1]?.body));
-    expect(event.event).toBe("waitlist_registration_completed");
+    expect(event.event).toBe("waitlist_registration_failed");
     expect(event.properties).toEqual({
+      reason: "unavailable",
       source: "marketing",
       schema_version: 2,
       page: "home",

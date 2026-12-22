@@ -23,11 +23,12 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/wa
 - [x] Redesigned Signal-A × Format × Illoca homepage (`Website - Home` Figma sync) with Light/Dark parity
 - [x] Early-access form with local validation and accessible feedback states
 - [x] Optional [waitlist analytics](decisions/0009-waitlist-analytics.md) with consent controls and allowlisted PostHog delivery, disabled by default
-- [x] [Waitlist intake](architecture/overview.md#waitlist-intake) with Node and SQLite locally, D1 in the Worker, duplicate-safe retries, rate limits and confirmation-only completion events
+- [x] [Waitlist intake](architecture/overview.md#waitlist-intake) with Node and SQLite locally, D1 in the Worker, duplicate-safe retries and rate limits
 - [x] On-demand Turnstile challenge and server-side verification before each registration attempt reaches storage
 - [x] [Confirmation receipts and removal](architecture/overview.md#waitlist-receipts-and-removal) with local previews, bounded retries, private unsubscribe links and internal retention operations
 - [ ] Verify analytics provider settings and production activation separately
-- [ ] Implement [email verification before membership](decisions/0012-waitlist-email-verification.md), resend limits and pending-request cleanup
+- [x] [Email verification API](architecture/overview.md#waitlist-email-verification), inbox feedback, resend limits and pending-request cleanup
+- [ ] Build the verification page, connect consented completion to new memberships and align email, removal and policy copy
 - [ ] Verify real Turnstile challenges and replay handling, production bindings, routing, scheduled mail, monitored support and recovery before public intake
 - [ ] Public capabilities & documentation handoff links (`Docs ↗`, `Sign In` via `VITE_ACCOUNTS_URL`)
 

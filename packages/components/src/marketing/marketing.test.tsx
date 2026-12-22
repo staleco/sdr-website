@@ -49,7 +49,7 @@ describe("standalone marketing components", () => {
     expect(screen.getByRole("button", { name: /switch to obsidian dark/i })).toBeInTheDocument();
   });
 
-  it("prevents repeat submissions during signup and after confirmation", () => {
+  it("prevents repeat submissions while requesting verification and after acknowledgement", () => {
     const props = {
       signInHref: "/sign-in",
       email: "reader@example.com",
@@ -66,16 +66,16 @@ describe("standalone marketing components", () => {
     expect(props.onSubmit).toHaveBeenCalledOnce();
 
     rerender(<SiteFooter {...props} status="submitting" />);
-    expect(screen.getByRole("status")).toHaveTextContent("Adding you to the waitlist");
-    expect(screen.getByRole("button", { name: "Joining…" })).toBeDisabled();
+    expect(screen.getByRole("status")).toHaveTextContent("Requesting a verification email");
+    expect(screen.getByRole("button", { name: "Requesting…" })).toBeDisabled();
     expect(input).toHaveAttribute("readonly");
     fireEvent.submit(input);
 
     rerender(<SiteFooter {...props} status="submitted" />);
     expect(screen.getByRole("status")).toHaveTextContent(
-      "You're on the waitlist. We'll notify you when SDR is available.",
+      "Check your inbox. Confirm your email to join the waitlist.",
     );
-    expect(screen.getByRole("button", { name: "Joined" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Requested" })).toBeDisabled();
     fireEvent.submit(input);
     expect(props.onSubmit).toHaveBeenCalledOnce();
   });

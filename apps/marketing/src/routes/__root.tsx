@@ -5,9 +5,9 @@ import { MarketingAnalytics, useMarketingInteraction } from "../components/Marke
 import { MarketingLink } from "../components/MarketingLink";
 import { type Challenge, WaitlistTurnstile } from "../components/WaitlistTurnstile";
 import { buildAccountsHref } from "../lib/accounts-url";
-import { registrationAction } from "../lib/analytics/events";
+import { registrationFailure } from "../lib/analytics/events";
 import { waitlistSiteKey } from "../lib/turnstile";
-import { registerEmail } from "../lib/waitlist";
+import { requestVerification } from "../lib/waitlist";
 import styles from "./__root.module.css";
 
 export const Route = createRootRoute({
@@ -33,7 +33,7 @@ function useWaitlist() {
     if (!valid || !sitekey) {
       const result = valid ? "unavailable" : "error";
       setStatus(result);
-      track?.(registrationAction(result));
+      track?.(registrationFailure(result));
       return;
     }
     const location = router.state.location;
@@ -46,14 +46,14 @@ function useWaitlist() {
     if (request.signal.aborted) return;
     if (token) setStatus("submitting");
     const result = token
-      ? await registerEmail(address, token, request.signal)
+      ? await requestVerification(address, token, request.signal)
       : "verificationFailed";
     pending.current = null;
     if (request.signal.aborted) return;
     setChallenge(undefined);
     setStatus(result);
     if (result === "submitted") setEmail("");
-    if (router.state.location === location) track?.(registrationAction(result));
+    else if (router.state.location === location) track?.(registrationFailure(result));
   }
 
   return { email, status, setEmail, setStatus, submit, challenge };

@@ -5,15 +5,15 @@
 
 ## Context
 
-The [current signup flow](../architecture/overview.md#waitlist-intake) registers an address
+The [original signup flow](0011-waitlist-email-and-retention.md) registered an address
 before sending a receipt. Turnstile limits abuse but cannot tell whether the visitor controls
 the mailbox. Someone else can submit the address, and mail scanners can open links automatically.
 
 ## Decision
 
 For new signups, supersede the immediate membership and reply-based assistance described in
-[ADR-0011](0011-waitlist-email-and-retention.md). Implementation is
-[planned](../roadmap.md#waitlist-intake-v01-in-progress). Preserve existing registrations,
+[ADR-0011](0011-waitlist-email-and-retention.md). Track implementation in the
+[roadmap](../roadmap.md#waitlist-intake-v01-in-progress). Preserve existing registrations,
 invitation status and unsubscribe links without sending retroactive verification emails.
 
 ### Confirmation and expiry

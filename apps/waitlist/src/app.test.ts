@@ -25,17 +25,21 @@ function setup() {
   return { app, limit, verify, insert, post };
 }
 
-describe("POST /waitlist/unsubscribe", () => {
-  const endpoint = "http://localhost:5173/waitlist/unsubscribe";
+describe.each(["verify", "unsubscribe"])("POST /waitlist/%s", (action) => {
+  const endpoint = `http://localhost:5173/waitlist/${action}`;
   const token = "a".repeat(64);
   const init = { method: "POST", headers, body: JSON.stringify({ token }) };
 
-  it("denies GET, cross-origin, oversized and malformed removal requests before storage", async () => {
+  it("denies GET, cross-origin, oversized and malformed requests before storage", async () => {
     const { app, insert, limit } = setup();
     expect((await app.request(endpoint)).status).toBe(405);
     expect((await app.request(`${endpoint}?token=test`, init)).status).toBe(400);
     const foreign = { ...headers, Origin: "https://other.example" };
     expect((await app.request(endpoint, { ...init, headers: foreign })).status).toBe(403);
+    if (action === "verify") {
+      const otherHost = { ...headers, Origin: "http://127.0.0.1:5173" };
+      expect((await app.request(endpoint, { ...init, headers: otherHost })).status).toBe(403);
+    }
     for (const value of [{ token, email: address }, { token: "bad" }, { email: address }, null]) {
       const response = await app.request(endpoint, { ...init, body: JSON.stringify(value) });
       expect(response.status).toBe(400);
@@ -50,7 +54,12 @@ describe("POST /waitlist/unsubscribe", () => {
   it("accepts unknown links privately, requiring a successful database response", async () => {
     const { app, insert, verify } = setup();
     const response = await app.request(endpoint, init);
-    expect(response.status).toBe(204);
+    if (action === "verify") {
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ data: { status: "invalid" } });
+    } else {
+      expect(response.status).toBe(204);
+    }
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(verify).not.toHaveBeenCalled();
     expect(insert.mock.calls[0]?.[1]).not.toBe(token);
@@ -67,38 +76,40 @@ describe("POST /waitlist/signup", () => {
     vi.restoreAllMocks();
   });
 
-  it("executes the migration and preserves one original entry across concurrent retries", async () => {
+  it("acknowledges new, pending and invited addresses without enrolling anyone", async () => {
     const db = openDatabase(":memory:");
     try {
       const { insert, post, verify } = setup();
       insert.mockImplementation(async (sql, ...args) => db.prepare(sql).all(...args));
       const first = await post(payload(" Reader@EXAMPLE.test "));
-      const entry = db.prepare("SELECT * FROM waitlist").get();
+      const entry = db.prepare("SELECT * FROM waitlist_requests").get();
       expect(entry).toMatchObject({
         email: "Reader@example.test",
-        registered_at: expect.any(String),
-        status: "pending",
-        confirmation: "queued",
+        delivery: "queued",
+        digest: null,
         due_at: expect.any(Number),
       });
-      db.exec("UPDATE waitlist SET status = 'invited', registered_at = '2026-01-01 00:00:00'");
+      expect(db.prepare("SELECT * FROM waitlist").all()).toEqual([]);
+      db.exec("INSERT INTO waitlist (email, status) VALUES ('member@example.test', 'invited')");
+      const member = db.prepare("SELECT * FROM waitlist").get();
       const retries = await Promise.all([
         post(payload(address, "retry-1")),
         post(payload(address, "retry-2")),
+        post(payload("MEMBER@example.test", "retry-3")),
       ]);
       expect(verify.mock.calls.map(([token]) => token)).toEqual([
         "synthetic-token",
         "retry-1",
         "retry-2",
+        "retry-3",
       ]);
       for (const response of [first, ...retries]) {
         expect(response.status).toBe(200);
         expect(response.headers.get("Cache-Control")).toBe("no-store");
-        expect(await response.json()).toEqual({ data: { registered: true } });
+        expect(await response.json()).toEqual({ data: { accepted: true } });
       }
-      expect(db.prepare("SELECT * FROM waitlist").all()).toEqual([
-        { ...entry, status: "invited", registered_at: "2026-01-01 00:00:00" },
-      ]);
+      expect(db.prepare("SELECT * FROM waitlist").all()).toEqual([member]);
+      expect(db.prepare("SELECT * FROM waitlist_requests").all()).toEqual([entry]);
     } finally {
       db.close();
     }

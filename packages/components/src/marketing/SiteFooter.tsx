@@ -28,8 +28,8 @@ const feedback = {
   rateLimited: "Too many attempts. Please try again in a minute.",
   verifying: "Complete the security check to join the waitlist.",
   verificationFailed: "We couldn’t verify your request. Please try the security check again.",
-  submitting: "Adding you to the waitlist…",
-  submitted: "You're on the waitlist. We'll notify you when SDR is available.",
+  submitting: "Requesting a verification email…",
+  submitted: "Check your inbox. Confirm your email to join the waitlist.",
 };
 
 function WaitlistForm({
@@ -40,10 +40,10 @@ function WaitlistForm({
   onSubmit,
 }: Pick<SiteFooterProps, "email" | "status" | "verification" | "onEmailChange" | "onSubmit">) {
   const pending = status === "submitting" || status === "verifying";
-  const joined = status === "submitted";
-  const locked = pending || joined;
+  const submitted = status === "submitted";
+  const locked = pending || submitted;
   const failed = !locked && status !== "idle";
-  const pendingLabel = status === "verifying" ? "Verifying…" : "Joining…";
+  const pendingLabel = status === "verifying" ? "Verifying…" : "Requesting…";
   return (
     <form
       className={styles.waitlistForm}
@@ -85,8 +85,8 @@ function WaitlistForm({
         className={styles.submitAction}
         type="submit"
         disabled={locked}
-        icon={pending ? "···" : joined ? "✓" : "→"}
-        label={pending ? pendingLabel : joined ? "Joined" : "Join Waitlist"}
+        icon={pending ? "···" : submitted ? "✓" : "→"}
+        label={pending ? pendingLabel : submitted ? "Requested" : "Join Waitlist"}
       />
     </form>
   );

@@ -34,7 +34,7 @@ describe("waitlist challenge", () => {
     vi.stubEnv("VITE_WAITLIST_ANALYTICS", undefined);
     vi.stubEnv("VITE_WAITLIST_INTAKE", "true");
     vi.stubEnv("VITE_TURNSTILE_SITE_KEY", undefined);
-    vi.stubGlobal("fetch", signup.mockResolvedValue(Response.json({ data: { registered: true } })));
+    vi.stubGlobal("fetch", signup.mockResolvedValue(Response.json({ data: { accepted: true } })));
   });
 
   afterEach(() => {
@@ -76,7 +76,7 @@ describe("waitlist challenge", () => {
       options?.callback("first");
       options?.callback("second");
     });
-    expect(await screen.findByText(/you're on the waitlist/i)).toBeInTheDocument();
+    expect(await screen.findByText(/check your inbox/i)).toBeInTheDocument();
     expect(signup).toHaveBeenCalledOnce();
     expect(widget.reset).toHaveBeenCalledWith("widget");
     expect(widget.remove).toHaveBeenCalledWith("widget");

@@ -61,9 +61,11 @@ pnpm --filter @staleco/sdr-waitlist dev:local
 VITE_WAITLIST_INTAKE=true pnpm --filter @staleco/sdr-marketing dev
 ```
 
-Open `http://localhost:5173`. Vite proxies `/waitlist/signup` to the [Node server](../../apps/waitlist/scripts/dev.ts)
-on `127.0.0.1:8788`. Submit `reader@example.test` twice, reloading between attempts. Both
-should confirm, with one row and the original timestamp. The marketing switch requires exactly
+Open `http://localhost:5173`. Vite proxies `/waitlist/signup`, `/waitlist/verify` and
+`/waitlist/unsubscribe` to the [Node server](../../apps/waitlist/scripts/dev.ts)
+on `127.0.0.1:8788`. Submit a fresh synthetic address twice within 60 seconds, reloading
+between attempts. Both show the same inbox prompt, with one pending request and no membership.
+The marketing switch requires exactly
 `true` and a loopback hostname. The [shared handler](../architecture/overview.md#waitlist-intake)
 separately checks the origin and host. Analytics is independent.
 
@@ -85,16 +87,20 @@ limit of ten attempts per minute. Restarting the server resets only the in-memor
 The [HTTP tests](../../apps/waitlist/scripts/local-server.test.ts) exercise this adapter
 without touching the development database.
 
-For a new address, open the newest HTML file in `apps/waitlist/.local/mail/`. The Node
-server checks for queued receipts every second. Use a fresh synthetic address if the entry
-already exists. Repeating signup does not create another preview. The [local mailbox](../../apps/waitlist/scripts/local-mail.ts)
-writes files only; it does not contact an email provider. Treat previews as private because
-each contains a working link. Discard them when finished.
+For a new address, inspect the newest verification preview in `apps/waitlist/.local/mail/`.
+The Node server runs cleanup and checks both queues every second. A permitted resend replaces
+the link. The [local mailbox](../../apps/waitlist/scripts/local-mail.ts) writes private HTML
+files without contacting an email provider. Discard previews when finished.
 
-Follow **Unsubscribe** to `http://localhost:5173/unsubscribe`. Opening the page leaves the
+The static `/verify` page is pending. To exercise the [confirmation API](../architecture/overview.md#waitlist-email-verification),
+run `pnpm --filter @staleco/sdr-waitlist exec vitest run scripts/local-server.test.ts`.
+The test uses a temporary database, synthetic HTML previews and a loopback HTTP server.
+It confirms via POST, checks replay, then follows the welcome email's removal flow.
+
+For an existing welcome preview, follow **Unsubscribe** to `http://localhost:5173/unsubscribe`. Opening the page leaves the
 entry intact. Confirm removal to send `POST /waitlist/unsubscribe` through the Vite proxy.
 Reopen the original email after a refresh because the page clears the URL fragment. A fresh
-signup after removal creates a new receipt; the old link no longer applies.
+signup after removal requires verification again; the old link no longer applies.
 
 ### Public activation prerequisites
 
@@ -108,7 +114,7 @@ preview URLs. The zero database ID is a local placeholder. Public activation req
    secrets. Review the site's `script-src` and `frame-src` rules for `https://challenges.cloudflare.com`.
    Replace the client and server loopback restrictions together with reviewed production
    origin checks. Configuration alone cannot open public intake.
-2. Bind a dedicated D1 database per environment, apply both [migrations](../../apps/waitlist/migrations) in order
+2. Bind a dedicated D1 database per environment, apply all three [migrations](../../apps/waitlist/migrations) in order
    and confirm a unique `SIGNUP_LIMIT` namespace. The limit is ten attempts per 60 seconds per
    key per Cloudflare location, not a global quota. The Worker uses `CF-Connecting-IP` solely
    as a limiter key, falling back to a shared local key. Keep request bodies, email addresses
@@ -120,19 +126,21 @@ preview URLs. The zero database ID is a local placeholder. Public activation req
    suppression and link rewriting. Keep tracking disabled. In a separate environment, verify
    the sender `Stale Co. <no-reply@sdr.stale.com>`, the absence of a `Reply-To` header and
    the automated email notice in HTML and plain text. Test removal and delivery failures.
-4. Route `/waitlist/signup` and `/waitlist/unsubscribe` on the marketing host to `sdr-waitlist`
-   ahead of the SPA. Keep `/unsubscribe` on the static site. Review both browser loopback
-   checks and the Worker origin policy. Keep removal available when signup is paused.
+4. Route `/waitlist/signup`, `/waitlist/verify` and `/waitlist/unsubscribe` on the marketing
+   host to `sdr-waitlist` ahead of the SPA. Keep `/verify` and `/unsubscribe` on the static
+   site. Preserve the original host for same-origin checks. Review browser loopback checks
+   and the Worker origin policy. Keep removal available when signup is paused.
    Verify [legal publication](#legal-publication), monitored removal, deletion and restore
    procedures, including reapplying removals before resuming delivery after a restore.
 5. Only after verifying the links, add a Cron Trigger for the scheduled handler. Size the
-   schedule for [ten receipts per run](../architecture/overview.md#waitlist-receipts-and-removal)
-   and monitor queue age and failed counts without personal data. The trigger and email
+   schedule for [ten messages per run](../architecture/overview.md#waitlist-receipts-and-removal)
+   and [bounded cleanup](../architecture/overview.md#waitlist-email-verification). Monitor
+   queue age, failed counts and overdue deletions without personal data. The trigger and email
    binding are deliberately absent from the local configuration.
    Verify the `waitlist_signup` action and hostname with a real challenge. Check one successful
    redemption and a subsequent replay rejection, allowing for Cloudflare's propagation delay.
    Test duplicate entries, rate limits, outages and retries before accepting public submissions.
-6. Before public intake, implement and verify [email confirmation](../decisions/0012-waitlist-email-verification.md).
+6. Complete the verification page and verify [email confirmation](../decisions/0012-waitlist-email-verification.md) on D1.
    Test just before and exactly at expiry, delayed delivery, resend limits, replacement links,
    concurrent confirmation and cleanup of unconfirmed requests. Opening a link must not enroll
    anyone. Verify that only confirmed members receive invitations.
@@ -141,9 +149,9 @@ preview URLs. The zero database ID is a local placeholder. Public activation req
    in error screens and waitlist policies. Replace instructions to reply to automated messages
    before enabling signup. Confirm that neither automated email sets `Reply-To`.
 
-For rollback, pause signup and scheduled dispatch first. Keep the upgraded schema and
-removal endpoint available. Review outstanding claims before resuming. Rolling back to
-the original signup insert would silently create entries without receipts.
+For rollback, pause signup and dispatch first. Keep cleanup, the upgraded schema and removal
+available. Review outstanding claims before resuming. Do not restore an older signup handler:
+it would bypass verification. Roll out the new signup acknowledgement and client together.
 
 After changing Worker bindings, regenerate the checked-in declarations on a Wrangler-capable
 host with `pnpm --filter @staleco/sdr-waitlist exec wrangler types --include-runtime=false --include-main-module=false`.

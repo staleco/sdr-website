@@ -35,9 +35,11 @@
 - Added [confirmation receipts and removal](decisions/0011-waitlist-email-and-retention.md),
   local mail previews and internal cleanup operations. Live delivery, monitored support,
   scheduling, backup retention and recovery checks remain activation prerequisites.
-- Next: implement [email verification before membership](decisions/0012-waitlist-email-verification.md),
-  including link expiry, resend limits and pending-request cleanup. Update the signup feedback,
-  completion event, error contacts and public waitlist policies alongside the new flow.
+- Implemented the [email verification API](architecture/overview.md#waitlist-email-verification),
+  link expiry, resend limits and pending-request cleanup. The form now asks visitors to check
+  their inbox. Signup no longer emits a registration completion event.
+- Next: build `/verify`, connect consented completion only to `joined`, finish the email and
+  unsubscribe designs, and update error contacts and public waitlist policies.
 - Then add privileged waitlist management in `apps/admin`, invitations and activation.
   Connect verified account completion to removal when activation is implemented.
   Joining the list does not provision an account.

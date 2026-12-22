@@ -65,8 +65,8 @@ of uncompressed UTF-8 JSON. The example illustrates the shape; use a fresh widge
 The handler trims whitespace and accepts ASCII addresses up to 254 characters with an unquoted
 local part of at most 64 characters and a dotted domain. It lowercases the domain, preserves
 the first local-part spelling and compares the whole address case-insensitively. It does not
-strip dots or `+` tags. The [migration](../../apps/waitlist/migrations/0001_waitlist.sql)
-defaults new entries to `pending` with a UTC timestamp.
+strip dots or `+` tags. The [member table](../../apps/waitlist/migrations/0001_waitlist.sql)
+uses `pending` and `invited` for invitation status only.
 
 After origin, rate-limit and input checks, the handler sends only the response token and
 server key to [Siteverify](../../apps/waitlist/src/turnstile.ts). The Worker requires
@@ -74,8 +74,9 @@ server key to [Siteverify](../../apps/waitlist/src/turnstile.ts). The Worker req
 [Node adapter](../../apps/waitlist/scripts/local-server.ts) accepts Cloudflare's test response.
 The token is never stored with a registration. Verification failure prevents all writes.
 
-Both new and existing entries return `200 {"data":{"registered":true}}` after the database
-confirms the write.
+After a successful database operation, new requests, pending requests (including blocked
+resends) and members all return `200 {"data":{"accepted":true}}`. The form prompts visitors
+to check their inbox. This response does not establish membership or promise delivery.
 Responses specify `Cache-Control: no-store`. Errors use `{"error":{"code":"…","message":"…"}}`.
 
 | Status | Code | Recovery |
@@ -93,14 +94,51 @@ the POST after the challenge completes. A write already in
 progress may still commit. Network failures, unexpected responses and timeouts never confirm
 signup. Repeating the submission is safe. See [ADR-0010](../decisions/0010-waitlist-intake.md).
 
+### Waitlist email verification
+
+The [third migration](../../apps/waitlist/migrations/0003_waitlist_verification.sql) adds
+`waitlist_requests` separately from members. The [signup operation](../../apps/waitlist/src/verification.ts)
+queues verification for a new address. A repeat signup requires fresh Turnstile verification.
+After 60 seconds it can replace the current request, up to five resends in a rolling 24 hours
+excluding the initial request. A single conditional write records accepted resends and
+invalidates the previous digest. Rejected resends change nothing. Members receive no new mail.
+
+Issuance starts at the accepted request or resend. The deadline is exactly 24 hours later.
+The [mail processor](../../apps/waitlist/src/email/verification-outbox.ts) generates a random
+32-byte token at dispatch and stores only its SHA-256 digest. A delivery retry replaces the
+token without changing the deadline, resend allowance or retention. Expired work is skipped.
+Each maintenance run removes up to 100 unconfirmed requests at least seven days old, measured
+from the last accepted request, including their digests, resend history and queued work.
+
+The [verification email](../../apps/waitlist/src/email/verification.ts) targets `/verify#<token>`.
+The static page is [next](../roadmap.md#waitlist-intake-v01-in-progress). It must clear the
+fragment and wait for **Confirm my email**. Opening a link does not register anyone.
+
+`POST /waitlist/verify` requires a matching origin and exactly
+`{"token":"<64 lowercase hexadecimal characters>"}`. It shares signup's request bounds,
+rate limit and deadline. Malformed bodies return `400 invalid_request`. Well-formed requests
+return `200 {"data":{"status":"…"}}` with one of these results:
+
+| Status | Meaning |
+| --- | --- |
+| `joined` | The current link was valid. One insert and its trigger created the member, queued one welcome receipt and consumed the request atomically. |
+| `already_confirmed` | The link was used and its original deadline has not passed. No further action. |
+| `expired` | The pending link reached its deadline. Submit the form again for a fresh link. |
+| `invalid` | The link is unknown, replaced or no longer retained. |
+
+Expiry is checked on every confirmation, independently of cleanup. The replay marker stores
+only a digest, member reference and deadline. Each run deletes up to 100 expired markers.
+Removal deletes the marker immediately. Only `joined` qualifies for a future consented
+completion event. See [ADR-0012](../decisions/0012-waitlist-email-verification.md).
+
 ### Waitlist receipts and removal
 
 The [second migration](../../apps/waitlist/migrations/0002_waitlist_email.sql) adds delivery
-state separately from invitation status. The [signup insert](../../apps/waitlist/src/registrations.ts)
-queues a receipt only for a new member. `legacy` entries keep their original data and do not
-receive mail. A receipt confirms registration, not control of the mailbox.
+state separately from invitation status. Existing registrations, invitations, receipt state
+and unsubscribe links survive the verification migration without backfilled mail.
 
-The [processor](../../apps/waitlist/src/email/delivery.ts) handles up to ten receipts per run.
+The [processor](../../apps/waitlist/src/email/delivery.ts) alternates verification and welcome
+emails with a shared limit of ten messages per run.
 An [atomic update](../../apps/waitlist/src/email/outbox.ts) claims one due row for two minutes.
 Before sending, the processor stores the new link digest only if it still owns the claim.
 It waits up to ten seconds for acceptance. Transient failures become eligible after one and
@@ -125,15 +163,6 @@ account completion or a verified removal request. After stopping intake and disp
 authorized operator can use `purgeClosedBatch` with `waitlist-closed` until it returns zero
 (up to 100 entries per call). These internal operations have no public route; account
 integration and operational execution are deferred. See [ADR-0011](../decisions/0011-waitlist-email-and-retention.md).
-
-### Waitlist email verification (planned)
-
-[ADR-0012](../decisions/0012-waitlist-email-verification.md) changes when new visitors join.
-The signup response will acknowledge a request, not membership. Only explicit confirmation
-with a valid email link will register the visitor, queue a welcome receipt and qualify for
-consented registration analytics. The current local flow above still registers on submission.
-See the [verification deadlines](../decisions/0012-waitlist-email-verification.md#confirmation-and-expiry)
-and [resend and retention rules](../decisions/0012-waitlist-email-verification.md#resends-and-retention).
 
 ## BFF & Cloudflare Service Binding design
 

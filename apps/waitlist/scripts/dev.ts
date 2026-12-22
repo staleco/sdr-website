@@ -10,7 +10,7 @@ const server = createLocalServer(join(directory, "waitlist.sqlite"), {
 });
 server.listen(8788, "127.0.0.1", () => {
   console.info("Local waitlist on http://127.0.0.1:8788 (Node + SQLite, Turnstile test mode)");
-  console.info("Synthetic receipts only: open HTML previews in apps/waitlist/.local/mail/");
+  console.info("Synthetic mail only: open HTML previews in apps/waitlist/.local/mail/");
 });
 
 process.once("SIGINT", () => server.close());

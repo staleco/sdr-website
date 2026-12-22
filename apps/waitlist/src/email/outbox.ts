@@ -1,5 +1,5 @@
+import { createLink } from "../links.ts";
 import type { Query } from "../registrations.ts";
-import { createLink } from "../unsubscribe.ts";
 
 // One atomic claim per message. An abandoned claim becomes eligible again after two minutes.
 const CLAIM = `UPDATE waitlist SET

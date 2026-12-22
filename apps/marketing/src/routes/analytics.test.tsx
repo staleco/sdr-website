@@ -136,20 +136,20 @@ describe("waitlist analytics", () => {
     );
   });
 
-  it("confirms only after a successful write and keeps form data out of analytics", async () => {
+  it("acknowledges signup without sending a completion event or form data", async () => {
     const intake = enableIntake();
     let confirm = () => {};
     intake.mockImplementationOnce(
       () =>
         new Promise((resolve) => {
-          confirm = () => resolve(Response.json({ data: { registered: true } }));
+          confirm = () => resolve(Response.json({ data: { accepted: true } }));
         }),
     );
     createAnalyticsPreferences().grant();
     await visit("/access?utm_source=github");
     await waitFor(() => expect(receive).toHaveBeenCalledTimes(1));
     submit("reader@example.test");
-    expect(await screen.findByRole("button", { name: "Joining…" })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: "Requesting…" })).toBeDisabled();
     expect(intake).toHaveBeenCalledWith(
       "/waitlist/signup",
       expect.objectContaining({
@@ -166,22 +166,19 @@ describe("waitlist analytics", () => {
     );
     expect(receive).toHaveBeenCalledTimes(1);
     confirm();
-    expect(await screen.findByText(/you're on the waitlist/i)).toBeInTheDocument();
+    expect(await screen.findByText(/check your inbox/i)).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Email address" })).toHaveValue("");
-    expect(events().map(({ event }) => event)).toEqual([
-      "marketing_page_viewed",
-      "waitlist_registration_completed",
-    ]);
+    expect(events().map(({ event }) => event)).toEqual(["marketing_page_viewed"]);
     expect(JSON.stringify(events())).not.toMatch(/reader|example\.test|email|challenge|turnstile/i);
   });
 
   it("accepts signups independently of analytics consent", async () => {
     const intake = enableIntake();
-    intake.mockResolvedValue(Response.json({ data: { registered: true } }));
+    intake.mockResolvedValue(Response.json({ data: { accepted: true } }));
     await visit("/access");
     fireEvent.click(await screen.findByRole("button", { name: "Reject analytics" }));
     submit("reader@example.test");
-    expect(await screen.findByText(/you're on the waitlist/i)).toBeInTheDocument();
+    expect(await screen.findByText(/check your inbox/i)).toBeInTheDocument();
     expect(receive).not.toHaveBeenCalled();
   });
 
@@ -193,7 +190,7 @@ describe("waitlist analytics", () => {
       .mockResolvedValueOnce(new Response(null, { status: 429 }))
       .mockResolvedValueOnce(new Response(null, { status: 503 }))
       .mockResolvedValueOnce(new Response("<html>SPA fallback</html>"))
-      .mockResolvedValueOnce(Response.json({ data: { registered: false } }))
+      .mockResolvedValueOnce(Response.json({ data: { registered: true } }))
       .mockRejectedValueOnce(new Error("response lost"));
     createAnalyticsPreferences().grant();
     await visit("/access");

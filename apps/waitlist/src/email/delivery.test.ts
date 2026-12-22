@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDatabase } from "../../scripts/local-server";
-import { type Query, REGISTER, purgeClosedBatch, removeRegistration } from "../registrations";
+import { type Query, purgeClosedBatch, removeRegistration } from "../registrations";
 import { unsubscribe } from "../unsubscribe";
 import type { Receipt } from "./confirmation";
-import { processReceipts, workerDelivery } from "./delivery";
+import { processMail, workerDelivery } from "./delivery";
 import { claimReceipt, finishReceipt } from "./outbox";
 
+const REGISTER = `INSERT INTO waitlist (email, confirmation, due_at)
+  VALUES (?, 'queued', unixepoch()) ON CONFLICT(email) DO NOTHING`;
 const address = "reader@example.test";
 const origin = "https://sdr.example";
 const send = vi.fn<(message: Receipt) => Promise<void>>();
@@ -13,8 +15,7 @@ let db: ReturnType<typeof openDatabase>;
 const query: Query = async (sql, ...args) => db.prepare(sql).all(...args);
 const entry = () => db.prepare("SELECT * FROM waitlist").get();
 const links = () => db.prepare("SELECT * FROM waitlist_links").all();
-const processAt = (seconds: number) =>
-  processReceipts(query, { origin, send }, () => seconds * 1000);
+const processAt = (seconds: number) => processMail(query, { origin, send }, () => seconds * 1000);
 
 function tokenFrom(receipt?: Receipt) {
   const token = receipt?.text.match(/unsubscribe#([a-f0-9]{64})/)?.[1];
@@ -145,7 +146,7 @@ describe("confirmation delivery and retention", () => {
     expect(workerDelivery({ ...config, WAITLIST_FROM: "" })).toBeUndefined();
     const delivery = workerDelivery(config);
     if (!delivery) throw new Error("Expected mail configuration");
-    await processReceipts(query, delivery);
+    await processMail(query, delivery);
     expect(mail).toHaveBeenCalledWith(
       expect.objectContaining({
         to: address,
