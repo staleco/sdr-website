@@ -1,8 +1,9 @@
 # Waitlist staging and production readiness
 
-**Evidence snapshot: 2026-12-23.** The staging tester received the verification
-email, opened its link and confirmed their place on the waitlist. **Production intake
-is not ready.** Next, check [welcome delivery and removal](#follow-one-address-through-the-lifecycle).
+**Evidence snapshot: 2026-12-23.** A staging tester completed the public waitlist
+flow through welcome delivery, removal and re-registration. **Production intake
+is not ready.** Next, verify [Accounts and Admin](#accounts-and-admin) and complete
+the [failure and recovery checks](#exercise-failure-and-recovery).
 
 Use this checklist with the [system record](../systems/0002-waitlist-and-transactional-email.md),
 [deployment guide](deployment.md#waitlist-staging) and [troubleshooting guide](waitlist-troubleshooting.md).
@@ -56,11 +57,11 @@ revision `6ad9b71`. Read-only checks captured the following state **before confi
 | Verification queue | That request had a stored digest and `delivery = 'sent'`. The provider accepted the verification message. No verification work remained scheduled or failed. |
 | Membership and welcome queue | Zero members, zero welcome work and zero failed welcomes. A welcome is only due after explicit confirmation. |
 
-**Subsequent browser check:** the tester reported that the verification email arrived,
-its link opened the confirmation page and clicking **Confirm my email** displayed
-the confirmed state. Post-confirmation D1 counts and welcome delivery still need
-separate checks. [Disable diagnostics](waitlist-troubleshooting.md#finish-diagnosis)
-when finished.
+**Subsequent browser and inbox checks:** the tester confirmed both emails arrived,
+the original verification link showed the already-confirmed state on reuse, and
+unsubscribe and re-registration worked. These are user-visible results; the table
+above predates them. Post-confirmation D1 counts and duplicate-send checks remain
+open. [Disable diagnostics](waitlist-troubleshooting.md#finish-diagnosis) after diagnosis.
 
 ## Controlled staging test
 
@@ -86,8 +87,8 @@ contents, exposed routes, lost fragments or sensitive data in telemetry.
 
 ### Follow one address through the lifecycle
 
-For the existing test, check the welcome message and replay behavior before removal.
-For a fresh run, capture aggregate counts before submitting.
+For a fresh run, capture aggregate counts before submitting. Reuse the verification
+link before removing the membership, while its replay marker is still valid.
 
 | Done | Action | Evidence to collect |
 | --- | --- | --- |
@@ -95,11 +96,15 @@ For a fresh run, capture aggregate counts before submitting.
 | ☑ | Check the resulting D1 request and verification queue. | The [post-fix snapshot](#staging-after-the-siteverify-fix) shows one pending public request, provider acceptance and no membership. |
 | ☑ | Check the controlled inbox. | The tester received the verification message and opened the link on the site. |
 | ☑ | Explicitly confirm on the site. | The tester clicked **Confirm my email** and saw the waitlist confirmation. |
-| ☐ | Check the verification transition on the updated Marketing build. | The **Verifying** eyebrow stays visible for at least one second and until the response arrives. The button is disabled. With reduced motion, the clock replaces the spinner. |
+| ☑ | Check the verification transition. | The tester reported the loader worked on re-registration. [Route tests](../../apps/marketing/src/routes/verify.test.tsx) cover the one-second minimum and longer requests. |
+| ☐ | Check reduced motion and keyboard focus in both themes. | A static clock replaces the spinner. The disabled action prevents repeat submission and focus moves to the result heading. |
 | ☐ | Check network and storage effects on a fresh run. | Opening sends no confirmation POST. Clicking returns `joined`, consumes one pending request and creates one member with one welcome queued. |
-| ☐ | Reopen and confirm the same link before its deadline. | `already_confirmed`; no new member, welcome or completion event. |
-| ☐ | Inspect the welcome message and open its unsubscribe link. | Membership persists until the explicit removal click. |
-| ☐ | Confirm removal and retry the same link. | Both well-formed POSTs return `204`; the member and dependent links are gone. |
+| ☑ | Check the inbox after joining. | The tester received the welcome email. |
+| ☑ | Reopen and confirm the original verification link. | The site reported that membership was already confirmed. |
+| ☐ | Check replay side effects. | `already_confirmed` creates no new member, welcome or completion event. |
+| ☑ | Use the welcome link to unsubscribe. | The tester confirmed removal worked. |
+| ☑ | Register the same address again. | The tester successfully repeated signup and verification. |
+| ☐ | Verify removal and retry safety on a controlled run. | Opening alone changes nothing. Removal and retry return `204`. Old removal links cannot remove a later registration. |
 
 For both messages, verify `Stale Co. <no-reply@sdr.staleco.com>`, no `Reply-To`, and
 “This is an automated email. Please do not reply.” Check HTML and plain text, inline and
@@ -126,10 +131,13 @@ Check the site at XL, desktop, tablet, mobile and mobile menu-open sizes in both
 
 ### Accounts and Admin
 
-- [ ] Add reviewed [workflow support](deployment.md#workspace-command-reference) for
-  Accounts and Admin before deploying them to staging. The current workflow offers
-  Marketing and Email only. Pair the staging Clerk instance with allowlisted return
-  destinations. Protect the entire Admin hostname with Access before routing traffic.
+- [x] Add [staging-only workflow selections](deployment-github.md#deployment-choices)
+  for Accounts and Admin.
+- [ ] Prepare the [staging sign-in settings](deployment-github.md#staging-sign-in-settings),
+  verify control of the Dashboard fallback and configure a shared staging Clerk instance.
+  [Protect Admin before attaching its domain](deployment-cloudflare.md#stage-accounts-and-admin).
+- [ ] Publish Accounts and Admin separately. Verify the sign-in round trip from
+  `/waitlist`, rejection of unapproved redirects and denial outside Access.
 - [ ] Verify `WAITLIST_ADMIN` calls `WaitlistAdmin` on `sdr-email-staging`. After Access,
   expect `401` without a valid Clerk session, `403` for a non-admin and successful
   same-origin operations for an allowlisted admin. Check state isolation on sign-out.

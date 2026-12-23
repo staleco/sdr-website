@@ -137,10 +137,13 @@ default branch. Complete each Worker's [prerequisites](#provision-and-verify-sta
 | --- | --- | --- |
 | `sdr-email-staging` | `pnpm build --mode staging` | `email` → `staging` |
 | `sdr-marketing-staging` | `pnpm build --mode staging` | `marketing` → `staging` |
-| `sdr-accounts-staging` | `pnpm build --mode staging` | Pending workflow support |
-| `sdr-admin-staging` | `CLOUDFLARE_ENV=staging pnpm build --mode staging` | Pending workflow support |
+| `sdr-accounts-staging` | `pnpm build --mode staging` | `accounts` → `staging` |
+| `sdr-admin-staging` | `CLOUDFLARE_ENV=staging pnpm build --mode staging` | `admin` → `staging` |
 
-Marketing uses the Email workspace's Wrangler CLI with the Marketing working directory.
+Accounts and Admin are staging-only in the workflow. Configure the
+[public sign-in inputs](deployment-github.md#staging-sign-in-settings) separately from
+[Clerk and Admin Worker secrets](deployment-cloudflare.md#stage-accounts-and-admin).
+The workflow runs the Email workspace's Wrangler CLI with the selected app's working directory.
 Supply only public app inputs to builds. Configure Worker secrets separately
 at runtime. The Admin Vite plugin can copy local secrets into a preview `.dev.vars` file;
 exclude it from artifacts and use clean checkouts for deployment.
@@ -191,9 +194,8 @@ Pasting the SQL into the dashboard would bypass Wrangler's migration history.
 
 1. Confirm distinct HTTPS hostnames, verify the rate-limit namespace is unused and
    [migrate the staging database](#migrate-staging-d1) before deploying the Worker.
-2. Supply staging-only Turnstile settings, a separate Clerk instance and Admin secrets. Use
-   the same staging Clerk instance for Accounts and Admin. Configure the Accounts dashboard
-   destination and Admin return origin for staging. Never use production as a redirect fallback.
+2. Supply staging-only Turnstile settings. Follow the [Accounts and Admin runbook](deployment-cloudflare.md#stage-accounts-and-admin)
+   for Clerk, the Dashboard fallback and Admin Worker secrets. Never use production as a redirect fallback.
 3. Keep intake and dispatch off. Check the sender domain independently of the marketing domain.
    The staging binding restricts the sender, not recipients. Follow the
    [staging email delivery checks](deployment-cloudflare.md#staging-email-delivery) before
@@ -510,8 +512,16 @@ host with `pnpm --filter @staleco/sdr-email exec wrangler types --include-runtim
 
 ## Rollback
 
-Follow the [waitlist pause procedure](#pause-recovery-and-rollback). Identify the last
-compatible version of the affected Worker in the [matching environment](#waitlist-staging).
+For Accounts or Admin, keep Access enforced. If isolation fails, block the affected
+hostname before troubleshooting. Check the public origins and Clerk instance pairing;
+fix a Worker secret in Cloudflare or rebuild the affected browser app for changed
+public inputs. For a code regression, use the default-branch procedure below and
+[repeat the handoff checks](deployment-cloudflare.md#verify-the-admin-handoff).
+An auth-only rollback does not require rolling back Email or its database.
+
+For a waitlist incident, follow the [pause procedure](#pause-recovery-and-rollback).
+Identify the last compatible version of the affected Worker in the
+[matching environment](#waitlist-staging).
 The workflow cannot select a previous Worker version. For a code regression, restore the
 compatible behavior in a reviewed change on the default branch, then start a new
 [manual deployment](deployment-github.md#run-a-deployment) for that application and target.

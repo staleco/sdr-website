@@ -32,7 +32,8 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [x] [Production controls](setup/deployment.md#waitlist-operating-controls) for exact HTTPS origins, public intake, scheduled mail and cleanup during pauses
 - [x] [Staging configuration](setup/deployment.md#waitlist-staging) with separate Worker targets, database and rate-limit settings, sender restrictions and offline checks
 - [x] [Staging signup](setup/waitlist-readiness.md#staging-after-the-siteverify-fix) passed Siteverify, wrote a pending D1 request and delivered the verification email. The tester confirmed membership on the site.
-- [ ] Complete [staging acceptance](setup/waitlist-readiness.md#controlled-staging-test): verification timing, private links through Access login, welcome, removal, replay, resends and cleanup
+- [x] [Staging lifecycle](setup/waitlist-readiness.md#follow-one-address-through-the-lifecycle): welcome receipt, already-confirmed feedback, unsubscribe, re-registration and the verification loader
+- [ ] Complete [staging acceptance](setup/waitlist-readiness.md#controlled-staging-test): private links through fresh Access login, duplicate prevention, removal retries, resends, expiry and cleanup
 - [ ] Complete [production prerequisites](setup/waitlist-readiness.md#production-activation): separate D1 and credentials, routing, delivery, monitored support, legal review, recovery and launch configuration
 - [ ] Public capabilities & documentation handoff links (`Docs ↗`, `Sign In` via `VITE_ACCOUNTS_URL`)
 
@@ -46,6 +47,7 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [ ] Fail-closed non-active account gates in `apps/dashboard` (`waitlisted`, `inactive`, `suspended`)
 - [ ] Settings route (`/settings`) in `apps/dashboard`: Clerk profile, email/OAuth/MFA, active sessions, Light/Dark theme preference, account deletion
 - [x] [Admin waitlist management](architecture/overview.md#waitlist-administration) with server-side authorization, optional invitations, double opt-in and removal
+- [x] [Manual staging workflow](setup/deployment-github.md#deployment-choices) for Accounts and Admin with target, origin and Admin binding checks
 - [ ] Validate [staging Accounts and Admin](setup/waitlist-readiness.md#accounts-and-admin) with Clerk, Access and the environment-matched `WAITLIST_ADMIN` binding
 - [ ] Verify Cloudflare Access and private waitlist binding in production; implement account status controls separately
 

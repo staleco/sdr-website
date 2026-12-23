@@ -1,6 +1,7 @@
 # Cloudflare deployment setup
 
-Use this guide to configure and verify Marketing and Email at `https://staging.sdr.staleco.com`.
+Use this guide to configure and verify Marketing and Email at `https://staging.sdr.staleco.com`
+and to [stage Accounts and Admin](#stage-accounts-and-admin) on separate hostnames.
 [GitHub Actions](deployment-github.md) publishes each Worker separately. Cloudflare Access
 protects the hostname only after you [configure the application](#protect-staging-with-cloudflare-access).
 
@@ -11,9 +12,9 @@ Inspect the live settings before testing: dashboard switches persist across depl
 
 | Status | What we established |
 | --- | --- |
-| Verified | Marketing serves the HTTPS Custom Domain. The `/waitlist/*` route reaches [Email](../../apps/email/wrangler.jsonc). Staging D1 passed schema and integrity checks after migrations `0001`–`0004`. [After the Siteverify fix](waitlist-readiness.md#staging-after-the-siteverify-fix), a public signup reached D1 and the tester received the verification email and confirmed membership on the site. |
+| Verified | Marketing serves the HTTPS Custom Domain. The `/waitlist/*` route reaches [Email](../../apps/email/wrangler.jsonc). Staging D1 passed schema and integrity checks after migrations `0001`–`0004`. [After the Siteverify fix](waitlist-readiness.md#staging-after-the-siteverify-fix), the tester completed signup, verification, welcome receipt, repeat confirmation, unsubscribe and re-registration. |
 | Configured | Account-member Access covers the staging host. Email has a sender-only binding, sending DNS, staging origin, Turnstile hostname and secret binding, rate limiter and one-minute Cron Trigger. |
-| Pending | Check browser login and denial, private links through fresh login, welcome delivery, removal, replay handling and cleanup during a pause. Accounts and Admin still need deployment. |
+| Pending | Check browser login and denial, private links through fresh login, replay side effects, removal retries and cleanup during a pause. Accounts and Admin still need provisioning and deployment. |
 | Deferred | Further security hardening and production activation. |
 
 The [Worker inventory](deployment.md#waitlist-staging) lists the workspace configurations.
@@ -119,6 +120,78 @@ If checks fail, keep mail and signup paused. Restore the last working member-onl
 or block access while repairing it. For a client regression, [roll back Marketing](deployment.md#rollback)
 to a compatible version or redeploy a fix. Do not bypass Access for `/waitlist/*`.
 Repeat the checks before testing delivery. [Admin requires separate protection](deployment.md#provision-and-verify-staging).
+
+## Stage Accounts and Admin
+
+The workflow prepares two Workers with **no hostname in their staging configurations**.
+Attaching a Custom Domain makes the application reachable. Do that separately, only
+after checking the destinations, authentication and edge policy.
+
+| Hostname | Role |
+| --- | --- |
+| `accounts.staging.sdr.staleco.com` | `sdr-accounts-staging` serves the [static Clerk app](../../apps/accounts/wrangler.jsonc). |
+| `admin.staging.sdr.staleco.com` | `sdr-admin-staging` serves the [Admin UI and BFF](../../apps/admin/wrangler.jsonc) behind Access. |
+| `dashboard.staging.sdr.staleco.com` | Reserved Accounts fallback. This workflow does not deploy Dashboard. |
+
+### Prepare authentication and routing
+
+1. Check DNS, TLS, Worker and Clerk domain assignments for each hostname. Resolve
+   any conflict with Clerk's hosted Account Portal before attaching Accounts. Verify
+   that the Dashboard fallback is controlled by the staging team and serves an approved
+   HTTPS destination before allowing sign-ins. A reserved name or wildcard DNS answer
+   alone is insufficient. [Accounts requires this URL](../../apps/accounts/src/lib/redirect.ts)
+   even for a return to Admin.
+2. Use a Clerk instance separate from production and shared by the two staging apps.
+   Configure the Accounts `/sign-in` and `/sign-up` URLs, permitted staging origins
+   and provider callbacks for that instance. Confirm it supports session handoff
+   between the two hosts. Use the same publishable key in both
+   [GitHub builds](deployment-github.md#staging-sign-in-settings). Admin returns should
+   go to the Admin origin; absent or disallowed destinations fall back to Dashboard.
+3. **Before attaching the Admin domain**, create a separate self-hosted Access
+   application for the exact Admin hostname, without a path. Restrict it to authorized
+   staging testers. Check for more specific policies or bypasses covering assets,
+   `/api/health` or `/api/admin/*`. The Marketing application covers a different host.
+   Keep staging Accounts limited to testers during this rehearsal and verify the
+   chosen access policy permits the Clerk return flow.
+4. Verify `sdr-email-staging` exposes the named `WaitlistAdmin` entrypoint. Provision
+   `sdr-admin-staging` without public routes, preview URLs or `workers.dev`. Under
+   **Settings → Variables and Secrets**, add all three required **Secrets** before
+   the first workflow upload:
+
+   | Admin Worker secret | Source |
+   | --- | --- |
+   | `CLERK_SECRET_KEY` | Secret key from the staging Clerk instance |
+   | `CLERK_PUBLISHABLE_KEY` | Same value as the public key compiled into both apps |
+   | `ADMIN_USER_IDS` | Comma-separated Clerk user IDs of authorized staging administrators |
+
+5. Check the [deployment token](#create-the-deployment-token) can publish both
+   Workers. If scoped to existing Workers, provision the Accounts Worker without
+   routes first. Run [GitHub Actions](deployment-github.md#run-a-deployment) for
+   `accounts` → `staging`, then `admin` → `staging`. Inspect both active versions.
+   Confirm `WAITLIST_ADMIN` targets `WaitlistAdmin` on `sdr-email-staging` and
+   `/api/*` runs the Admin Worker before static assets. Neither app needs direct D1 access.
+6. After the above checks, attach the exact Custom Domains under **Domains & Routes**,
+   Accounts first, then Admin. Recheck HTTPS, Access coverage, disabled preview and
+   `workers.dev` URLs, disabled invocation logs and traces, and query redaction after
+   each deployment. Do not expose the Admin API on Marketing.
+
+### Verify the Admin handoff
+
+Use controlled staging identities. Keep authentication details, request bodies and
+addresses out of diagnostics. Test reads before any separately authorized changes.
+
+| Test | Expected result |
+| --- | --- |
+| Outside Access, open Admin `/waitlist`, an asset and `/api/admin/me`. | Access challenges or denies all three. A BFF response before Access indicates a policy gap. |
+| After Access with no valid Clerk session, request `/api/admin/me`. | `401`. Access alone grants no Admin privileges. |
+| Start from `/waitlist` and sign in through Accounts. | Return to the same Admin path. A disallowed return origin must never receive the redirect. |
+| Check `/api/admin/me` with a non-admin, then an allowlisted admin. | `403` for the non-admin and `200` for the admin. |
+| Search with an authorized admin. | Same-origin `POST /api/admin/waitlist/search` returns staging results. On `503`, check the private binding and Email Worker before retrying. |
+| Sign out and switch users. | Previous results disappear. Repeat the authorization checks. |
+
+If the wrong environment is reachable or Access is ineffective, block the hostname
+and follow [rollback guidance](deployment.md#rollback). Record results in the
+[readiness checklist](waitlist-readiness.md#accounts-and-admin).
 
 ## Staging D1 and migrations
 
@@ -304,10 +377,9 @@ can occur before the handler runs. The JSON error remains `unavailable`.
 
 ## Remaining staging work
 
-- **Acceptance:** continue the [controlled test with the welcome email and unsubscribe link](waitlist-readiness.md#follow-one-address-through-the-lifecycle).
-  Use the [mail decision tree](waitlist-troubleshooting.md#mail-decision-tree) if the welcome is missing.
-- **Mail:** verify
-  inbound handling at `support@sdr.staleco.com` and `hello@sdr.staleco.com`.
+- **Acceptance:** check [replay side effects and removal retries](waitlist-readiness.md#follow-one-address-through-the-lifecycle)
+  and [failure and recovery](waitlist-readiness.md#exercise-failure-and-recovery).
+- **Mail:** verify inbound handling at `support@sdr.staleco.com` and `hello@sdr.staleco.com`.
 - **Workers:** verify scheduled cleanup with dispatch off, the private Admin binding,
   Clerk sessions and Admin Access separately.
   Follow [staging provisioning](deployment.md#provision-and-verify-staging) and the

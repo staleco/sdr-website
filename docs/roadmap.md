@@ -35,7 +35,7 @@
 - Added on-demand Turnstile and server-side verification. The local Node adapter uses test
   keys. Replay rejection and production binding checks remain [activation prerequisites](setup/deployment.md#public-activation-prerequisites).
 - Added [confirmation receipts and removal](decisions/0011-waitlist-email-and-retention.md),
-  local mail previews and internal cleanup operations. Welcome delivery, monitored support,
+  local mail previews and internal cleanup operations. Monitored support,
   cleanup during a pause, backup retention and recovery checks remain activation prerequisites.
 - Implemented the [email verification API](architecture/overview.md#waitlist-email-verification),
   link expiry, resend limits and pending-request cleanup. The form now asks visitors to check
@@ -55,13 +55,14 @@
   [GitHub Environment](setup/deployment-github.md#environment-settings) after preflight.
 - Fixed a [Siteverify compatibility failure](setup/waitlist-troubleshooting.md#what-happened-on-2026-12-23)
   identified with staging diagnostics. [Post-deployment evidence](setup/waitlist-readiness.md#staging-after-the-siteverify-fix)
-  established a public signup write. The tester received the verification email and
-  confirmed membership on the site.
-- Next: [verify welcome delivery and removal](setup/waitlist-readiness.md#follow-one-address-through-the-lifecycle),
-  the one-second verification loader and private links through fresh Access login.
-  Exercise replay, expiry, cleanup and recovery before [production activation](setup/waitlist-readiness.md#production-activation).
-- Add [deployment support for Accounts and Admin](setup/waitlist-readiness.md#accounts-and-admin),
-  then verify the private binding and admin access in staging. Connect verified
+  established a public signup write. The [staging tester](setup/waitlist-readiness.md#follow-one-address-through-the-lifecycle)
+  confirmed both emails, the verification loader, already-confirmed feedback,
+  unsubscribe and re-registration.
+- Added [staging-only deployment support for Accounts and Admin](setup/deployment-github.md#deployment-choices).
+  Next, configure the [staging sign-in destinations](setup/deployment-github.md#staging-sign-in-settings),
+  protect Admin with Access and verify the [Clerk handoff and private binding](setup/waitlist-readiness.md#accounts-and-admin).
+- Check private links through fresh Access login, replay side effects, expiry, cleanup
+  and recovery before [production activation](setup/waitlist-readiness.md#production-activation). Connect verified
   account completion to removal when activation is implemented. Joining does not provision an account.
 
 ## Phase 3 — Clerk Auth & Account Profile (In Progress)

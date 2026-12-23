@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { deploymentWorker, readWorker } from "./deployment";
+import { checkAuthBuild, deploymentWorker, readWorker } from "./deployment";
 
 function targets(env?: "staging") {
   return {
@@ -13,6 +13,13 @@ function targets(env?: "staging") {
 const production = targets();
 const staging = targets("staging");
 const stagingHost = "staging.sdr.staleco.com";
+const authInputs = {
+  VITE_CLERK_PUBLISHABLE_KEY: "pk_test_synthetic",
+  VITE_MARKETING_URL: `https://${stagingHost}`,
+  VITE_ADMIN_URL: `https://admin.${stagingHost}`,
+  VITE_DASHBOARD_URL: `https://dashboard.${stagingHost}`,
+  VITE_ACCOUNTS_URL: `https://accounts.${stagingHost}`,
+};
 
 it("selects the requested Worker and isolates production from staging", () => {
   expect(deploymentWorker("marketing", "staging")).toBe("sdr-marketing-staging");
@@ -21,6 +28,48 @@ it("selects the requested Worker and isolates production from staging", () => {
   expect(() => deploymentWorker("email", "production", () => staging.email)).toThrow(
     "Expected Worker sdr-email",
   );
+});
+
+it.each(["accounts", "admin"] as const)("allows only unrouted staging builds of %s", (app) => {
+  expect(deploymentWorker(app, "staging")).toBe(`sdr-${app}-staging`);
+  expect(() => deploymentWorker(app, "production")).toThrow("staging-only");
+  expect(() => deploymentWorker(app, "staging", () => production[app])).toThrow("Expected Worker");
+  const exposure = [{ workers_dev: true }, { preview_urls: true }, { routes: ["example.test/*"] }];
+  for (const override of exposure) {
+    expect(() =>
+      deploymentWorker(app, "staging", () => ({ ...staging[app], ...override })),
+    ).toThrow("public routes");
+  }
+});
+
+it("rejects a staging Admin build wired to production or missing its API protections", () => {
+  const check = (override: Partial<typeof staging.admin>) =>
+    deploymentWorker("admin", "staging", () => ({ ...staging.admin, ...override }));
+  expect(() => check({ services: production.admin.services })).toThrow("WAITLIST_ADMIN");
+  expect(() => check({ services: [] })).toThrow("WAITLIST_ADMIN");
+  expect(() => check({ services: undefined })).toThrow("WAITLIST_ADMIN");
+  expect(() => check({ assets: staging.accounts.assets })).toThrow("API routing");
+  expect(() => check({ secrets: staging.email.secrets })).toThrow("required secrets");
+});
+
+it.each(["accounts", "admin"])("requires a public Clerk key for %s", (app) => {
+  expect(() => checkAuthBuild(app, authInputs)).not.toThrow();
+  for (const key of [undefined, "", "sk_test_synthetic"]) {
+    expect(() => checkAuthBuild(app, { ...authInputs, VITE_CLERK_PUBLISHABLE_KEY: key })).toThrow(
+      "VITE_CLERK_PUBLISHABLE_KEY",
+    );
+  }
+});
+
+it.each([
+  ["accounts", "VITE_DASHBOARD_URL"],
+  ["accounts", "VITE_ADMIN_URL"],
+  ["accounts", "VITE_MARKETING_URL"],
+  ["admin", "VITE_ACCOUNTS_URL"],
+])("checks the exact staging origin for %s %s", (app, key) => {
+  for (const value of [undefined, "https://sdr.staleco.com", `https://${stagingHost}.example`]) {
+    expect(() => checkAuthBuild(app, { ...authInputs, [key]: value })).toThrow(key);
+  }
 });
 
 it("requires the waitlist database, independently of the Email Worker name", () => {

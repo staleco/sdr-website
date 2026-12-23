@@ -125,8 +125,11 @@ can create a new Worker version with **old code**.
    `303`, `307` and `308`. A mocked fetch can accept options the deployed runtime rejects.
 5. [After deployment](waitlist-readiness.md#staging-after-the-siteverify-fix), the active
    Worker used `manual`. A public request reached D1 and its verification message reached
-   `sent`. This resolves the observed server-side signup failure. The next check is inbox
-   receipt, not another key change. The browser's own `redirect: "error"` remains valid.
+   `sent`. The browser's own `redirect: "error"` remains valid.
+6. The tester received verification and welcome emails, confirmed membership, saw the
+   already-confirmed state on reuse, unsubscribed and registered again. The
+   [lifecycle checklist](waitlist-readiness.md#follow-one-address-through-the-lifecycle)
+   tracks the remaining network and storage checks.
 
 ### Finish diagnosis
 

@@ -9,7 +9,7 @@ on:
         type: choice
         required: true
         default: marketing
-        options: [marketing, email]
+        options: [marketing, email, accounts, admin]
       target:
         description: Deployment target
         type: choice
@@ -46,6 +46,12 @@ jobs:
           fi
           case "$APPLICATION" in
             marketing|email) ;;
+            accounts|admin)
+              if [[ "$DEPLOY_TARGET" != "staging" ]]; then
+                echo "::error::Accounts and Admin are staging-only."
+                exit 1
+              fi
+              ;;
             *) echo "::error::Invalid application."; exit 1 ;;
           esac
           case "$DEPLOY_TARGET" in
@@ -116,6 +122,29 @@ jobs:
         working-directory: apps/email
         run: pnpm build --mode "$DEPLOY_TARGET"
 
+      - name: Build staging Accounts
+        if: inputs.application == 'accounts' && inputs.target == 'staging'
+        working-directory: apps/accounts
+        env:
+          VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
+          VITE_DASHBOARD_URL: ${{ vars.VITE_DASHBOARD_URL }}
+          VITE_ADMIN_URL: ${{ vars.VITE_ADMIN_URL }}
+          VITE_MARKETING_URL: ${{ vars.VITE_MARKETING_URL }}
+        run: |
+          node ../email/scripts/deployment.ts --check-auth
+          pnpm build --mode staging
+
+      - name: Build staging Admin and verify the generated Worker
+        if: inputs.application == 'admin' && inputs.target == 'staging'
+        working-directory: apps/admin
+        env:
+          VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
+          VITE_ACCOUNTS_URL: ${{ vars.VITE_ACCOUNTS_URL }}
+        run: |
+          node ../email/scripts/deployment.ts --check-auth
+          CLOUDFLARE_ENV=staging pnpm build --mode staging
+          node ../email/scripts/deployment.ts --check-admin-build
+
       - name: Deploy selected Worker
         id: publish
         working-directory: apps/email
@@ -127,13 +156,16 @@ jobs:
           : "${WORKER:?Missing validated Worker selection}"
           : "${CLOUDFLARE_ACCOUNT_ID:?Missing environment secret CLOUDFLARE_ACCOUNT_ID}"
           : "${CLOUDFLARE_API_TOKEN:?Missing environment secret CLOUDFLARE_API_TOKEN}"
-          # Only an explicit production choice selects the top-level Wrangler config.
-          case "$DEPLOY_TARGET" in
-            staging) wrangler_env=staging ;;
-            production) wrangler_env="" ;;
+          # Admin's Vite build already selected and flattened its environment.
+          case "$APPLICATION:$DEPLOY_TARGET" in
+            admin:staging)
+              pnpm exec wrangler deploy --cwd ../admin --config dist/sdr_admin/wrangler.json ;;
+            marketing:staging|email:staging|accounts:staging)
+              pnpm exec wrangler deploy --cwd "../$APPLICATION" --env staging ;;
+            marketing:production|email:production)
+              pnpm exec wrangler deploy --cwd "../$APPLICATION" --env "" ;;
             *) exit 1 ;;
           esac
-          pnpm exec wrangler deploy --cwd "../$APPLICATION" --env "$wrangler_env"
 
       - name: Report deployment
         if: always()
