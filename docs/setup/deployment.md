@@ -1,12 +1,12 @@
 # Deployment Guide (Cloudflare Workers)
 
-The four browser apps use **Cloudflare Workers Static Assets**. The standalone waitlist Worker
+The four browser apps use **Cloudflare Workers Static Assets**. The standalone Email Worker
 has no static assets. Only [staging Marketing](#staging-marketing-domain) declares a hostname.
 
 For the first Marketing deployment:
 
 1. [Prepare Cloudflare](deployment-cloudflare.md) — check the zone and Custom Domain, then
-   create the deployment token. The separate D1 setup is for the waitlist Worker.
+   create the deployment token. The separate waitlist D1 setup is for the Email Worker.
 2. [Deploy from GitHub Actions](deployment-github.md) — configure repository variables and
    the secret, run the manual workflow and verify the result.
 
@@ -50,7 +50,7 @@ the Cloudflare account, zone and deployed resources separately before publishing
 
 | Workspace root | Staging Worker | Production Worker |
 | --- | --- | --- |
-| [`apps/waitlist`](../../apps/waitlist/wrangler.jsonc) | `sdr-waitlist-staging` | `sdr-waitlist` |
+| [`apps/email`](../../apps/email/wrangler.jsonc) | `sdr-email-staging` | `sdr-email` |
 | [`apps/marketing`](../../apps/marketing/wrangler.jsonc) | `sdr-marketing-staging` | `sdr-marketing` |
 | [`apps/accounts`](../../apps/accounts/wrangler.jsonc) | `sdr-accounts-staging` | `sdr-accounts` |
 | [`apps/admin`](../../apps/admin/wrangler.jsonc) | `sdr-admin-staging` | `sdr-admin` |
@@ -63,8 +63,8 @@ the declared process variables, not the contents of ignored files. These command
 build and check configuration:
 
 ```bash
-pnpm --filter @staleco/sdr-waitlist exec vitest run scripts/environments.test.ts
-CLOUDFLARE_ENV=staging pnpm build --filter=@staleco/sdr-admin --filter=@staleco/sdr-accounts --filter=@staleco/sdr-marketing --filter=@staleco/sdr-waitlist --concurrency=1 -- --mode staging
+pnpm --filter @staleco/sdr-email exec vitest run scripts/environments.test.ts
+CLOUDFLARE_ENV=staging pnpm build --filter=@staleco/sdr-admin --filter=@staleco/sdr-accounts --filter=@staleco/sdr-marketing --filter=@staleco/sdr-email --concurrency=1 -- --mode staging
 ```
 
 - **Admin:** pair `CLOUDFLARE_ENV=staging` with Vite `--mode staging`. The Cloudflare Vite
@@ -73,7 +73,7 @@ CLOUDFLARE_ENV=staging pnpm build --filter=@staleco/sdr-admin --filter=@staleco/
   configuration. A deploy flag cannot change the build's target.
 - **Marketing and Accounts:** Vite mode selects browser inputs. Select `--env staging` with
   Wrangler when publishing each workspace's static `dist` output.
-- **Waitlist:** Wrangler uses `src/index.ts` and the source configuration. Select `--env staging`
+- **Email:** Wrangler uses `src/index.ts` and the source configuration. Select `--env staging`
   for staging operations including D1 migrations. The Vite build alone selects no database.
 - **Production:** rebuild from the same reviewed revision in a separate job with production
   inputs, default Vite mode and `CLOUDFLARE_ENV` unset. Use Wrangler's top-level configuration
@@ -81,25 +81,25 @@ CLOUDFLARE_ENV=staging pnpm build --filter=@staleco/sdr-admin --filter=@staleco/
 
 ### Staging Marketing domain
 
-The [manual GitHub workflow](deployment-github.md#run-a-deployment) publishes only the public
-static site to `staging.sdr.staleco.com`. Keep signup and analytics off. Follow the
+Select `marketing` and `staging` in the [manual GitHub workflow](deployment-github.md#run-a-deployment)
+to publish the static site to `staging.sdr.staleco.com`. Keep signup and analytics off. Follow the
 [Cloudflare checks](deployment-cloudflare.md#verify-the-marketing-deployment) for DNS,
 HTTPS and direct navigation. The `/waitlist/*` API and other apps are separate deployments.
 
 ### Workspace command reference
 
-These commands run from the corresponding [workspace root](#waitlist-staging). Only Marketing
-is wired into the workflow. The deploy commands publish to Cloudflare; complete each Worker's
+These commands run from the corresponding [workspace root](#waitlist-staging). Marketing and
+Email are selectable in the workflow. The deploy commands publish to Cloudflare; complete each Worker's
 [prerequisites](#provision-and-verify-staging) before deploying it separately.
 
 | Staging Worker | Build command | Deploy command (publishes) |
 | --- | --- | --- |
-| `sdr-waitlist-staging` | `pnpm build --mode staging` | `pnpm exec wrangler deploy --env staging` |
-| `sdr-marketing-staging` | `pnpm build --mode staging` | `pnpm --dir ../waitlist exec wrangler deploy --cwd ../marketing --env staging` |
+| `sdr-email-staging` | `pnpm build --mode staging` | `pnpm exec wrangler deploy --env staging` |
+| `sdr-marketing-staging` | `pnpm build --mode staging` | `pnpm --dir ../email exec wrangler deploy --cwd ../marketing --env staging` |
 | `sdr-accounts-staging` | `pnpm build --mode staging` | `pnpm exec wrangler deploy --env staging` |
 | `sdr-admin-staging` | `CLOUDFLARE_ENV=staging pnpm build --mode staging` | `pnpm exec wrangler deploy --config dist/sdr_admin/wrangler.json` |
 
-Marketing uses the installed waitlist Wrangler CLI with the Marketing working directory.
+Marketing uses the Email workspace's Wrangler CLI with the Marketing working directory.
 Supply only public app inputs to builds. Configure Worker secrets separately
 at runtime. The Admin Vite plugin can copy local secrets into a preview `.dev.vars` file;
 exclude it from artifacts and use clean checkouts for deployment.
@@ -116,17 +116,17 @@ to the account that owns `staleco.com`. Wrangler authentication is separate from
 First check the remote database without modifying it:
 
 ```bash
-pnpm --filter @staleco/sdr-waitlist exec wrangler d1 info sdr-waitlist-staging --env staging --json
+pnpm --filter @staleco/sdr-email exec wrangler d1 info sdr-waitlist-staging --env staging --json
 ```
 
 Compare the returned `name` and `uuid` with the staging `database_name` and `database_id`
 in the configuration. Stop on a mismatch. For the first migration, expect an empty database.
 Do not use `d1 migrations list` as a read-only check: Wrangler can create `d1_migrations`.
 
-With D1 write access, apply the [migrations](../../apps/waitlist/migrations) to staging:
+With D1 write access, apply the [migrations](../../apps/email/migrations) to staging:
 
 ```bash
-pnpm --filter @staleco/sdr-waitlist exec wrangler d1 migrations apply sdr-waitlist-staging --env staging --remote
+pnpm --filter @staleco/sdr-email exec wrangler d1 migrations apply sdr-waitlist-staging --env staging --remote
 ```
 
 For a new database, confirm only these four files, in order:
@@ -139,7 +139,7 @@ For a new database, confirm only these four files, in order:
 Verify that Wrangler reports no pending migrations:
 
 ```bash
-pnpm --filter @staleco/sdr-waitlist exec wrangler d1 migrations list sdr-waitlist-staging --env staging --remote
+pnpm --filter @staleco/sdr-email exec wrangler d1 migrations list sdr-waitlist-staging --env staging --remote
 ```
 
 If a migration fails, keep intake and dispatch off. Earlier successful migrations remain
@@ -157,13 +157,13 @@ Pasting the SQL into the dashboard would bypass Wrangler's migration history.
    The staging binding permits only a synthetic `.test` recipient. Before a live mail check,
    substitute a controlled recipient allowlist in the private deployment configuration. Keep
    real recipient addresses out of Git and logs. Verify both the sender and recipient restrictions.
-4. Provision the waitlist Worker before Admin. Configure Cloudflare Access for the entire Admin
+4. Provision the Email Worker before Admin. Configure Cloudflare Access for the entire Admin
    host before adding its route. Follow the [Marketing domain steps](#staging-marketing-domain).
-   Accounts, Admin and Waitlist still have empty staging route lists. Configure separate
+   Accounts, Admin and Email still have empty staging route lists. Configure separate
    hostnames for Accounts and Admin. Route `staging.sdr.staleco.com/waitlist/*` to
-   `sdr-waitlist-staging` when ready. Keep `workers.dev` and preview URLs disabled.
+   `sdr-email-staging` when ready. Keep `workers.dev` and preview URLs disabled.
 5. Check Access denial, then check `401` without Clerk, `403` for a non-admin and successful
-   Admin search through `sdr-waitlist-staging` with an authorized session. Confirm isolation
+   Admin search through `sdr-email-staging` with an authorized session. Confirm isolation
    using synthetic entries. Complete the [activation checks](#public-activation-prerequisites)
    and rehearse [pause and recovery](#pause-recovery-and-rollback) before approving production.
 
@@ -218,7 +218,11 @@ the reviewed launch documents, add `/acceptable-use` and link the appropriate po
 Accounts. Verify the [analytics activation checks](../architecture/data-platform.md#activation-and-future-expansion)
 separately. Publishing a document does not activate analytics.
 
-## `apps/waitlist` (`sdr-waitlist`)
+## `apps/email` (`sdr-email`)
+
+The [Email Worker](../architecture/overview.md#transactional-email) uses `WAITLIST_DB` for
+waitlist data only: `sdr-waitlist-staging` in staging and `sdr-waitlist` in production.
+The workspace rename requires no database rename, data copy or migration replay.
 
 ### Local waitlist intake
 
@@ -226,13 +230,18 @@ Use synthetic addresses only. With Node `22.19+` or the project's Node `24.20.0`
 commands from the repository root in separate terminals. Local signup needs no Wrangler,
 `workerd`, Cloudflare credentials or manual migration.
 
+If you have an existing `apps/waitlist/.local/`, stop both local servers before the first
+run. Move the directory to `apps/email/.local/` only if the destination does not exist.
+Keep the SQLite files together and preserve private permissions. If both directories
+exist, choose the intended data set before starting; never overwrite one with the other.
+
 ```bash
-pnpm --filter @staleco/sdr-waitlist dev:local
+pnpm --filter @staleco/sdr-email dev:local
 VITE_WAITLIST_INTAKE=true pnpm --filter @staleco/sdr-marketing dev
 ```
 
 Open `http://localhost:5173`. Vite proxies `/waitlist/signup`, `/waitlist/verify` and
-`/waitlist/unsubscribe` to the [Node server](../../apps/waitlist/scripts/dev.ts)
+`/waitlist/unsubscribe` to the [Node server](../../apps/email/scripts/dev.ts)
 on `127.0.0.1:8788`. Submit a fresh synthetic address twice within 60 seconds, reloading
 between attempts. Both show the same inbox prompt, with one pending request and no membership.
 The marketing switch requires exactly
@@ -245,21 +254,21 @@ The Node adapter calls Siteverify with the matching public test secret. This res
 `example.com` and omits the action. To exercise the failure or interactive widget, start
 marketing with `VITE_TURNSTILE_SITE_KEY` set to Cloudflare's visible failure test key
 `2x00000000000000000000AB` or interactive test key `3x00000000000000000000FF`.
-Use test keys only with the local Node adapter. The [offline tests](../../apps/waitlist/src/turnstile.test.ts)
+Use test keys only with the local Node adapter. The [offline tests](../../apps/email/src/waitlist/turnstile.test.ts)
 simulate expiry, replay and mismatched actions and hosts. Test keys cannot validate a real
 widget's domain restrictions or demonstrate production replay protection.
 
-The server applies the [D1 migrations](../../apps/waitlist/migrations) in order to SQLite
-at `apps/waitlist/.local/waitlist.sqlite`. It upgrades older databases in one transaction,
+The server applies the [D1 migrations](../../apps/email/migrations) in order to SQLite
+at `apps/email/.local/waitlist.sqlite`. It upgrades older databases in one transaction,
 preserving registrations and invitations without sending backdated receipts. This Git-ignored file
 persists across restarts and is separate from Cloudflare D1. All local clients share a rolling
 limit of ten attempts per minute. Restarting the server resets only the in-memory limit.
-The [HTTP tests](../../apps/waitlist/scripts/local-server.test.ts) exercise this adapter
+The [HTTP tests](../../apps/email/scripts/local-server.test.ts) exercise this adapter
 without touching the development database.
 
-For a new address, inspect the newest verification preview in `apps/waitlist/.local/mail/`.
+For a new address, inspect the newest verification preview in `apps/email/.local/mail/`.
 The Node server runs cleanup and checks both queues every second. A permitted resend replaces
-the link. The [local mailbox](../../apps/waitlist/scripts/local-mail.ts) writes private HTML
+the link. The [local mailbox](../../apps/email/scripts/local-mail.ts) writes private HTML
 files without contacting an email provider. Discard previews when finished.
 
 Follow **Confirm my email** in the preview. Check that `/verify` clears the fragment and waits
@@ -269,7 +278,7 @@ an existing membership without another receipt. For expired or replaced links, u
 a new link** to return to the form and enter the address again.
 
 For an offline check of the [confirmation API](../architecture/overview.md#waitlist-email-verification),
-run `pnpm --filter @staleco/sdr-waitlist exec vitest run scripts/local-server.test.ts`.
+run `pnpm --filter @staleco/sdr-email exec vitest run scripts/local-server.test.ts`.
 The test uses a temporary database, synthetic HTML previews and a loopback HTTP server.
 
 For an existing welcome preview, follow **Unsubscribe** to `http://localhost:5173/unsubscribe`. Opening the page leaves the
@@ -291,7 +300,7 @@ SDR_DEV_RUNTIME=node pnpm --filter @staleco/sdr-admin dev
 ```
 
 Visit `http://localhost:5176/waitlist`. Manual authentication needs Clerk connectivity.
-The Node BFF connects to `apps/waitlist/.local/admin/review.sock` in a private directory
+The Node BFF connects to `apps/email/.local/admin/review.sock` in a private directory
 owned by the current OS user. Use the same user for both processes and a checkout path
 short enough for the full socket path to fit 103 bytes. No Wrangler, Cloudflare credentials
 or public management port are required. A missing socket returns `503`.
@@ -303,9 +312,10 @@ invalidates the entry's links. Public signup works without starting Admin or Acc
 
 ### Waitlist operating controls
 
-The [checked-in Worker](../../apps/waitlist/wrangler.jsonc) has no public route, disables
-`workers.dev` and preview URLs, and defaults to **intake off, dispatch off**. Only the
-production D1 ID is a placeholder. The Node server uses its own loopback policy and preview mailbox.
+The [checked-in Worker](../../apps/email/wrangler.jsonc) has no public route and disables
+`workers.dev` and preview URLs. Configure the [runtime settings in Cloudflare](deployment-cloudflare.md#waitlist-runtime-settings).
+Intake and dispatch default to off when unset; deploys preserve existing dashboard values.
+Only the production D1 ID is a placeholder. The Node server uses its own loopback policy and preview mailbox.
 
 | Where | Setting | Effect |
 | --- | --- | --- |
@@ -314,7 +324,7 @@ production D1 ID is a placeholder. The Node server uses its own loopback policy 
 | Worker | `WAITLIST_ORIGIN` | Same origin as the build. Used for request admission and email links. Use lowercase DNS names without a port, path or trailing slash. |
 | Worker | `TURNSTILE_HOSTNAMES`, `TURNSTILE_SECRET` | Exact hostname list and a Worker secret for server-side verification. Never put the secret in a browser build. |
 | Worker | `WAITLIST_INTAKE` | Only `true` accepts public signup and resends, including from cached pages. |
-| Worker | `WAITLIST_DISPATCH` | Only `true` enables scheduled sending. Pausing also blocks public signup, admin additions, invitations and resends. |
+| Worker | `WAITLIST_DISPATCH` | Only `true` enables scheduled waitlist mail. Pausing also blocks public signup, admin additions, invitations and resends. |
 
 Set the public values in the build environment so [Turbo](../../apps/marketing/turbo.json)
 hashes them. Rebuild to change them. Keep both origin settings in place during pauses.
@@ -325,7 +335,7 @@ even when dispatch is paused. Admin search and removal remain available through 
 ### Public activation prerequisites
 
 Complete the following in an isolated environment with controlled recipients before enabling
-public intake. The [offline tests](../../apps/waitlist/src/production.test.ts) exercise the
+public intake. The [offline tests](../../apps/email/src/waitlist/production.test.ts) exercise the
 configuration and pause behavior with SQLite and simulated providers.
 
 1. Register a managed widget for the reviewed marketing hosts. Supply the public
@@ -334,20 +344,20 @@ configuration and pause behavior with SQLite and simulated providers.
    hostnames without schemes, ports, wildcards or loopback names. Include the hostname of
    `WAITLIST_ORIGIN`. The Worker rejects dummy secrets and tokens for other listed hosts.
    Review the site's `script-src` and `frame-src` rules for `https://challenges.cloudflare.com`.
-2. Bind a dedicated D1 database per environment, apply all four [migrations](../../apps/waitlist/migrations) in order
+2. Bind a dedicated D1 database per environment, apply all four [migrations](../../apps/email/migrations) in order
    and confirm a unique `SIGNUP_LIMIT` namespace. The limit is ten attempts per 60 seconds per
    key per Cloudflare location, not a global quota. The Worker uses `CF-Connecting-IP` solely
    as a limiter key, falling back to one shared key if absent. Keep request bodies, addresses,
    link credentials and IPs out of logs. Check platform logging and retention independently.
 3. Confirm Cloudflare Email Sending eligibility for external recipients and verify the sending
-   domain `sdr.staleco.com` and its DNS records. Check that `WAITLIST_MAIL` allows only the
-   `WAITLIST_FROM` address, `no-reply@sdr.staleco.com`. Check provider retention,
+   domain `sdr.staleco.com` and its DNS records. Check that `EMAIL` allows only the
+   `EMAIL_FROM` address, `no-reply@sdr.staleco.com`. Check provider retention,
    suppression and link rewriting. Keep tracking disabled. In a separate environment, verify
    the sender `Stale Co. <no-reply@sdr.staleco.com>`, the absence of a `Reply-To` header and
    the automated email notice in HTML and plain text. Check inline images, light and dark
    layouts, blocked images and intact link fragments in real desktop and mobile mail clients.
    Test removal and delivery failures.
-4. Route the reviewed marketing host's `/waitlist/*` path to `sdr-waitlist` ahead of the SPA
+4. Route the reviewed marketing host's `/waitlist/*` path to its matching Email Worker ahead of the SPA
    (e.g. `https://sdr.example/waitlist/*`). Preserve the original host. Verify that signup,
    verification and unsubscribe reach the Worker, query strings are rejected and all other
    paths under that prefix return `404`. Keep `/verify` and `/unsubscribe` on the static site.
@@ -389,7 +399,7 @@ Check a controlled signup through confirmation and removal. Analytics is optiona
   launch order. Never roll back to a handler that bypasses double opt-in.
 
 After changing Worker bindings, regenerate the checked-in declarations on a Wrangler-capable
-host with `pnpm --filter @staleco/sdr-waitlist exec wrangler types --include-runtime=false --include-main-module=false --strict-vars=false`.
+host with `pnpm --filter @staleco/sdr-email exec wrangler types --include-runtime=false --include-main-module=false --strict-vars=false`.
 
 ## `apps/accounts` (`sdr-accounts`, `accounts.<domain>`)
 
@@ -443,7 +453,7 @@ host with `pnpm --filter @staleco/sdr-waitlist exec wrangler types --include-run
     `authenticateRequest` for session verification
   - `ADMIN_USER_IDS` — comma-separated allowlist of authorized Clerk admin user IDs.
 - **Service Bindings:** `WAITLIST_ADMIN` targets the `WaitlistAdmin` named entrypoint on
-  `sdr-waitlist` or `sdr-waitlist-staging` for [staging](#waitlist-staging). Limit this capability
+  `sdr-email` or `sdr-email-staging` for [staging](#waitlist-staging). Limit this capability
   to the admin BFF. Apply migrations and make that entrypoint available before enabling Admin.
   Verify Access, `401`/`403`, same-origin POSTs,
   audit cleanup and the [waitlist operations](../architecture/bff-api.md#waitlist-management)

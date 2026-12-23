@@ -18,7 +18,7 @@ invitation status and unsubscribe links without sending retroactive verification
 
 ### Confirmation and expiry
 
-1. After server-side Turnstile verification, `apps/waitlist` stores an unconfirmed request
+1. After server-side Turnstile verification, the [waitlist module](../../apps/email/src/waitlist) stores an unconfirmed request
    separately from members. `apps/marketing` prompts the visitor to check their inbox.
    Use the same acknowledgement for new, pending and confirmed addresses.
 2. A verification link **expires 24 hours after the Worker issues it**. For example, a link

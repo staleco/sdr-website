@@ -1,6 +1,6 @@
 # SDR Website Feature Matrix (Release-Gated)
 
-This document tracks features across **SDR Website** (`apps/marketing`, `apps/waitlist`, `apps/accounts`,
+This document tracks features across **SDR Website** (`apps/marketing`, `apps/email`, `apps/accounts`,
 `apps/dashboard`, and `apps/admin`) gated by target release. Implementation sequencing lives in
 [Roadmap](roadmap.md); durable technical decisions live in [ADRs](decisions/README.md).
 
@@ -16,7 +16,7 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/wa
 
 ---
 
-## `v0.1` — Public Marketing & Waitlist (`apps/marketing`, `apps/waitlist`)
+## `v0.1` — Public Marketing & Waitlist (`apps/marketing`, `apps/email`)
 
 - [x] Static React + Vite + TanStack Router marketing shell decoupled from Clerk and BFF
 - [x] Obsidian Dark & Archival Paper Light token system (`packages/style`) and primitives (`packages/components`)

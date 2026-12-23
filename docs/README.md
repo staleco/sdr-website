@@ -8,6 +8,7 @@ worked example of justifying a design choice using data structures and algorithm
 ## Architecture (`docs/architecture/`)
 
 - [Architecture Overview](architecture/overview.md) — monorepo workspace boundaries, BFF + Cloudflare Service Binding design
+- [Transactional email](architecture/overview.md#transactional-email) — shared sender, waitlist operations and the future account notification contract
 - [Data Platform and Policy](architecture/data-platform.md) — proposed growth metrics, PostHog events, consent, retention and future reporting
 - [BFF API Reference](architecture/bff-api.md) — `apps/dashboard` and `apps/admin` same-origin `/api/*` contracts, Clerk session rules, error envelopes
 - [Design System](architecture/design-system.md) — shared Figma tokens, typography, brand assets and React components for both themes
@@ -40,7 +41,7 @@ before switching documents.
 
 - [Deployment Guide](setup/deployment.md) — Cloudflare Workers Static Assets, Clerk environment variables, Service Bindings, and rollbacks
 - [Cloudflare deployment setup](setup/deployment-cloudflare.md) — staging domain, deployment token, D1 migrations and live checks
-- [Deploy from GitHub Actions](setup/deployment-github.md) — repository settings, manual deployment and troubleshooting
+- [Deploy from GitHub Actions](setup/deployment-github.md) — manual Marketing and Email deployments, repository settings and troubleshooting
 
 ## Planning
 

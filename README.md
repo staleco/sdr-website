@@ -36,7 +36,7 @@ public marketing site, Accounts, Dashboard, and Admin.
 | Workspace | Package | Purpose |
 | --- | --- | --- |
 | [`apps/marketing`](apps/marketing) | `@staleco/sdr-marketing` | Public static marketing site (React, Vite, TanStack Router, CSS Modules) |
-| [`apps/waitlist`](apps/waitlist) | `@staleco/sdr-waitlist` | Waitlist verification, receipts and removal (Hono, D1; [staging and production](docs/setup/deployment.md#waitlist-staging) default to intake off) |
+| [`apps/email`](apps/email) | `@staleco/sdr-email` | [Transactional email](docs/architecture/overview.md#transactional-email), waitlist verification, invitations, receipts and removal (Hono, D1; [intake and dispatch](docs/setup/deployment.md#waitlist-operating-controls) default to off) |
 | [`apps/accounts`](apps/accounts) | `@staleco/sdr-accounts` | Static Clerk sign-in, sign-up and [identity management](apps/accounts/src/manage) SPA (`accounts.*`) |
 | [`apps/dashboard`](apps/dashboard) | `@staleco/sdr-dashboard` | Authenticated portal including [Settings](apps/dashboard/src/settings) + thin Web-standard Hono BFF Worker (`/api/*`) |
 | [`apps/admin`](apps/admin) | `@staleco/sdr-admin` | Isolated internal admin portal + Admin Hono BFF Worker (`/api/admin/*`) |

@@ -34,7 +34,7 @@ function buildBff(mode: string) {
       const binding = config.services?.find((service) => service.binding === "WAITLIST_ADMIN");
       if (
         config.name !== `sdr-admin${suffix}` ||
-        binding?.service !== `sdr-waitlist${suffix}` ||
+        binding?.service !== `sdr-email${suffix}` ||
         binding.entrypoint !== "WaitlistAdmin"
       ) {
         throw new Error(
@@ -49,7 +49,7 @@ export default defineConfig(({ command, mode }) => ({
   envDir: "../..",
   server: {
     fs: {
-      deny: [".env", ".env.*", ".dev.vars*", "*.{crt,pem}", "**/.git/**", "**/waitlist/.local/**"],
+      deny: [".env", ".env.*", ".dev.vars*", "*.{crt,pem}", "**/.git/**", "**/.local/**"],
     },
   },
   plugins: [

@@ -1,7 +1,21 @@
 name: Deploy to Cloudflare
+run-name: Deploy ${{ inputs.application }} to ${{ inputs.target }}
 
 on:
   workflow_dispatch:
+    inputs:
+      application:
+        description: Application
+        type: choice
+        required: true
+        default: marketing
+        options: [marketing, email]
+      target:
+        description: Deployment target
+        type: choice
+        required: true
+        default: staging
+        options: [staging, production]
 
 permissions:
   contents: read
@@ -14,6 +28,9 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      APPLICATION: ${{ inputs.application }}
+      DEPLOY_TARGET: ${{ inputs.target }}
     steps:
       - name: Require the default branch
         env:
@@ -23,34 +40,6 @@ jobs:
             echo "::error::Run this workflow from the repository's default branch."
             exit 1
           fi
-
-      - name: Resolve deployment target
-        id: target
-        env:
-          DEPLOYMENT_TARGET: ${{ vars.DEPLOYMENT_TARGET }}
-          VITE_WAITLIST_ORIGIN: ${{ vars.VITE_WAITLIST_ORIGIN }}
-        run: |
-          case "$DEPLOYMENT_TARGET" in
-            staging)
-              origin=https://staging.sdr.staleco.com
-              ;;
-            production)
-              echo "::error::Production deployments are not enabled."
-              exit 1
-              ;;
-            *)
-              echo "::error::Set the DEPLOYMENT_TARGET repository variable to staging."
-              exit 1
-              ;;
-          esac
-          if [[ "$VITE_WAITLIST_ORIGIN" != "$origin" ]]; then
-            echo "::error::Set VITE_WAITLIST_ORIGIN to $origin for $DEPLOYMENT_TARGET."
-            exit 1
-          fi
-          {
-            echo "name=$DEPLOYMENT_TARGET"
-            echo "origin=$origin"
-          } >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,47 +55,80 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Validate selection and resolve Worker
+        id: selection
+        working-directory: apps/email
+        run: node scripts/deployment.ts
+
       - name: Verify Worker and domain isolation
-        run: pnpm --filter @staleco/sdr-waitlist exec vitest run scripts/environments.test.ts
+        run: pnpm --filter @staleco/sdr-email exec vitest run scripts/environments.test.ts
 
-      - name: Typecheck Marketing
-        run: pnpm --filter @staleco/sdr-marketing typecheck
+      - name: Typecheck selected application
+        run: pnpm --filter "@staleco/sdr-$APPLICATION" typecheck
 
-      - name: Build Marketing
+      - name: Build staging Marketing
+        if: inputs.application == 'marketing' && inputs.target == 'staging'
         working-directory: apps/marketing
         env:
-          BUILD_MODE: ${{ steps.target.outputs.name }}
-          VITE_WAITLIST_ORIGIN: ${{ steps.target.outputs.origin }}
+          VITE_WAITLIST_ORIGIN: ${{ vars.VITE_WAITLIST_ORIGIN }}
           VITE_WAITLIST_INTAKE: ${{ vars.VITE_WAITLIST_INTAKE || 'false' }}
           VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
           VITE_WAITLIST_ANALYTICS: ${{ vars.VITE_WAITLIST_ANALYTICS || 'false' }}
-        run: pnpm build --mode "${BUILD_MODE:?}"
+        run: |
+          if [[ "$VITE_WAITLIST_ORIGIN" != "https://staging.sdr.staleco.com" ]]; then
+            echo "::error::Set VITE_WAITLIST_ORIGIN to https://staging.sdr.staleco.com."
+            exit 1
+          fi
+          pnpm build --mode staging
 
-      - name: Deploy Marketing
-        id: publish
+      - name: Build production Marketing
+        if: inputs.application == 'marketing' && inputs.target == 'production'
         working-directory: apps/marketing
         env:
-          WRANGLER_ENV: ${{ steps.target.outputs.name }}
+          VITE_WAITLIST_ORIGIN: https://sdr.staleco.com
+          VITE_WAITLIST_INTAKE: "false"
+          VITE_TURNSTILE_SITE_KEY: ""
+          VITE_WAITLIST_ANALYTICS: "false"
+        run: pnpm build
+
+      - name: Build Email
+        if: inputs.application == 'email'
+        working-directory: apps/email
+        run: pnpm build --mode "$DEPLOY_TARGET"
+
+      - name: Deploy selected Worker
+        id: publish
+        working-directory: apps/email
+        env:
+          WORKER: ${{ steps.selection.outputs.worker }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
+          : "${WORKER:?Missing validated Worker selection}"
           : "${CLOUDFLARE_ACCOUNT_ID:?Missing repository variable CLOUDFLARE_ACCOUNT_ID}"
           : "${CLOUDFLARE_API_TOKEN:?Missing repository secret CLOUDFLARE_API_TOKEN}"
-          # Wrangler is installed in Waitlist; run it against Marketing's config and assets.
-          pnpm --dir ../waitlist exec wrangler deploy --cwd ../marketing --env "${WRANGLER_ENV:?}"
+          # Only an explicit production choice selects the top-level Wrangler config.
+          case "$DEPLOY_TARGET" in
+            staging) wrangler_env=staging ;;
+            production) wrangler_env="" ;;
+            *) exit 1 ;;
+          esac
+          pnpm exec wrangler deploy --cwd "../$APPLICATION" --env "$wrangler_env"
 
       - name: Report deployment
         if: always()
         env:
           RESULT: ${{ steps.publish.outcome }}
-          TARGET: ${{ steps.target.outputs.name }}
-          ORIGIN: ${{ steps.target.outputs.origin }}
+          WORKER: ${{ steps.selection.outputs.worker }}
         run: |
           {
-            echo "### Marketing deployment: $RESULT"
+            echo "### Cloudflare deployment: $RESULT"
             echo "- Commit: \`$GITHUB_SHA\`"
-            echo "- Target: ${TARGET:-not validated}"
-            if [[ -n "$ORIGIN" ]]; then
-              echo "- URL: $ORIGIN"
+            echo "- Worker: ${WORKER:-not validated}"
+            if [[ -n "$WORKER" ]]; then
+              echo "- Target: $DEPLOY_TARGET"
+            fi
+            if [[ "$WORKER" == "sdr-marketing-staging" ]]; then
+              echo "- URL: https://staging.sdr.staleco.com"
             fi
           } >> "$GITHUB_STEP_SUMMARY"

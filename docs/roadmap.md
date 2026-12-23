@@ -30,6 +30,8 @@
 
 - Implemented the [website-owned signup Worker](decisions/0010-waitlist-intake.md), D1 migration,
   rate limiting and footer integration for [local development](setup/deployment.md#local-waitlist-intake).
+- Moved waitlist operations into the [Email Worker](architecture/overview.md#transactional-email).
+  Account notifications depend on trusted provisioning events and separate delivery state.
 - Added on-demand Turnstile and server-side verification. The local Node adapter uses test
   keys. Real challenge, replay and Cloudflare binding checks remain [activation prerequisites](setup/deployment.md#public-activation-prerequisites).
 - Added [confirmation receipts and removal](decisions/0011-waitlist-email-and-retention.md),

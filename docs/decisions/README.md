@@ -20,6 +20,7 @@ This directory records the durable architectural decisions made for **SDR Websit
 | [0011](0011-waitlist-email-and-retention.md)                      | Queue waitlist receipts and remove registrations by private link                        | Superseded in part by 0012 | 2026-12-21 |
 | [0012](0012-waitlist-email-verification.md)                      | Require email confirmation before joining the waitlist                                 | Superseded in part by 0013 | 2026-12-22 |
 | [0013](0013-public-waitlist-administration.md)                   | Keep public signup independent of optional admin invitations                            | Accepted | 2026-12-22 |
+| [0014](0014-transactional-email.md)                              | Share transactional email delivery while isolating waitlist state                       | Accepted | 2026-12-22 |
 
 ## Adding or superseding a decision
 

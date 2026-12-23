@@ -37,7 +37,7 @@ not authorize it.
 | Owner | Responsibility |
 | --- | --- |
 | `apps/marketing` | Send approved public interactions to PostHog after opt-in, including during the waitlist. Keep the site static and free of Clerk and BFF dependencies. |
-| `apps/waitlist` | Store [requests and members](overview.md#waitlist-intake), mail state and private link digests in D1 without visit IDs or attribution. Never forward form data or database results to PostHog. |
+| `apps/email` | Store [requests and members](overview.md#waitlist-intake), waitlist mail state and private link digests in D1 without visit IDs or attribution. Never forward form data or database results to PostHog. |
 | `apps/dashboard` | Send approved interactions through `packages/api-client` to the same-origin dashboard BFF. The BFF verifies the session, active status, consent and schema before forwarding. |
 | `apps/accounts`, `apps/admin` | Keep sign-in, signup, callbacks, redirects and administrative workflows outside PostHog. |
 | SDR backend | Enforce quotas and produce usage counters and approved activity aggregates. Keep request content out of reporting. |

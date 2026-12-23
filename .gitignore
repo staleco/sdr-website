@@ -5,7 +5,7 @@ node_modules/
 dist/
 .turbo/
 .wrangler/
-/apps/waitlist/.local/
+/apps/*/.local/
 *.tsbuildinfo
 
 # Local environment and secret files

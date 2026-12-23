@@ -6,7 +6,7 @@ export default defineConfig({
   envDir: "../..",
   server: {
     proxy: { "^/waitlist/(signup|verify|unsubscribe)$": "http://127.0.0.1:8788" },
-    fs: { deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/waitlist/.local/**"] },
+    fs: { deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/.local/**"] },
   },
   plugins: [
     tanstackRouter({

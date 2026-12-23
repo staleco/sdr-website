@@ -12,7 +12,7 @@ serves authenticated developers. Neither needs access to the list.
 ## Decision
 
 Extend [ADR-0007](0007-split-accounts-dashboard-and-admin-apps.md) with a fifth deployable
-workspace, [`apps/waitlist`](../../apps/waitlist). A Hono Worker handles same-origin
+workspace, `apps/waitlist` (now [`apps/email`](0014-transactional-email.md)). A Hono Worker handles same-origin
 `POST /waitlist/signup` and owns a dedicated Cloudflare D1 database. Marketing stays static.
 There is no public lookup, Clerk account creation, SDR API call or PostHog identity link.
 

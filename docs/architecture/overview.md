@@ -15,8 +15,8 @@ repository.
 
 - **`apps/marketing`:** Public static React + Vite + TanStack Router SPA deployed on Cloudflare
   Workers Static Assets (`<domain>`). Zero Clerk SDK or BFF dependencies.
-- **`apps/waitlist`:** Standalone Hono Worker for [waitlist intake](#waitlist-intake). Owns
-  the website's D1 registration database independently of authenticated account status.
+- **`apps/email`:** [Transactional email Worker](#transactional-email) with Hono routes for
+  [waitlist intake](#waitlist-intake). Owns the website's dedicated D1 registration database.
 - **`apps/accounts`:** Dedicated static Clerk Auth SPA (`accounts.<domain>`) hosting custom-styled
   Sign-In, Sign-Up, `/manage`, and allowlisted post-login redirects. Uses `@clerk/clerk-react` with zero BFF
   Worker or `SDR_API` dependencies.
@@ -58,14 +58,34 @@ is a presentation model for active limits or restricted access, supplied by fixt
 SDR contract exists. It does not authorize requests. Missing workspace data shows unavailable
 limits. Deletion is disabled and never calls Clerk user deletion.
 
+## Transactional email
+
+The [Email Worker](../../apps/email/src/index.ts) exposes only three public waitlist POSTs.
+The Admin BFF uses a separate `WaitlistAdmin` binding. Neither interface accepts a caller's
+subject, HTML, sender or headers. See [ADR-0014](../decisions/0014-transactional-email.md).
+
+The [shared layout](../../apps/email/src/email/layout/render.ts) renders branded HTML and
+plain text with an automated-message notice. The [sender](../../apps/email/src/email/delivery/cloudflare.ts)
+uses Cloudflare `EMAIL` with `Stale Co. <no-reply@sdr.staleco.com>` and no `Reply-To`.
+The [delivery adapter](../../apps/email/src/email/delivery/send.ts) bounds each attempt and
+reports acceptance, retry or permanent failure. The [waitlist module](../../apps/email/src/waitlist)
+owns consent, link credentials, queues, retries, retention and the `WAITLIST_DISPATCH` switch.
+
+**Future account notifications:** the [type-only contract](../../apps/email/src/account-notifications.ts)
+reserves `accountCreated({ eventId, verifiedEmail })` for a dedicated private binding from
+the trusted provisioning backend after it commits account creation. Retries must reuse the
+event ID. `queued` and `duplicate` acknowledge durable handling, not inbox delivery.
+No account handler, queue or binding is active. Clerk verifies identity; neither signing in
+nor confirming waitlist membership proves that an SDR account was provisioned.
+
 ## Waitlist intake
 
 The [marketing client](../../apps/marketing/src/lib/waitlist.ts) submits to the
-[signup handler](../../apps/waitlist/src/app.ts) without cookies or Clerk authentication.
+[signup handler](../../apps/email/src/waitlist/app.ts) without cookies or Clerk authentication.
 The [local Node adapter](../setup/deployment.md#local-waitlist-intake) injects SQLite, an
 in-memory limiter and an HTTP loopback policy for `http://localhost:5173` or `http://127.0.0.1:5173`.
-The [Worker entry point](../../apps/waitlist/src/index.ts) injects D1, the rate limit binding
-and a [production policy](../../apps/waitlist/src/production.ts). Both use the same Hono
+The [Worker entry point](../../apps/email/src/index.ts) injects D1, the rate limit binding
+and a [production policy](../../apps/email/src/waitlist/production.ts). Both use the same Hono
 routes and parameterized SQL without CORS.
 
 Production uses one configured HTTPS origin per deployment. The browser checks its own origin
@@ -89,14 +109,14 @@ of uncompressed UTF-8 JSON. The example illustrates the shape; use a fresh widge
 The handler trims whitespace and accepts ASCII addresses up to 254 characters with an unquoted
 local part of at most 64 characters and a dotted domain. It lowercases the domain, preserves
 the first local-part spelling and compares the whole address case-insensitively. It does not
-strip dots or `+` tags. The [member table](../../apps/waitlist/migrations/0001_waitlist.sql)
+strip dots or `+` tags. The [member table](../../apps/email/migrations/0001_waitlist.sql)
 uses `pending` and `invited` for invitation status only.
 
 After origin, rate-limit and input checks, the handler sends only the response token and
-server key to [Siteverify](../../apps/waitlist/src/turnstile.ts). The Worker requires
+server key to [Siteverify](../../apps/email/src/waitlist/turnstile.ts). The Worker requires
 `success: true`, action `waitlist_signup` and the exact marketing hostname, which must also
 appear in the configured Turnstile allowlist. A token for another listed host fails. Only the
-[Node adapter](../../apps/waitlist/scripts/local-server.ts) accepts Cloudflare's test response.
+[Node adapter](../../apps/email/scripts/local-server.ts) accepts Cloudflare's test response.
 The token is never stored with a registration. Verification failure prevents all writes.
 
 After a successful database operation, new requests, pending requests (including blocked
@@ -121,21 +141,21 @@ signup. Repeating the submission is safe. See [ADR-0010](../decisions/0010-waitl
 
 ### Waitlist email verification
 
-The [third migration](../../apps/waitlist/migrations/0003_waitlist_verification.sql) adds
-`waitlist_requests` separately from members. The [signup operation](../../apps/waitlist/src/verification.ts)
+The [third migration](../../apps/email/migrations/0003_waitlist_verification.sql) adds
+`waitlist_requests` separately from members. The [signup operation](../../apps/email/src/waitlist/verification.ts)
 queues verification for a new address. A repeat signup requires fresh Turnstile verification.
 After 60 seconds it can replace the current request, up to five resends in a rolling 24 hours
 excluding the initial request. A single conditional write records accepted resends and
 invalidates the previous digest. Rejected resends change nothing. Members receive no new mail.
 
 Issuance starts at the accepted request or resend. The deadline is exactly 24 hours later.
-The [mail processor](../../apps/waitlist/src/email/verification-outbox.ts) generates a random
+The [mail processor](../../apps/email/src/waitlist/verification-outbox.ts) generates a random
 32-byte token at dispatch and stores only its SHA-256 digest. A delivery retry replaces the
 token without changing the deadline, resend allowance or retention. Expired work is skipped.
 Each maintenance run removes up to 100 unconfirmed requests at least seven days old, measured
 from the last accepted request, including their digests, resend history and queued work.
 
-The [verification email](../../apps/waitlist/src/email/verification.ts) targets `/verify#<token>`.
+The [verification email](../../apps/email/src/email/templates/waitlist/verification.ts) targets `/verify#<token>`.
 The [static page](../../apps/marketing/src/routes/verify.tsx) clears the fragment and waits for
 **Confirm my email**. Both private pages use the [same link handling](../../apps/marketing/src/lib/use-waitlist-link.ts)
 and shared navigation and footer without the form. They allow one outstanding request, abort
@@ -161,19 +181,20 @@ event](data-platform.md#initial-event-contract). See [ADR-0012](../decisions/001
 
 ### Waitlist receipts and removal
 
-The [second migration](../../apps/waitlist/migrations/0002_waitlist_email.sql) adds delivery
+The [second migration](../../apps/email/migrations/0002_waitlist_email.sql) adds delivery
 state separately from invitation status. Existing registrations, invitations, receipt state
 and unsubscribe links survive the verification migration without backfilled mail.
 
-The [verification](../../apps/waitlist/src/email/verification.ts) and [welcome](../../apps/waitlist/src/email/confirmation.ts)
-messages have plain text and a [shared HTML layout](../../apps/waitlist/src/email/layout.ts).
+The [verification](../../apps/email/src/email/templates/waitlist/verification.ts) and
+[welcome](../../apps/email/src/email/templates/waitlist/confirmation.ts) messages use the
+[shared layout](#transactional-email).
 The light layout works without media queries; supporting clients adapt to narrow screens and
 dark mode. Inline PNG attachments supply the artwork without remote image requests. The
-[Node adapter](../../apps/waitlist/scripts/local-mail.ts) embeds the same images in local previews.
+[Node adapter](../../apps/email/scripts/local-mail.ts) embeds the same images in local previews.
 
-The [processor](../../apps/waitlist/src/email/delivery.ts) alternates verification and welcome
+The [processor](../../apps/email/src/waitlist/mail.ts) alternates verification and welcome
 emails with a shared limit of ten messages per run.
-An [atomic update](../../apps/waitlist/src/email/outbox.ts) claims one due row for two minutes.
+An [atomic update](../../apps/email/src/waitlist/outbox.ts) claims one due row for two minutes.
 Before sending, the processor stores the new link digest only if it still owns the claim.
 It waits up to ten seconds for acceptance. Transient failures become eligible after one and
 then five minutes. The third failure or an expired third claim ends retries. Suppression and
@@ -187,7 +208,7 @@ token in memory until confirmation or navigation. Opening the link alone changes
 `POST /waitlist/unsubscribe` takes exactly `{"token":"<64 lowercase hexadecimal characters>"}`.
 It shares signup's origin, size, content type, rate and deadline checks. The private link
 authorizes removal without Turnstile or a session. Malformed input returns `400 invalid_request`.
-For a well-formed token, a successful [delete](../../apps/waitlist/src/unsubscribe.ts) returns
+For a well-formed token, a successful [delete](../../apps/email/src/waitlist/unsubscribe.ts) returns
 `204` with `Cache-Control: no-store`, including unknown and already-used links. An unconfirmed
 write returns `503`. Retrying is safe. No email or delivery status is returned.
 
@@ -204,17 +225,17 @@ The [admin page](../../apps/admin/src/waitlist/Waitlist.tsx) lists pending reque
 confirmed members separately. Its session-scoped router verifies `/api/admin/me`. Each
 [management POST](bff-api.md#waitlist-management) independently checks Clerk and the admin
 allowlist. Search terms and results stay in memory. The BFF calls the `WaitlistAdmin`
-named RPC entrypoint via `WAITLIST_ADMIN`. Only the waitlist service owns D1. Local Node
+named RPC entrypoint via `WAITLIST_ADMIN`. Only the Email Worker owns waitlist D1. Local Node
 uses a [private socket](../setup/deployment.md#local-waitlist-administration) instead.
 
 [Staging](../setup/deployment.md#waitlist-staging) uses separate Worker names, D1 storage,
 rate counters and a restricted email recipient list. The Admin build checks that its RPC
-binding points to the matching waitlist Worker. Deployed sign-in and return links require
+binding points to the matching Email Worker. Deployed sign-in and return links require
 HTTPS hosts; loopback defaults are development-only.
 
-The [fourth migration](../../apps/waitlist/migrations/0004_waitlist_review.sql) assigns
+The [fourth migration](../../apps/email/migrations/0004_waitlist_review.sql) assigns
 non-reusable IDs to existing and future entries. Confirmation replaces the pending ID.
-A single [conditional command](../../apps/waitlist/src/review.ts) applies a change, records
+A single [conditional command](../../apps/email/src/waitlist/review.ts) applies a change, records
 the verified actor, action, target ID and time, and clears the transient input. Each maintenance
 run removes up to 100 audit records at least 30 days old. Removing an entry also deletes its
 ID and invalidates its links. An in-flight message can still arrive.

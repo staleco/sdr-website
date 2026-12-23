@@ -3,7 +3,7 @@ import worker from "../src/worker/index";
 import type { AdminBffEnv } from "../src/worker/types";
 import { localReview } from "./local-review";
 
-const socket = fileURLToPath(new URL("../../waitlist/.local/admin/review.sock", import.meta.url));
+const socket = fileURLToPath(new URL("../../email/.local/admin/review.sock", import.meta.url));
 
 export default {
   fetch(request: Request, env: AdminBffEnv) {

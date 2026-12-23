@@ -14,7 +14,7 @@ routes through the typed `@staleco/sdr-api-client` package. Each app's thin Web-
 Worker verifies the Clerk session (and admin privilege in `apps/admin`) and, once connected,
 forwards operations to the `SDR` backend Worker over the private `SDR_API` Cloudflare Service
 Binding. [Waitlist management](../architecture/bff-api.md#waitlist-management) uses the
-separate `WAITLIST_ADMIN` binding to `apps/waitlist`.
+separate `WAITLIST_ADMIN` binding to the `WaitlistAdmin` entrypoint in `apps/email`.
 
 ## Context & Scope
 
@@ -39,7 +39,7 @@ separate `WAITLIST_ADMIN` binding to `apps/waitlist`.
 | Dashboard BFF | `apps/dashboard/src/worker` | Hono Worker; verifies Clerk sessions; returns `401` on failure; forwards to `SDR_API` (planned) |
 | Admin BFF | `apps/admin/src/worker` | Hono Worker; verifies Clerk sessions and `ADMIN_USER_IDS`; returns `401` / `403`; forwards to `SDR_API` (planned) |
 | Clerk | Hosted vendor | Issues sessions; verified server-side via `@clerk/backend` |
-| `WAITLIST_ADMIN` binding | Cloudflare | Private named entrypoint from Admin to the website-owned waitlist service |
+| `WAITLIST_ADMIN` binding | Cloudflare | Private named entrypoint from Admin to waitlist operations on the Email Worker |
 | `SDR_API` binding | Cloudflare | Planned private Service Binding from each BFF Worker to the `SDR` Worker |
 | SDR backend | `SDR` repository | Source of truth for accounts, keys, quotas, and telemetry |
 
