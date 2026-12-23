@@ -84,7 +84,9 @@ CLOUDFLARE_ENV=staging pnpm build --filter=@staleco/sdr-admin --filter=@staleco/
 Select `marketing` and `staging` in the [manual GitHub workflow](deployment-github.md#run-a-deployment)
 to publish the static site to `staging.sdr.staleco.com`. Keep signup and analytics off. Follow the
 [Cloudflare checks](deployment-cloudflare.md#verify-the-marketing-deployment) for DNS,
-HTTPS and direct navigation. The `/waitlist/*` API and other apps are separate deployments.
+HTTPS and direct navigation. The dashboard route `staging.sdr.staleco.com/waitlist/*`
+targets the separately deployed `sdr-email-staging`. [Protect the entire hostname](deployment-cloudflare.md#protect-staging-with-cloudflare-access)
+before controlled testing.
 
 ### Workspace command reference
 
@@ -159,9 +161,8 @@ Pasting the SQL into the dashboard would bypass Wrangler's migration history.
    real recipient addresses out of Git and logs. Verify both the sender and recipient restrictions.
 4. Provision the Email Worker before Admin. Configure Cloudflare Access for the entire Admin
    host before adding its route. Follow the [Marketing domain steps](#staging-marketing-domain).
-   Accounts, Admin and Email still have empty staging route lists. Configure separate
-   hostnames for Accounts and Admin. Route `staging.sdr.staleco.com/waitlist/*` to
-   `sdr-email-staging` when ready. Keep `workers.dev` and preview URLs disabled.
+   Configure separate hostnames for Accounts and Admin. Keep `workers.dev` and preview URLs
+   disabled. Verify the Marketing Access policy covers the site and Email route.
 5. Check Access denial, then check `401` without Clerk, `403` for a non-admin and successful
    Admin search through `sdr-email-staging` with an authorized session. Confirm isolation
    using synthetic entries. Complete the [activation checks](#public-activation-prerequisites)

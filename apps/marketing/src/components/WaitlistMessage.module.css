@@ -1,7 +1,7 @@
 .page {
   --rings: 14.5rem;
-  --rings-light: url("/waitlist/rings-desktop-light.svg");
-  --rings-dark: url("/waitlist/rings-desktop-dark.svg");
+  --rings-light: url("../assets/waitlist/rings-desktop-light.svg");
+  --rings-dark: url("../assets/waitlist/rings-desktop-dark.svg");
   --measure: 54rem;
   --reading: 28.5rem;
   display: grid;
@@ -81,23 +81,23 @@ html[data-theme="light"] .status span {
 }
 
 .status[data-icon="verify"] {
-  --icon-light: url("/waitlist/verify-light.svg");
-  --icon-dark: url("/waitlist/verify-dark.svg");
+  --icon-light: url("../assets/waitlist/verify-light.svg");
+  --icon-dark: url("../assets/waitlist/verify-dark.svg");
 }
 
 .status[data-icon="leave"] {
-  --icon-light: url("/waitlist/leave-light.svg");
-  --icon-dark: url("/waitlist/leave-dark.svg");
+  --icon-light: url("../assets/waitlist/leave-light.svg");
+  --icon-dark: url("../assets/waitlist/leave-dark.svg");
   color: var(--sdr-ink-primary);
 }
 
 .status[data-icon="pending"] {
-  --icon-light: url("/waitlist/pending.svg");
+  --icon-light: url("../assets/waitlist/pending.svg");
   --icon-dark: var(--icon-light);
 }
 
 .status[data-icon="check"] {
-  --icon-light: url("/waitlist/check.svg");
+  --icon-light: url("../assets/waitlist/check.svg");
   --icon-dark: var(--icon-light);
 }
 
@@ -107,14 +107,14 @@ html[data-theme="light"] .status span {
 }
 
 .status[data-icon="invalid"] {
-  --icon-light: url("/waitlist/invalid-light.svg");
-  --icon-dark: url("/waitlist/invalid-dark.svg");
+  --icon-light: url("../assets/waitlist/invalid-light.svg");
+  --icon-dark: url("../assets/waitlist/invalid-dark.svg");
   color: var(--sdr-color-gold-ink);
 }
 
 .status[data-icon="error"] {
-  --icon-light: url("/waitlist/error-light.svg");
-  --icon-dark: url("/waitlist/error-dark.svg");
+  --icon-light: url("../assets/waitlist/error-light.svg");
+  --icon-dark: url("../assets/waitlist/error-dark.svg");
   color: var(--sdr-danger-ink);
 }
 
@@ -157,8 +157,8 @@ html[data-theme="light"] .status span {
     --measure: 65rem;
     --reading: 30.625rem;
     --rings: 17.75rem;
-    --rings-light: url("/waitlist/rings-xl-light.svg");
-    --rings-dark: url("/waitlist/rings-xl-dark.svg");
+    --rings-light: url("../assets/waitlist/rings-xl-light.svg");
+    --rings-dark: url("../assets/waitlist/rings-xl-dark.svg");
     min-height: 48rem;
   }
 
@@ -173,8 +173,8 @@ html[data-theme="light"] .status span {
     --measure: 42.875rem;
     --reading: 27.5rem;
     --rings: 10.75rem;
-    --rings-light: url("/waitlist/rings-tablet-light.svg");
-    --rings-dark: url("/waitlist/rings-tablet-dark.svg");
+    --rings-light: url("../assets/waitlist/rings-tablet-light.svg");
+    --rings-dark: url("../assets/waitlist/rings-tablet-dark.svg");
     min-height: 42rem;
   }
 
@@ -192,8 +192,8 @@ html[data-theme="light"] .status span {
 @media (max-width: 639px) {
   .page {
     --rings: min(5.5rem, 23vw);
-    --rings-light: url("/waitlist/rings-mobile-light.svg");
-    --rings-dark: url("/waitlist/rings-mobile-dark.svg");
+    --rings-light: url("../assets/waitlist/rings-mobile-light.svg");
+    --rings-dark: url("../assets/waitlist/rings-mobile-dark.svg");
     padding-inline: var(--sdr-space-6);
     min-height: 34.5rem;
   }

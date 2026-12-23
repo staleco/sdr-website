@@ -1,23 +1,22 @@
 # Cloudflare deployment setup
 
-Use this guide to configure and verify the **public, static Marketing** deployment at
-`https://staging.sdr.staleco.com`. [GitHub Actions](deployment-github.md) runs the build and
-publishes the Worker. The waitlist database is a separate setup task, not a dependency of
-the static site.
+Use this guide to configure and verify Marketing and Email at `https://staging.sdr.staleco.com`.
+[GitHub Actions](deployment-github.md) publishes each Worker separately. Cloudflare Access
+protects the hostname only after you [configure the application](#protect-staging-with-cloudflare-access).
 
 ## Setup status
 
 | Status | What we established |
 | --- | --- |
-| Completed | Marketing is live on the staging Custom Domain with proxied DNS and an active HTTPS certificate. The staging D1 schema and integrity checks passed after migrations `0001`–`0004`. |
-| Configured | [Email](../../apps/email/wrangler.jsonc) targets the staging waitlist database with intake and dispatch off. The Worker origin and Turnstile hostnames are unset. |
-| Pending | Email, Accounts and Admin deployments, live Turnstile validation and browser acceptance checks. |
-| Deferred | Cloudflare Access for Marketing, further security hardening and production activation. |
+| Verified | Marketing serves the HTTPS Custom Domain. The `/waitlist/*` route reaches [Email](../../apps/email/wrangler.jsonc). Staging D1 passed schema and integrity checks after migrations `0001`–`0004`. |
+| Configured | Email has the staging origin, Turnstile hostname and secret binding, rate limiter and one-minute Cron Trigger. Intake and dispatch are off. Email Sending DNS is ready; the staging binding allows only a synthetic recipient. |
+| Pending | The site is still public. Redeploy Marketing and configure Access. Verify browser behavior, scheduled execution, Turnstile and controlled delivery. Accounts and Admin still need deployment. |
+| Deferred | Further security hardening and production activation. |
 
 The [Worker inventory](deployment.md#waitlist-staging) lists the workspace configurations.
 Staging Worker names end in `-staging`; the top-level names are for production. For example,
 `sdr-marketing-staging` and `sdr-marketing` are separate Workers. The D1 database named
-`sdr-waitlist-staging` belongs to `sdr-email-staging`. Provision the Worker separately.
+`sdr-waitlist-staging` belongs to `sdr-email-staging`.
 
 ## Check the zone and hostname
 
@@ -67,13 +66,55 @@ or update Email. Route write access is needed when changing domain assignments.
 2. Under **Settings → Domains & Routes**, confirm `staging.sdr.staleco.com` is active.
    If TLS still fails, check the Custom Domain and certificate status before changing DNS.
    Both `workers.dev` and preview URLs are disabled.
-3. In a private window, open `https://staging.sdr.staleco.com` and reload `/access` directly.
-   Check trusted HTTPS, navigation and SPA fallback. With the initial build settings, use a
-   synthetic address and confirm no Turnstile, signup or analytics requests in the Network tab.
+3. Confirm the dashboard **Route** `staging.sdr.staleco.com/waitlist/*` targets
+   `sdr-email-staging`. Keep the Custom Domain on Marketing. Recheck both assignments after
+   deployment; the Email Wrangler configuration does not declare this route.
+4. Open the site and reload `/access` directly, signing in if Access is configured. Check
+   HTTPS, navigation and SPA fallback. With intake and analytics off, confirm there are no
+   Turnstile, signup or analytics requests.
 
-The first site is public. Before adding Access to Marketing, account for the
-[waitlist client](../../apps/marketing/src/lib/waitlist.ts) omitting cookies on `/waitlist/*`.
-The [Admin Access requirement](deployment.md#provision-and-verify-staging) still applies.
+## Protect staging with Cloudflare Access
+
+Deploy the [staging Marketing build](deployment-github.md#run-a-deployment) first. Older
+bundles omit the Access cookie on every waitlist POST. Keep intake, dispatch and analytics
+off and retain the synthetic recipient restriction throughout these checks.
+
+1. In the Zero Trust organization for `staleco.com`, verify the existing
+   [Cloudflare identity provider](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/cloudflare/)
+   has **Restrict to account members** enabled. Leave other applications' login methods alone.
+2. Create a [self-hosted application](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/)
+   named **SDR Staging**. Use the exact public hostname `staging.sdr.staleco.com` with no
+   path. Check for more specific applications, public path overrides or bypass policies that
+   could expose the API, static assets or email link pages. Keep preview and `workers.dev`
+   URLs disabled on both Workers.
+3. Turn off the option to accept all identity providers for this application. Select only
+   **Cloudflare** and leave **One-time PIN** unselected. Add one **Allow** policy with
+   **Include → Cloudflare Account Member** for the account that owns the zone. Set a 24-hour
+   session and enable
+   [HttpOnly](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/).
+   Save the application. This controls who can use staging, not which inboxes can receive mail.
+
+### Check access and private links
+
+- In a fresh browser session, verify that `/`, `/access`, `/verify`, `/unsubscribe`, a built
+  asset and all three `/waitlist/*` endpoints require login or deny access. A Worker `405`
+  or paused `503` before login means the API is exposed. Check denial for a non-member.
+- As an account member, verify both themes on the link pages. Icons and rings should render
+  without requests to `/waitlist/*.svg`. Same-origin JSON POSTs with an empty object should
+  return `503` for paused signup and `400` for verification and unsubscribe. Check that
+  the responses come from the Worker, not an HTML login page.
+- Test `/verify` and `/unsubscribe` with synthetic 64-character lowercase hex fragments,
+  both signed in and through a fresh login. Confirm each page clears the fragment, shows
+  the confirmation button and sends no waitlist POST until clicked. Stop if login drops the fragment
+  or exposes it in a request, redirect parameter or log. Never use real links for this check.
+- Expire the session before clicking. Check that no success is reported or POST replayed.
+  Sign in again at the site root, then reopen the original link. Keep credentials, request
+  bodies and authentication events out of application logs and analytics.
+
+If checks fail, keep mail and signup paused. Restore the last working member-only policy
+or block access while repairing it. For a client regression, [roll back Marketing](deployment.md#rollback)
+to a compatible version or redeploy a fix. Do not bypass Access for `/waitlist/*`.
+Repeat the checks before testing delivery. [Admin requires separate protection](deployment.md#provision-and-verify-staging).
 
 ## Staging D1 and migrations
 
@@ -172,7 +213,7 @@ hostname and the `waitlist_signup` action on a successful Siteverify response.
 | [Marketing build](deployment-github.md#repository-settings) | `VITE_TURNSTILE_SITE_KEY` | Public site key of the managed widget |
 | Email dashboard text | `WAITLIST_ORIGIN` | `https://staging.sdr.staleco.com` |
 | Email dashboard text | `TURNSTILE_HOSTNAMES` | `staging.sdr.staleco.com` |
-| Email Worker secret | `TURNSTILE_SECRET` | Matching widget secret, pending provisioning on `sdr-email-staging` |
+| Email Worker secret | `TURNSTILE_SECRET` | Secret binding present on `sdr-email-staging`; verify the match with a live challenge |
 
 Empty values do not allow all hosts. Without `WAITLIST_ORIGIN`, the Worker rejects signup,
 email confirmation and unsubscribe requests. Without `TURNSTILE_HOSTNAMES`, signup cannot
@@ -190,10 +231,10 @@ require Turnstile.
 
 ## Remaining staging work
 
-- **Mail:** verify sending on `sdr.staleco.com`, controlled recipients and inbound delivery to
+- **Mail:** verify controlled delivery from `sdr.staleco.com` and inbound handling at
   `support@sdr.staleco.com` and `hello@sdr.staleco.com`. Keep the synthetic recipient
   restriction until a controlled mail test is ready.
-- **Workers:** configure the same-origin `/waitlist/*` route, rate limiter and scheduled
-  maintenance. Verify the private Admin binding, Clerk sessions and Admin Access separately.
+- **Workers:** verify scheduled cleanup with dispatch off, the private Admin binding,
+  Clerk sessions and Admin Access separately.
   Follow [staging provisioning](deployment.md#provision-and-verify-staging) and the
   [activation checks](deployment.md#public-activation-prerequisites) before accepting signups.

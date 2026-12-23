@@ -80,8 +80,16 @@ nor confirming waitlist membership proves that an SDR account was provisioned.
 
 ## Waitlist intake
 
-The [marketing client](../../apps/marketing/src/lib/waitlist.ts) submits to the
-[signup handler](../../apps/email/src/waitlist/app.ts) without cookies or Clerk authentication.
+The [marketing client](../../apps/marketing/src/lib/waitlist.ts) calls the
+[waitlist handlers](../../apps/email/src/waitlist/app.ts) with same-origin POSTs without
+Clerk. Local and production requests omit cookies. Only the staging build on
+`https://staging.sdr.staleco.com` sends same-origin credentials for signup, verification
+and removal, after the [origin check](../../apps/marketing/src/lib/waitlist-origin.ts).
+[Cloudflare Access](../setup/deployment-cloudflare.md#protect-staging-with-cloudflare-access)
+enforces account membership at the edge when configured. The client never reads the session
+cookie or follows redirects on POST. Vite bundles the link pages' artwork outside the
+`/waitlist/*` API route.
+
 The [local Node adapter](../setup/deployment.md#local-waitlist-intake) injects SQLite, an
 in-memory limiter and an HTTP loopback policy for `http://localhost:5173` or `http://127.0.0.1:5173`.
 The [Worker entry point](../../apps/email/src/index.ts) injects D1, the rate limit binding

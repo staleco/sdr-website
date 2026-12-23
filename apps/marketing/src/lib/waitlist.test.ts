@@ -3,6 +3,7 @@ import { waitlistSiteKey } from "./turnstile";
 import { removeFromWaitlist, requestVerification, verifyEmail } from "./waitlist";
 
 const origin = "https://sdr.example";
+const staging = "https://staging.sdr.staleco.com";
 const siteKey = "synthetic-public-key";
 const receive = vi.fn<typeof fetch>();
 const token = "ab".repeat(32);
@@ -24,19 +25,54 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-it("submits only to the current approved production origin", async () => {
-  receive.mockResolvedValueOnce(Response.json({ data: { accepted: true } }));
-  expect(waitlistSiteKey()).toBe(siteKey);
+it.each([
+  ["staging", staging, "same-origin"],
+  ["staging", "https://sdr.staleco.com", "omit"],
+  ["production", staging, "omit"],
+  ["production", origin, "omit"],
+  ["development", "http://localhost:5173", "omit"],
+])("%s on %s uses credentials %s for all waitlist actions", async (mode, page, credentials) => {
+  vi.stubEnv("MODE", mode);
+  vi.stubEnv("DEV", mode === "development");
+  vi.stubEnv("VITE_WAITLIST_ORIGIN", page);
+  if (mode === "development") vi.stubEnv("VITE_TURNSTILE_SITE_KEY", undefined);
+  vi.stubGlobal("location", new URL(page));
+  if (mode !== "development") expect(waitlistSiteKey()).toBe(siteKey);
+  receive
+    .mockResolvedValueOnce(Response.json({ data: { accepted: true } }))
+    .mockResolvedValueOnce(Response.json({ data: { status: "joined" } }))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }));
+
   expect(await signup()).toBe("submitted");
-  expect(receive).toHaveBeenCalledWith(
-    "/waitlist/signup",
-    expect.objectContaining({
-      method: "POST",
-      mode: "same-origin",
-      credentials: "omit",
-      redirect: "error",
-    }),
-  );
+  expect(await verifyEmail(token, signal)).toBe("joined");
+  expect(await removeFromWaitlist(token, signal)).toBe(true);
+  for (const path of ["/waitlist/signup", "/waitlist/verify", "/waitlist/unsubscribe"]) {
+    expect(receive).toHaveBeenCalledWith(
+      path,
+      expect.objectContaining({
+        method: "POST",
+        mode: "same-origin",
+        credentials,
+        redirect: "error",
+      }),
+    );
+  }
+});
+
+it("does not follow login redirects or replay private actions after Access expires", async () => {
+  vi.stubEnv("MODE", "staging");
+  vi.stubEnv("VITE_WAITLIST_ORIGIN", staging);
+  vi.stubGlobal("location", new URL(staging));
+  // A redirect with redirect: "error" rejects fetch. A login page can also return HTTP 200.
+  receive
+    .mockRejectedValueOnce(new TypeError("Redirect blocked"))
+    .mockResolvedValueOnce(new Response("Sign in", { headers: { "Content-Type": "text/html" } }))
+    .mockResolvedValueOnce(new Response(null, { status: 403 }));
+
+  expect(await signup()).toBe("unavailable");
+  expect(await verifyEmail(token, signal)).toBe("error");
+  expect(await removeFromWaitlist(token, signal)).toBe(false);
+  expect(receive).toHaveBeenCalledTimes(3);
 });
 
 it("allows private link actions without a widget or enabled signup", async () => {
@@ -56,6 +92,7 @@ it("allows private link actions without a widget or enabled signup", async () =>
 });
 
 it.each([
+  [staging, origin],
   [origin, undefined],
   [origin, `${origin}/`],
   [origin, `${origin}:443`],
@@ -67,6 +104,7 @@ it.each([
   ["https://dev.localhost", "https://dev.localhost"],
   ["https://127.0.0.1", "https://127.0.0.1"],
 ])("keeps credentials and signup data off unapproved hosts (case %#)", async (page, configured) => {
+  vi.stubEnv("MODE", "staging");
   vi.stubGlobal("location", new URL(page));
   vi.stubEnv("VITE_WAITLIST_ORIGIN", configured);
   expect(waitlistSiteKey()).toBeUndefined();

@@ -14,11 +14,11 @@ and `staging`. The old `DEPLOYMENT_TARGET` repository variable is ignored.
 | --- | --- | --- | --- |
 | `marketing` | `staging` | `sdr-marketing-staging` | Live at `https://staging.sdr.staleco.com` |
 | `marketing` | `production` | `sdr-marketing` | Deployable without a public hostname; signup and analytics disabled |
-| `email` | `staging` | `sdr-email-staging` | D1 migrated; complete [Worker setup](deployment-cloudflare.md#waitlist-runtime-settings) before publishing |
+| `email` | `staging` | `sdr-email-staging` | Live on `/waitlist/*` with migrated D1, intake and dispatch paused |
 | `email` | `production` | `sdr-email` | Blocked while the D1 ID is a placeholder; provision a separate database, migrations and Worker settings first |
 
-Deploying a Worker does not launch a production domain, configure a new waitlist route or
-migrate D1. Email deployments include scheduled waitlist maintenance, even with signup paused.
+Deploying a Worker does not launch a production domain, configure Access or a new waitlist
+route, or migrate D1. Email deployments include scheduled maintenance, even with signup paused.
 
 ## Repository settings
 
@@ -61,7 +61,8 @@ them. Changing a repository variable does not update a deployed bundle; run a ne
 3. Confirm **Run workflow** to publish. Open the run and check the job summary for the
    commit SHA, Worker name, target and publish result. A skipped publish is not a deployment.
 4. Check the deployed version on the selected Worker. For staging Marketing, also
-   [check the HTTPS site](deployment-cloudflare.md#verify-the-marketing-deployment).
+   [check the HTTPS site](deployment-cloudflare.md#verify-the-marketing-deployment) and
+   [verify Access](deployment-cloudflare.md#protect-staging-with-cloudflare-access).
    For Email, confirm its dashboard settings, waitlist D1 binding, sender restrictions and Cron Trigger.
 
 ## What runs
@@ -72,7 +73,9 @@ them. Changing a repository variable does not update a deployed bundle; run a ne
    Install with `pnpm install --frozen-lockfile`.
 3. [Validate the selection](../../apps/email/scripts/deployment.ts) against Wrangler,
    run [Worker isolation tests](../../apps/email/scripts/environments.test.ts) and
-   typecheck and build only the selected application. Check staging Marketing's exact origin.
+   typecheck and build only the selected application. Staging Marketing uses Vite
+   `--mode staging` and checks the exact origin. Both are needed for the browser to send
+   its Access session on waitlist requests. No Access credentials belong in the build.
 4. Run the Email workspace's installed Wrangler in the selected app directory. Staging
    uses `--env staging`; production explicitly selects the top-level config with `--env ""`.
    Marketing publishes `dist`; Email bundles its Worker entrypoint.
