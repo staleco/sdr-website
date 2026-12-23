@@ -32,9 +32,12 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [x] [Production controls](setup/deployment.md#waitlist-operating-controls) for exact HTTPS origins, public intake, scheduled mail and cleanup during pauses
 - [x] [Staging configuration](setup/deployment.md#waitlist-staging) with separate Worker targets, database and rate-limit settings, sender restrictions and offline checks
 - [x] [Staging signup](setup/waitlist-readiness.md#staging-after-the-siteverify-fix) passed Siteverify, wrote a pending D1 request and delivered the verification email. The tester confirmed membership on the site.
-- [x] [Staging lifecycle](setup/waitlist-readiness.md#follow-one-address-through-the-lifecycle): welcome receipt, already-confirmed feedback, unsubscribe, re-registration and the verification loader
-- [ ] Complete [staging acceptance](setup/waitlist-readiness.md#controlled-staging-test): private links through fresh Access login, duplicate prevention, removal retries, resends, expiry and cleanup
-- [ ] Complete [production prerequisites](setup/waitlist-readiness.md#production-activation): separate D1 and credentials, routing, delivery, monitored support, legal review, recovery and launch configuration
+- [x] [Tester-reported lifecycle](setup/waitlist-readiness.md#staging-after-the-siteverify-fix): welcome receipt, already-confirmed feedback, unsubscribe, re-registration and the verification loader
+- [x] [Paused staging](setup/waitlist-readiness.md#baseline-and-paused-staging-a1-and-a21): anonymous Access challenges, synthetic private links through fresh login, empty queues and scheduled maintenance
+- [x] [Marketing accessibility](setup/waitlist-readiness.md#browser-and-accessibility-checks-a3): skip link, private-page titles, footer motion controls, neutral waitlist wording and unavailable feedback
+- [x] Offline checks for [resend and abuse controls](setup/waitlist-readiness.md#resend-limits-and-abuse-prevention-a23) and [retention and delivery recovery](setup/waitlist-readiness.md#exercise-failure-and-recovery)
+- [ ] Complete [staging acceptance](setup/waitlist-readiness.md#controlled-staging-test), including the [deferred lifecycle retest](setup/waitlist-readiness.md#follow-one-address-through-the-lifecycle) with browser, D1, queue and inbox evidence
+- [ ] **Public intake blocked:** meet the [production launch criteria](setup/waitlist-readiness.md#production-activation) and verify the authorized production lifecycle
 - [ ] Public capabilities & documentation handoff links (`Docs ↗`, `Sign In` via `VITE_ACCOUNTS_URL`)
 
 ## `v0.2` — Auth, Dashboard Gating & Admin (`apps/accounts`, `apps/dashboard`, `apps/admin`)
@@ -42,13 +45,15 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [x] Dedicated static Clerk Auth SPA (`apps/accounts`) with origin-allowlisted post-login redirects
 - [x] Thin Web-standard Hono BFF Workers (`apps/dashboard` `GET /api/health` & `/api/me`; `apps/admin` `GET /api/health` & `/api/admin/me`)
 - [x] Clerk sign-in, sign-up, and signed-in account menu in `apps/accounts`
-- [ ] TanStack Router `beforeLoad` auth guards in `apps/dashboard`
+- [x] [Dashboard root guard](../apps/dashboard/src/routes/__root.tsx) checks the Clerk session before loading protected routes
 - [ ] `GET /api/me` integration with `SDR_API` over Cloudflare Service Binding (`userId`, `status`, `tier`, `limits`)
 - [ ] Fail-closed non-active account gates in `apps/dashboard` (`waitlisted`, `inactive`, `suspended`)
-- [ ] Settings route (`/settings`) in `apps/dashboard`: Clerk profile, email/OAuth/MFA, active sessions, Light/Dark theme preference, account deletion
+- [x] [Dashboard Settings and Accounts identity management](architecture/overview.md#settings-and-identity-management) screens
+- [ ] Verify live identity changes, reverification and OAuth returns; connect SDR account deletion after the backend contract is available
 - [x] [Admin waitlist management](architecture/overview.md#waitlist-administration) with server-side authorization, optional invitations, double opt-in and removal
 - [x] [Manual staging workflow](setup/deployment-github.md#deployment-choices) for Accounts, Dashboard and Admin with origin checks and generated Worker validation for both BFFs
-- [ ] Validate [staging authentication](setup/waitlist-readiness.md#staging-authentication) with the Dashboard fallback, Clerk sessions, Admin Access and the environment-matched `WAITLIST_ADMIN` binding
+- [ ] Agree on the [shared authentication contract](roadmap.md#shared-authentication-migration) with `staleco/auth`. SDR-specific Clerk DNS activation and authentication Worker provisioning are paused.
+- [ ] Validate [staging authentication](setup/waitlist-readiness.md#staging-authentication) with the Dashboard fallback, Clerk sessions, Admin Access and the environment-matched `WAITLIST_ADMIN` binding before retiring `apps/accounts`
 - [ ] Verify Cloudflare Access and private waitlist binding in production; implement account status controls separately
 
 ## `v0.3` — SDR API Keys & Usage Telemetry (`apps/dashboard`, Proposed in [ADR-0006](decisions/0006-accounts-dashboard-scope-and-modules.md))
@@ -68,7 +73,7 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 
 - [ ] End-to-end tests covering auth guards, waitlist gating, key creation/reveal/revocation, and usage views
 - [ ] Security header audit, CSP review, and BFF fail-closed verification
-- [ ] Production custom domains (`apps/marketing`, `apps/accounts`, `apps/dashboard`, `apps/admin`), Clerk production keys, Cloudflare Access on `admin.*`, and `SDR_API` Service Binding verification per [Deployment Guide](setup/deployment.md)
+- [ ] Production Marketing, Dashboard and Admin domains, the agreed authentication host, Clerk production keys, Cloudflare Access on `admin.*`, and `SDR_API` Service Binding verification per [Deployment Guide](setup/deployment.md)
 
 ## `Post-v1` — Explicitly Deferred (Future ADRs Required)
 

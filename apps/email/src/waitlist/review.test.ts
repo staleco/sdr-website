@@ -12,11 +12,12 @@ const query: Query = async (sql, ...args) => db.prepare(sql).all(...args);
 const actor = "user_admin";
 const email = "reader@example.test";
 const invite = { actor, action: "invite", email };
+const auditRetention = 30 * 86_400_000;
 const signal = new AbortController().signal;
 const send = vi.fn<SendMessage>();
 const drain = (now: number) =>
   processMail(query, { origin: "https://sdr.example", send }, () => now);
-const events = () => db.prepare("SELECT * FROM waitlist_admin_events").all();
+const events = () => db.prepare("SELECT * FROM waitlist_admin_events ORDER BY occurred_at").all();
 
 async function list(options: Partial<WaitlistSearch> = {}) {
   const filter = { status: "all", invitation: "all", search: "", after: 0, ...options };
@@ -120,9 +121,35 @@ it("cancels pending work and never removes a re-registration with a stale id", a
   await requestVerification(query, email, 3);
   expect(await reviewWaitlist(query, remove, 4)).toBe("conflict");
   expect((await list()).entries).toHaveLength(1);
-  await cleanVerification(query, 30 * 86400000 + 1);
+  await cleanVerification(query, auditRetention + 1);
   expect(events()).toEqual([]);
   expect((await list()).entries).toEqual([]);
+});
+
+it("retains each successful admin action until exactly 30 days after that action", async () => {
+  expect(await reviewWaitlist(query, invite, 0)).toBe("ok");
+  expect(await reviewWaitlist(query, { actor, action: "remove", id: 1 }, 1)).toBe("ok");
+
+  await cleanVerification(query, auditRetention - 1);
+  expect(events()).toHaveLength(2);
+  await cleanVerification(query, auditRetention);
+  expect(events()).toMatchObject([{ action: "remove", occurred_at: 1 }]);
+  await cleanVerification(query, auditRetention + 1);
+  expect(events()).toEqual([]);
+});
+
+it("drains overdue audit records in batches without deleting a newer action", async () => {
+  const insert = db.prepare(`INSERT INTO waitlist_admin_events (actor, action, target, occurred_at)
+    VALUES (?, 'remove', ?, ?)`);
+  for (let n = 0; n < 102; n++) insert.run(`user_test_${n}`, n + 1, n);
+
+  const now = auditRetention + 100;
+  await cleanVerification(query, now);
+  expect(events()).toMatchObject([{ occurred_at: 100 }, { occurred_at: 101 }]);
+  for (let run = 0; run < 2; run++) {
+    await cleanVerification(query, now);
+    expect(events()).toMatchObject([{ occurred_at: 101 }]);
+  }
 });
 
 it("paginates mixed entries and filters by literal email, membership and invitation", async () => {

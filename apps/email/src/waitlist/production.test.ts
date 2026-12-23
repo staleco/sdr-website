@@ -4,6 +4,7 @@ import { canSend, handlePublicRequest, runMaintenance } from "./production";
 import type { Query } from "./registrations";
 import { reviewWaitlist } from "./review";
 import { requestVerification } from "./verification";
+import { claimVerification, finishVerification } from "./verification-outbox";
 
 const origin = "https://sdr.example";
 const email = "reader@example.test";
@@ -169,6 +170,45 @@ it("continues retention during a dispatch pause and reports a broken mail bindin
     attempts: 0,
   });
   expect(send).not.toHaveBeenCalled();
+});
+
+it("resumes abandoned verification work once and skips links that expired while paused", async () => {
+  const day = 86_400_000;
+  const claimedAt = day - 120_000;
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(claimedAt);
+  await requestVerification(query, "expired@example.test", 0);
+  await requestVerification(query, email, claimedAt);
+  const expiring = await claimVerification(query, Date.now);
+  const recoverable = await claimVerification(query, Date.now);
+  if (!expiring || !recoverable) throw new Error("Missing verification claims");
+
+  const dispatchOnly = { ...settings, WAITLIST_INTAKE: "false" };
+  vi.setSystemTime(day);
+  await runMaintenance({ ...dispatchOnly, WAITLIST_DISPATCH: "false" }, query);
+  expect(send).not.toHaveBeenCalled();
+  const states = db.prepare(
+    "SELECT delivery, attempts, expires_at FROM waitlist_requests ORDER BY expires_at",
+  );
+  expect(states.all()).toEqual([
+    { delivery: "sending", attempts: 1, expires_at: day },
+    { delivery: "sending", attempts: 1, expires_at: claimedAt + day },
+  ]);
+
+  await runMaintenance(dispatchOnly, query);
+  await finishVerification(query, recoverable, "retry", day + 1);
+  vi.setSystemTime(day + 120_000);
+  await runMaintenance(dispatchOnly, query);
+  expect(send).toHaveBeenCalledOnce();
+  expect(states.all()).toEqual([
+    { delivery: "failed", attempts: 1, expires_at: day },
+    { delivery: "sent", attempts: 2, expires_at: claimedAt + day },
+  ]);
+  const verify = (body: object) => handlePublicRequest(post("verify", body), dispatchOnly, query);
+  const stale = await verify({ token: recoverable.token });
+  expect(await stale.json()).toEqual({ data: { status: "invalid" } });
+  const current = await verify(credential(0, "verify"));
+  expect(await current.json()).toEqual({ data: { status: "joined" } });
 });
 
 it("allows admin search and removal but prevents mail requests while dispatch is paused", async () => {

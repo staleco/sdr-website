@@ -28,6 +28,12 @@ function message(index = 0) {
   return { mail, token };
 }
 
+function removalToken() {
+  const token = send.mock.calls[1]?.[0].text.match(/unsubscribe#([a-f0-9]{64})/)?.[1];
+  if (!token) throw new Error("Missing unsubscribe link");
+  return token;
+}
+
 beforeEach(async () => {
   db = openDatabase(":memory:");
   send.mockReset().mockResolvedValue(undefined);
@@ -146,8 +152,7 @@ describe("membership", () => {
     const { token } = message();
     await confirm(token, 1);
     await drain(2);
-    const leave = send.mock.calls[1]?.[0].text.match(/unsubscribe#([a-f0-9]{64})/)?.[1];
-    if (!leave) throw new Error("Missing unsubscribe link");
+    const leave = removalToken();
     await unsubscribe(query, { token }, signal);
     expect(members()).toHaveLength(1);
     await unsubscribe(query, { token: leave }, signal);
@@ -199,6 +204,51 @@ describe("resends and retention", () => {
     expect(pending()).toBeUndefined();
     expect(resends()).toEqual([]);
     expect(await confirm(message().token, 7 * day + 60_001)).toBe("invalid");
+  });
+
+  it("expires only the replay marker, preserving membership and the removal link", async () => {
+    await drain(0);
+    const { token } = message();
+    expect(await confirm(token, 1)).toBe("joined");
+    await drain(2);
+    const leave = removalToken();
+
+    await cleanVerification(query, day - 1);
+    expect(await confirm(token, day - 1)).toBe("already_confirmed");
+    await cleanVerification(query, day);
+    expect(await confirm(token, day)).toBe("invalid");
+    expect(db.prepare("SELECT count(*) AS n FROM waitlist_verified").get()?.n).toBe(0);
+    expect(members()).toMatchObject([{ confirmation: "sent" }]);
+    await unsubscribe(query, { token: leave }, signal);
+    expect(members()).toEqual([]);
+  });
+
+  it("cleans up to 100 pending requests and 100 replay markers independently per run", async () => {
+    // The fixture already has one pending request at time zero.
+    for (let n = 0; n < 102; n++) {
+      if (n > 0) await requestVerification(query, `pending${n}@example.test`, n);
+      const member = `member${n}@example.test`;
+      await query("INSERT INTO waitlist (email) VALUES (?)", member);
+      await query(
+        "INSERT INTO waitlist_verified (email, digest, expires_at) VALUES (?, ?, ?)",
+        member,
+        n.toString(16).padStart(64, "0"),
+        7 * day + n,
+      );
+    }
+    const now = 7 * day + 100;
+    const requests = db.prepare("SELECT requested_at FROM waitlist_requests ORDER BY requested_at");
+    const markers = db.prepare("SELECT expires_at FROM waitlist_verified ORDER BY expires_at");
+    await cleanVerification(query, now);
+    expect(requests.all()).toEqual([{ requested_at: 100 }, { requested_at: 101 }]);
+    expect(markers.all()).toEqual([{ expires_at: now }, { expires_at: now + 1 }]);
+
+    for (let run = 0; run < 2; run++) {
+      await cleanVerification(query, now);
+      expect(requests.all()).toEqual([{ requested_at: 101 }]);
+      expect(markers.all()).toEqual([{ expires_at: now + 1 }]);
+      expect(members()).toHaveLength(102);
+    }
   });
 
   it("treats a stale request as new and cancels work on trusted removal and closure", async () => {

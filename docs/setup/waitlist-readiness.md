@@ -1,9 +1,9 @@
 # Waitlist staging and production readiness
 
-**Evidence snapshot: 2026-12-23.** Staging intake and dispatch were paused after the
-[baseline checks](#baseline-and-paused-staging-a1-and-a21). The [controlled lifecycle
-retest](#follow-one-address-through-the-lifecycle) is deferred. Resend and abuse controls
-passed [offline checks](#resend-limits-and-abuse-prevention-a23). **Production intake is not ready.**
+**A5 decision, 2026-12-23: NO-GO for public intake.** The last [staging check](#baseline-and-paused-staging-a1-and-a21)
+found diagnostics, intake and dispatch off. Keep them off until separately authorized.
+The [production gates](#production-activation) remain open: live acceptance is incomplete,
+Email has a placeholder database ID and the Marketing workflow disables signup.
 
 Use this checklist with the [system record](../systems/0002-waitlist-and-transactional-email.md),
 [deployment guide](deployment.md#waitlist-staging) and [troubleshooting guide](waitlist-troubleshooting.md).
@@ -82,23 +82,41 @@ At revision `3314827`, 135 focused offline tests passed (91 Email, 44 Marketing)
 
 ## Controlled staging test
 
-The unchecked steps are **implemented but unverified** on staging. Use only authorized testers and inboxes they control.
-Access restricts who can submit, not who can receive mail. Stop on unexpected queue
-contents, exposed routes, lost fragments or sensitive data in telemetry.
+Use this table to resume at the first missing check. Record results in the linked lists.
+Offline results do not establish deployed behavior.
+
+| Stage | Evidence still needed |
+| --- | --- |
+| [A1 and A2.1 — paused staging](#before-a-new-send) | Verify the latest Marketing changes, non-member denial, expired Access sessions and no POST on link open. |
+| [A2.2 — deferred lifecycle retest](#follow-one-address-through-the-lifecycle) | Compare browser responses, D1 counts, queue changes and inbox delivery for each step, including duplicate and stale links. |
+| [A2.3 — abuse prevention](#resend-limits-and-abuse-prevention-a23) | Exercise concurrent replacements, rolling limits, real Turnstile replay and the deployed limiter. |
+| [A3 — accessibility](#browser-and-accessibility-checks-a3) | Check keyboard and screen reader behavior, both themes, responsive layouts and real mail clients. |
+| [A4 — recovery](#exercise-failure-and-recovery) | Verify D1 expiry and cleanup, retry behavior, pause and rollback. Return staging to its paused state. |
+
+Use only authorized testers and inboxes they control. Access restricts who can submit,
+not who can receive mail. Stop on unexpected queue contents, exposed routes, lost
+fragments or sensitive data in telemetry.
 
 ### Before a new send
 
 - [ ] Confirm the [GitHub Environment](deployment-github.md#environment-settings) and
   review duplicate repository or organization settings. Match the default-branch run
   to the active Email version using the [deployment checks](deployment-github.md#run-a-deployment).
-- [ ] Check the actual intake, dispatch, diagnostics and Marketing build settings.
-  For a fresh rehearsal, [pause intake and dispatch](deployment.md#pause-recovery-and-rollback)
-  first. Keep optional analytics off. Check scheduled cleanup runs while dispatch is off.
+- [ ] Confirm that diagnostics, intake, dispatch and optional analytics are off.
+  If the deployment differs from the [paused baseline](#baseline-and-paused-staging-a1-and-a21),
+  resolve the discrepancy before testing. Check scheduled cleanup runs while dispatch is off.
 - [ ] Follow the [Access and private-link checks](deployment-cloudflare.md#check-access-and-private-links).
   Check non-member denial and expired sessions. With synthetic fragments, verify in the
   browser network panel that opening either page sends no waitlist POST before a click.
+- [ ] **While paused**, verify the active Marketing build includes `b2b0fa1` and `7f8bb04`.
+  Check the neutral waitlist wording and [accessibility changes](#browser-and-accessibility-checks-a3).
+  A valid submission should show “Waitlist signup is temporarily unavailable. Please check
+  back later.” The address stays valid and editable. With build intake off, expect no
+  signup POST. If an older enabled build reaches the paused Worker, expect `503` without
+  the diagnostic header.
 - [ ] Verify link destinations and [review both queues](deployment-cloudflare.md#staging-email-delivery).
-  Once authorized, enable `WAITLIST_DISPATCH`, then `WAITLIST_INTAKE`, then set
+- [ ] Only after authorization for a controlled send and deployment, enable
+  `WAITLIST_DISPATCH`, then `WAITLIST_INTAKE`, then set
   `VITE_WAITLIST_INTAKE=true` and deploy Marketing → staging. Keep
   `VITE_WAITLIST_ANALYTICS=false`. Check the active build after deployment.
 
@@ -108,10 +126,6 @@ contents, exposed routes, lost fragments or sensitive data in telemetry.
 also covered the verification loader on re-registration. The checklist below is for a fresh
 run with browser responses, aggregate D1 counts and both queues checked at each step.
 
-- [ ] **While paused**, verify the Marketing build includes `b2b0fa1`. A valid submission
-  should show “Waitlist signup is temporarily unavailable. Please check back later.”
-  The address stays valid and editable. For a Worker `503`, check that the diagnostic
-  header is absent.
 - [ ] Complete [pre-send checks](#before-a-new-send), record baseline counts and submit
   one controlled address. Expect `200` with `accepted: true`, one pending request and
   no new member.
@@ -161,7 +175,7 @@ and [Turnstile tests](../../apps/email/src/waitlist/turnstile.test.ts) used simu
   (33 Marketing, six shared components and five Email). The [template tests](../../apps/email/src/email/templates/waitlist/layout.test.ts)
   checked both message formats and embedded artwork. The [sender test](../../apps/email/src/email/delivery/send.test.ts)
   checked the sender and excluded `Reply-To` with a simulated provider.
-- [x] **A3.1 local changes on `b2b0fa1`, 2026-12-23:** 34 Marketing and eight
+- [x] **A3.1 local checks, 2026-12-23, changes committed as `7f8bb04`:** 34 Marketing and eight
   shared-component tests passed. The [verification tests](../../apps/marketing/src/routes/verify.test.tsx)
   checked that skipping navigation focuses the main content and leaves confirmation
   available without submitting. [Footer tests](../../packages/components/src/marketing/marketing.test.tsx)
@@ -188,10 +202,29 @@ and [Turnstile tests](../../apps/email/src/waitlist/turnstile.test.ts) used simu
 
 ### Exercise failure and recovery
 
-- [ ] Test just before and exactly at the 24-hour deadline, concurrent confirmation,
-  delayed mail, retries and abandoned claims. A verification retry must rotate the link
-  without extending expiry or using a resend. Verify seven-day pending cleanup, expired
-  replay-marker removal and 30-day admin audit cleanup with controlled fixtures.
+**A4 — Offline evidence, 2026-12-23.** With the local test changes based on `7f8bb04`,
+43 focused Email tests passed using in-memory SQLite and simulated providers.
+
+- [x] [Retention tests](../../apps/email/src/waitlist/verification.test.ts) and
+  [admin tests](../../apps/email/src/waitlist/review.test.ts) checked the seven-day request
+  and 30-day audit cutoffs. For each category, including expired replay markers, cleanup
+  removed 100 of 101 eligible rows, then the last one. Repeating cleanup preserved newer rows.
+- [x] At the 24-hour deadline, the used verification link stopped reporting
+  `already_confirmed`. Removing its replay marker preserved membership and the working
+  unsubscribe link.
+- [x] [Worker tests](../../apps/email/src/waitlist/production.test.ts) simulated two abandoned
+  claims. Resuming dispatch with intake paused skipped the expired request and sent one
+  replacement for the other. The deadline held, the old link failed and a late retry
+  acknowledgement caused no extra send. [Welcome tests](../../apps/email/src/waitlist/mail.test.ts)
+  covered stalled delivery and stale acknowledgements after re-registration.
+
+**Pending on staging after separate authorization:**
+
+- [ ] With controlled fixtures, check confirmation just before and at the 24-hour deadline,
+  concurrent confirmation, delayed delivery, retries and abandoned claims. Check that
+  retries rotate verification links without extending expiry or using a resend.
+- [ ] Check scheduled D1 cleanup of seven-day pending requests, expired replay markers and
+  30-day audit records while dispatch is paused. Compare aggregate counts across runs.
 - [ ] Rehearse [pause, recovery and rollback](deployment.md#pause-recovery-and-rollback).
   Keep confirmation, unsubscribe and cleanup working. Check for in-flight mail, queued
   welcomes and replaced links before resuming.
@@ -202,12 +235,22 @@ and [Turnstile tests](../../apps/email/src/waitlist/turnstile.test.ts) used simu
 
 ### Staging authentication
 
+**Paused pending the [shared authentication plan](../roadmap.md#shared-authentication-migration).**
+The production instance of the `SDR Staging` Clerk application was created for
+`staging.sdr.staleco.com`. DNS, TLS, OAuth and cross-product session handoff still
+need verification. Hold SDR-specific Clerk
+DNS activation and provisioning of Accounts, Dashboard and Admin. The existing setup
+guides describe the current SDR-specific configuration.
+
 - [x] Add [staging-only workflow selections](deployment-github.md#deployment-choices)
   for Accounts, Dashboard and Admin.
-- [ ] Prepare the [staging sign-in settings](deployment-github.md#staging-sign-in-settings),
-  verify control of the Dashboard fallback and configure a shared staging Clerk instance.
+- [ ] Resolve the hosted Account Portal conflict with the Accounts SPA. Confirm staging
+  cookie isolation, approved origins, OAuth callbacks and the controlled Dashboard fallback.
+  Reconcile the [staging sign-in settings](deployment-github.md#staging-sign-in-settings)
+  and [build checks](../../apps/email/scripts/deployment.ts) with the approved contract.
   [Configure both BFFs and protect Admin before routing](deployment-cloudflare.md#stage-authentication).
-- [ ] Publish Dashboard and Accounts separately. [Check fallback and deep-link sign-in](deployment-cloudflare.md#verify-the-dashboard-fallback),
+- [ ] Once authorized, verify the Dashboard and sign-in deployments separately.
+  [Check fallback and deep-link sign-in](deployment-cloudflare.md#verify-the-dashboard-fallback),
   including disallowed redirects, `/api/me` denial and success, and session changes.
   Verify Dashboard has no D1 or Service Bindings.
 - [ ] Publish Admin and verify the [sign-in round trip](deployment-cloudflare.md#verify-the-admin-handoff)
@@ -223,22 +266,51 @@ and [Turnstile tests](../../apps/email/src/waitlist/turnstile.test.ts) used simu
 
 ### Production activation
 
-- [ ] Provision `sdr-production` credentials, a separate `sdr-waitlist` D1 database
-  and migrations. Replace the guarded placeholder ID after review. Check namespace
-  `10010`, production origin, widget, encrypted secret, sender, routes and schedule.
-  Preserve the existing wildcard DNS and apex Google MX records.
-- [ ] Review provider quotas, suppression, tracking, retention, backups and restoration.
+**Go only when every pre-launch item below has evidence for the reviewed release and
+launch approval is explicit.** Missing or failed checks mean no-go. Public signup needs
+no account, invitation or admin approval. The [deployment prerequisites](deployment.md#public-activation-prerequisites)
+still require evidence for invitation delivery and the private admin binding.
+
+- [ ] Complete the [controlled staging checks](#controlled-staging-test), including the
+  deferred lifecycle run, and [verify admin authorization and invitations](#staging-authentication).
+  Confirm that opening either email link alone cannot change membership.
+- [ ] Confirm separate [GitHub Environment credentials](deployment-github.md#environment-settings)
+  for `sdr-production` and [check for repository or organization fallbacks](deployment-github.md#migrate-repository-settings).
+  Publish only through manual GitHub Actions from the repository's current default branch.
+- [ ] Provision a separate `sdr-waitlist` database and apply migrations `0001`–`0004`.
+  Replace the [guarded placeholder ID](../../apps/email/wrangler.jsonc) after review.
+  Verify schema integrity, namespace `10010`, exact production origin, Turnstile widget,
+  encrypted secret, sender-only binding and one-minute schedule. Check that deployment
+  preserved [Cloudflare-managed settings](deployment.md#where-to-change-waitlist-settings).
+- [ ] Recheck the last known `sdr-docs` assignment of `sdr.staleco.com` and approve a
+  hostname handoff and rollback target before changing routes. Preserve wildcard DNS and
+  apex Google MX records. With intake off, verify HTTPS, `/verify` and `/unsubscribe` on
+  Marketing, `/waitlist/*` on production Email, and no public admin or preview routes.
+- [ ] Verify external delivery eligibility, sending DNS, quotas and suppression handling.
+  Keep tracking off and confirm links survive delivery intact. Review retention, backups and restoration.
   Reapply removals and invalidate consumed or replaced credentials before resuming after a restore.
   Confirm aggregate monitoring for queue age, failures and overdue cleanup.
 - [ ] Verify monitored inbound handling at `support@sdr.staleco.com` for technical,
   verification and removal help, and `hello@sdr.staleco.com` for general enquiries.
   Complete [legal publication checks](deployment.md#legal-publication) for the waitlist
   policies only. Check provider logs, redaction and data handling independently.
-- [ ] Obtain launch approval and review the production Marketing build inputs. The
-  current [workflow](../../.github/workflows/deploy.yml) fixes production intake and
-  analytics off and supplies no widget key. Changing staging variables cannot activate it.
-  Follow the [activation sequence](deployment.md#public-activation-prerequisites) and
-  verify one controlled production signup, confirmation and removal.
+- [ ] Review and merge a change to the [production Marketing build](../../.github/workflows/deploy.yml).
+  It currently fixes intake and analytics off and supplies no widget key. Verify the
+  production origin and public site key from `sdr-production`, keep analytics off and
+  prepare an intake-disabled build for rollback. Staging variables cannot activate production.
+- [ ] Record the approved revision, active Worker versions, queue baselines, monitoring
+  owner and rollback target. Obtain explicit authorization for activation and real mail.
+
+**After approval:**
+
+- [ ] Follow the [activation sequence](deployment.md#public-activation-prerequisites):
+  enable dispatch, then Worker intake, then publish the enabled Marketing build.
+- [ ] Verify one controlled production signup, confirmation, welcome and removal against
+  aggregate counts. Record the deployed revisions and observed results.
+
+If a check fails, [pause Worker intake first](deployment.md#pause-recovery-and-rollback),
+stop dispatch if needed and keep confirmation, unsubscribe and cleanup running. Reconcile
+in-flight mail and outstanding work before reopening.
 
 ## Deferred
 

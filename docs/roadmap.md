@@ -55,16 +55,19 @@
   [GitHub Environment](setup/deployment-github.md#environment-settings) after preflight.
 - Fixed a [Siteverify compatibility failure](setup/waitlist-troubleshooting.md#what-happened-on-2026-12-23)
   identified with staging diagnostics. [Post-deployment evidence](setup/waitlist-readiness.md#staging-after-the-siteverify-fix)
-  established a public signup write. The [staging tester](setup/waitlist-readiness.md#follow-one-address-through-the-lifecycle)
-  confirmed both emails, the verification loader, already-confirmed feedback,
-  unsubscribe and re-registration.
-- Added [staging-only deployment support for Accounts, Dashboard and Admin](setup/deployment-github.md#deployment-choices).
-  Next, configure the [staging sign-in destinations](setup/deployment-github.md#staging-sign-in-settings),
-  verify the [Dashboard fallback](setup/deployment-cloudflare.md#verify-the-dashboard-fallback),
-  protect Admin with Access and verify the [Clerk handoff and private binding](setup/waitlist-readiness.md#staging-authentication).
-- Check private links through fresh Access login, replay side effects, expiry, cleanup
-  and recovery before [production activation](setup/waitlist-readiness.md#production-activation). Connect verified
-  account completion to removal when activation is implemented. Joining does not provision an account.
+  established a public signup write. The tester confirmed both emails, the verification
+  loader, already-confirmed feedback, unsubscribe and re-registration.
+- [Paused staging](setup/waitlist-readiness.md#baseline-and-paused-staging-a1-and-a21)
+  after the baseline audit. Synthetic private links survived fresh Access login.
+  Diagnostics, intake and dispatch were off at the last check. Scheduled cleanup continued.
+- Added clearer unavailable feedback, neutral waitlist wording, keyboard navigation and
+  motion controls. Offline checks cover abuse prevention, accessibility, bounded retention
+  and queue recovery. The [staging checklist](setup/waitlist-readiness.md#controlled-staging-test)
+  tracks the deferred lifecycle retest and remaining browser, provider and D1 checks.
+- **Public intake remains blocked.** Complete [production acceptance](setup/waitlist-readiness.md#production-activation)
+  before opening signup. Public registration requires recipient confirmation, never an
+  account or invitation. Connect account completion to removal only after trusted SDR
+  provisioning exists.
 
 ## Phase 3 — Clerk Auth & Account Profile (In Progress)
 
@@ -78,6 +81,28 @@
   Active and restricted workspace examples use synthetic inputs only in tests.
 - Wire account provisioning in `apps/dashboard` and account status operations in `apps/admin`
   through the `SDR_API` Cloudflare Service Binding.
+
+### Shared authentication migration
+
+**Planned, pending agreement with `staleco/auth`.** The [current architecture](decisions/0007-split-accounts-dashboard-and-admin-apps.md)
+uses `apps/accounts`. The [staging workflow](setup/deployment-github.md#deployment-choices)
+supports Accounts, Dashboard and Admin, but [build validation](../apps/email/scripts/deployment.ts)
+requires SDR-specific origins. Pause Clerk DNS activation and authentication Worker
+provisioning while the shared contract is under review.
+
+1. **Agree on the contract.** `staleco/auth` will own the Stale Co. sign-in UI backed by
+   Clerk. `auth.staleco.com` and `clerk.staleco.com` are proposed production hosts.
+   Decide staging hostnames, cookie isolation from production, callbacks, allowed return
+   origins, session verification and sign-out behavior before changing any destinations.
+2. **Phase B — integrate and verify.** Adapt reusable Accounts behavior in the shared
+   project. Update SDR callers and deployment validation together. Verify Dashboard fallback,
+   deep links, session changes, [Admin Access and private RPC](setup/waitlist-readiness.md#staging-authentication).
+   A shared identity grants no product access. SDR owns membership, provisioning, roles,
+   billing, administration and product data. Marketing and public waitlist operations stay
+   independent of sign-in and the SDR API.
+3. **Phase C — retire Accounts.** Keep `apps/accounts` intact until the replacement,
+   existing return paths and rollback have been verified. Retire the SPA and its deployment
+   settings only after the migration is accepted.
 
 ## Phase 4 — SDR API Keys & Usage Telemetry (In Progress)
 
