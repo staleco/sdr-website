@@ -14,11 +14,13 @@ and `staging`. The old `DEPLOYMENT_TARGET` repository variable is ignored.
 | --- | --- | --- | --- |
 | `marketing` | `staging` | `sdr-marketing-staging` | Live at `https://staging.sdr.staleco.com` |
 | `marketing` | `production` | `sdr-marketing` | Requires `sdr-production`; no public hostname, signup or analytics |
-| `email` | `staging` | `sdr-email-staging` | Live on `/waitlist/*` with migrated D1, intake and dispatch paused |
+| `email` | `staging` | `sdr-email-staging` | Live on `/waitlist/*` with migrated D1; check the [runtime switches](deployment.md#waitlist-operating-controls) before publishing |
 | `email` | `production` | `sdr-email` | Blocked while the D1 ID is a placeholder; provision a separate database, migrations and Worker settings first |
 
 Deploying a Worker does not launch a production domain, configure Access or a new waitlist
 route, or migrate D1. Email deployments include scheduled maintenance, even with signup paused.
+Use the [configuration ownership table](deployment.md#where-to-change-waitlist-settings)
+to decide whether to publish Marketing, publish Email or deploy dashboard settings.
 
 ## Environment settings
 
@@ -77,16 +79,23 @@ See the [waitlist controls](deployment.md#waitlist-operating-controls) and
    [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) and the intended
    [Worker configuration](deployment.md#waitlist-staging). Local changes are not available
    to the runner. Confirm the token can deploy the selected Worker. For `email` → `staging`,
-   [check both pause switches](deployment-cloudflare.md#staging-email-delivery) before publishing
-   the sender-only binding. The workflow needs no GitHub variable or secret for recipients.
+   [check both pause switches and queues](deployment-cloudflare.md#staging-email-delivery)
+   before publishing. The workflow needs no GitHub variable or secret for recipients.
 2. With repository write access, open **Actions → Deploy to Cloudflare → Run workflow**.
    Select the repository's default branch, then choose the application and target.
 3. Confirm **Run workflow** to publish. Open the run and check the job summary for the
    commit SHA, Worker name, target and publish result. A skipped publish is not a deployment.
-4. Check the deployed version on the selected Worker. For staging Marketing, also
+4. Match the published version ID in Wrangler's output to the active deployment and
+   traffic allocation of that Worker. A subsequent dashboard update can create a new
+   version without changing the code. If the IDs differ, inspect the intervening changes
+   and verify the active behavior. For staging Marketing, also
    [check the HTTPS site](deployment-cloudflare.md#verify-the-marketing-deployment) and
    [verify Access](deployment-cloudflare.md#protect-staging-with-cloudflare-access).
    For Email, confirm its dashboard settings, waitlist D1 binding, sender restrictions and Cron Trigger.
+5. Record the target, SHA, Worker version and observed outcome in the
+   [readiness checklist](waitlist-readiness.md). A successful publish alone does not
+   demonstrate an accepted signup or inbox receipt. For coupled changes, follow the
+   [order of operations](deployment.md#order-of-operations).
 
 ## What runs
 
@@ -119,6 +128,7 @@ is not required.
 | Install, tests or build failed | Inspect the first failed step. Correct the lockfile, configuration or code in a reviewed revision before dispatching again. |
 | Missing credentials or Cloudflare authorization error | Check both secrets in the [selected environment](#environment-settings), the account ID and [token permissions](deployment-cloudflare.md#create-the-deployment-token). Never print the secrets. |
 | Staging Marketing rejects the origin | Check `VITE_WAITLIST_ORIGIN` in `sdr-staging` and remove conflicting repository or organization values. |
+| New Worker setting has no effect | Match the run SHA and active Worker code. Dashboard settings can create a version with old code. See [revision checks](waitlist-troubleshooting.md#check-the-deployed-revision). |
 | Publish failed or HTTPS is unavailable | Check the Worker version and domain assignment in Cloudflare before retrying. A partial deployment may already have created the Worker. |
 
 For a faulty live version, identify the last known good version of the **same Worker** and

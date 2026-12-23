@@ -52,12 +52,15 @@ public marketing site, Accounts, Dashboard, and Admin.
 | [Documentation index](docs/README.md) | Entry point for architecture, legal, systems, setup, and planning docs |
 | [What is a System Design Record?](docs/what-is-sdr.md) | Product definition and a worked design-choice example |
 | [Architecture overview](docs/architecture/overview.md) | Workspace boundaries and the BFF + Cloudflare Service Binding design |
+| [Waitlist and transactional email](docs/systems/0002-waitlist-and-transactional-email.md) | Double opt-in, admin actions, storage and delivery design |
 | [Architecture Decision Records](docs/decisions/README.md) | Durable rationale, alternatives, and consequences |
 | [BFF API reference](docs/architecture/bff-api.md) | Same-origin `/api/*` contracts, Clerk session rules, error envelopes |
 | [Design system](docs/architecture/design-system.md) | Figma-synced tokens, typography, brand assets, and React components |
 | [Deployment guide](docs/setup/deployment.md) | Cloudflare Workers Static Assets, Clerk env vars, bindings, rollbacks |
 | [Cloudflare deployment setup](docs/setup/deployment-cloudflare.md) | Staging domain, token permissions, D1 and verification |
 | [Deploy from GitHub Actions](docs/setup/deployment-github.md) | GitHub Environments, manual deployment and troubleshooting |
+| [Waitlist troubleshooting](docs/setup/waitlist-troubleshooting.md) | Trace a failed signup from browser challenge through inbox delivery |
+| [Waitlist readiness](docs/setup/waitlist-readiness.md) | Staging evidence, acceptance checklist and production prerequisites |
 | [Features matrix](docs/FEATURES.md) | Release-gated feature list across `v0.1`–`v1.0` |
 | [Roadmap](docs/roadmap.md) | Phased delivery across marketing, accounts, API keys, telemetry, hardening |
 

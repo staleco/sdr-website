@@ -44,6 +44,11 @@ Using `uvx --from commitizen cz` avoids collisions with any global Node `cz` bin
 
 ## Waitlist staging
 
+Use the [readiness checklist](waitlist-readiness.md) to track acceptance and the
+[troubleshooting guide](waitlist-troubleshooting.md) to isolate a failing step.
+[SDR-0002](../systems/0002-waitlist-and-transactional-email.md) explains the two queues,
+private links and admin operations.
+
 Use the `staging` environment in each workspace's `wrangler.jsonc`. Top-level configuration
 keeps the existing production names. The targets below are repository configuration; confirm
 the Cloudflare account, zone and deployed resources separately before publishing.
@@ -54,6 +59,39 @@ the Cloudflare account, zone and deployed resources separately before publishing
 | [`apps/marketing`](../../apps/marketing/wrangler.jsonc) | `sdr-marketing-staging` | `sdr-marketing` |
 | [`apps/accounts`](../../apps/accounts/wrangler.jsonc) | `sdr-accounts-staging` | `sdr-accounts` |
 | [`apps/admin`](../../apps/admin/wrangler.jsonc) | `sdr-admin-staging` | `sdr-admin` |
+
+### Where to change waitlist settings
+
+| Owner | Settings | How the change takes effect |
+| --- | --- | --- |
+| [GitHub Environment secrets](deployment-github.md#environment-settings) | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | The publish step reads the selected environment's credentials on a new manual run. These do not configure the running Worker. |
+| GitHub `sdr-staging` environment variables | `VITE_WAITLIST_ORIGIN`, `VITE_WAITLIST_INTAKE`, `VITE_TURNSTILE_SITE_KEY`, `VITE_WAITLIST_ANALYTICS` | Public inputs compiled into Marketing. Deploy **Marketing → staging**, then reload. |
+| [Email Worker dashboard](deployment-cloudflare.md#waitlist-runtime-settings) | `WAITLIST_ORIGIN`, `TURNSTILE_HOSTNAMES`, `WAITLIST_INTAKE`, `WAITLIST_DISPATCH` as **Text**; `TURNSTILE_SECRET` as an encrypted **Secret** | Deploy settings on the matching Worker. Use the same widget as Marketing. `WAITLIST_DIAGNOSTICS` is optional staging-only **Text**. |
+| [Email Wrangler configuration](../../apps/email/wrangler.jsonc) | `WAITLIST_DB`, `SIGNUP_LIMIT`, `EMAIL`, `EMAIL_FROM`, Cron Trigger and compatibility date | Publish the reviewed Email revision to the matching target. Provision and migrate D1 separately. |
+| [Cloudflare routing and Access](deployment-cloudflare.md#verify-the-marketing-deployment) | Marketing declares the staging Custom Domain. Cloudflare dashboard owns the Email `/waitlist/*` route and Access application. | Check HTTPS, both routing assignments and policy coverage independently of the build. |
+
+### Local, staging and production differences
+
+| Target | Browser and identity | Data and mail |
+| --- | --- | --- |
+| [Local](#local-waitlist-intake) | Vite proxies loopback POSTs without cookies. Manual challenges use public test keys and internet access; automated tests use stubs. | Node, SQLite, private HTML previews and a local admin socket. No Cloudflare login or `workerd` needed. |
+| [Staging](deployment-cloudflare.md#protect-staging-with-cloudflare-access) | Exact origin `https://staging.sdr.staleco.com` and Vite staging mode allow same-origin Access cookies. | `sdr-waitlist-staging`, limiter `10011`, real sends to controlled inboxes only by operating policy. Access does not filter recipients. |
+| [Production](#public-activation-prerequisites) | The workflow builds for `https://sdr.staleco.com` with cookies omitted, signup and analytics disabled and no site key. | Separate `sdr-waitlist` and limiter `10010`. The placeholder database ID blocks Email publishing. |
+
+### Order of operations
+
+1. **Prepare:** check the [target environment](deployment-github.md#environment-settings),
+   matching database and migrations, sender and origins. Start a new setup with intake
+   and dispatch off. Keep staging behind Access before allowing real submissions.
+2. **Publish:** deploy the required application from the reviewed default-branch
+   revision. For a paired change, make the compatible Email API available before
+   enabling a Marketing build that depends on it. Check both the run SHA and active
+   Worker version. Verify bindings, route and switches after publishing.
+3. **Activate a controlled test:** follow the [queue and Access checks](deployment-cloudflare.md#staging-email-delivery),
+   then enable dispatch, Worker intake and finally the Marketing form. Check the
+   [full lifecycle](waitlist-readiness.md#follow-one-address-through-the-lifecycle).
+4. **Stop or recover:** [pause server-side first](#pause-recovery-and-rollback) so
+   cached pages cannot submit. Check which layer changed before rolling back.
 
 ### Build and select a target
 
@@ -82,7 +120,8 @@ CLOUDFLARE_ENV=staging pnpm build --filter=@staleco/sdr-admin --filter=@staleco/
 ### Staging Marketing domain
 
 Select `marketing` and `staging` in the [manual GitHub workflow](deployment-github.md#run-a-deployment)
-to publish the static site to `staging.sdr.staleco.com`. Keep signup and analytics off. Follow the
+to publish the static site to `staging.sdr.staleco.com`. Keep signup and analytics off
+during initial setup. Follow the
 [Cloudflare checks](deployment-cloudflare.md#verify-the-marketing-deployment) for DNS,
 HTTPS and direct navigation. The dashboard route `staging.sdr.staleco.com/waitlist/*`
 targets the separately deployed `sdr-email-staging`. [Protect the entire hostname](deployment-cloudflare.md#protect-staging-with-cloudflare-access)
@@ -90,16 +129,16 @@ before controlled testing.
 
 ### Workspace command reference
 
-These commands run from the corresponding [workspace root](#waitlist-staging). Marketing and
-Email are selectable in the workflow. The deploy commands publish to Cloudflare; complete each Worker's
-[prerequisites](#provision-and-verify-staging) before deploying it separately.
+Run builds from the corresponding [workspace root](#waitlist-staging). Publish only through
+the [manual GitHub workflow](deployment-github.md#run-a-deployment) from the repository's
+default branch. Complete each Worker's [prerequisites](#provision-and-verify-staging) first.
 
-| Staging Worker | Build command | Deploy command (publishes) |
+| Staging Worker | Build command | Workflow selection |
 | --- | --- | --- |
-| `sdr-email-staging` | `pnpm build --mode staging` | `pnpm exec wrangler deploy --env staging` |
-| `sdr-marketing-staging` | `pnpm build --mode staging` | `pnpm --dir ../email exec wrangler deploy --cwd ../marketing --env staging` |
-| `sdr-accounts-staging` | `pnpm build --mode staging` | `pnpm exec wrangler deploy --env staging` |
-| `sdr-admin-staging` | `CLOUDFLARE_ENV=staging pnpm build --mode staging` | `pnpm exec wrangler deploy --config dist/sdr_admin/wrangler.json` |
+| `sdr-email-staging` | `pnpm build --mode staging` | `email` → `staging` |
+| `sdr-marketing-staging` | `pnpm build --mode staging` | `marketing` → `staging` |
+| `sdr-accounts-staging` | `pnpm build --mode staging` | Pending workflow support |
+| `sdr-admin-staging` | `CLOUDFLARE_ENV=staging pnpm build --mode staging` | Pending workflow support |
 
 Marketing uses the Email workspace's Wrangler CLI with the Marketing working directory.
 Supply only public app inputs to builds. Configure Worker secrets separately
@@ -326,6 +365,7 @@ Only the production D1 ID is a placeholder. The Node server uses its own loopbac
 | Worker | `TURNSTILE_HOSTNAMES`, `TURNSTILE_SECRET` | Exact hostname list and a Worker secret for server-side verification. Never put the secret in a browser build. |
 | Worker | `WAITLIST_INTAKE` | Only `true` accepts public signup and resends, including from cached pages. |
 | Worker | `WAITLIST_DISPATCH` | Only `true` enables scheduled waitlist mail. Pausing also blocks public signup, admin additions, invitations and resends. |
+| Staging Email Worker | `WAITLIST_DIAGNOSTICS` | Only `true` adds a [fixed diagnostic header](deployment-cloudflare.md#diagnose-a-staging-signup-503) to eligible staging signup `503` responses. Disable after diagnosis. |
 
 Set the public values in the build environment so [Turbo](../../apps/marketing/turbo.json)
 hashes them. Rebuild to change them. Keep both origin settings in place during pauses.
@@ -387,6 +427,8 @@ Check a controlled signup through confirmation and removal. Analytics is optiona
 
 ### Pause, recovery and rollback
 
+- **End diagnosis:** turn off [staging diagnostics](waitlist-troubleshooting.md#finish-diagnosis)
+  in the dashboard and verify the active switch. A code deployment preserves its value.
 - **Pause public signup:** set `WAITLIST_INTAKE` to `false` first. Check for `503` on signup
   from an older page. Disable `VITE_WAITLIST_INTAKE` on the next build. Queued mail and
   admin invitations can continue.
@@ -398,6 +440,11 @@ Check a controlled signup through confirmation and removal. Analytics is optiona
   queue age, expiry, provider acceptance and outstanding claims before restarting dispatch.
   Existing verification deadlines do not move. Recheck the private pages, then reopen in
   launch order. Never roll back to a handler that bypasses double opt-in.
+- **Choose the rollback target:** for a browser regression, restore a Marketing build
+  with the correct origin, Access behavior and private pages. For a Worker regression,
+  select a schema-compatible Email version with working Siteverify redirects. For a
+  settings error, correct the matching dashboard value. [Recheck the active version](#rollback)
+  and all three POST routes before reopening.
 
 After changing Worker bindings, regenerate the checked-in declarations on a Wrangler-capable
 host with `pnpm --filter @staleco/sdr-email exec wrangler types --include-runtime=false --include-main-module=false --strict-vars=false`.
@@ -463,9 +510,11 @@ host with `pnpm --filter @staleco/sdr-email exec wrangler types --include-runtim
 
 ## Rollback
 
-Deployments are developer-owned (`wrangler deploy`). Roll back faulty releases with
-`wrangler rollback` for the affected Worker. Confirm the exact Worker name and previous version
-in the [matching environment](#waitlist-staging) first. Follow the
-[waitlist pause procedure](#pause-recovery-and-rollback). Rolling back Worker code does not
-undo D1 migrations or remove registrations. Check schema compatibility, RPC target, routes,
-intake and dispatch settings before reopening.
+Follow the [waitlist pause procedure](#pause-recovery-and-rollback). Identify the last
+compatible version of the affected Worker in the [matching environment](#waitlist-staging).
+The workflow cannot select a previous Worker version. For a code regression, restore the
+compatible behavior in a reviewed change on the default branch, then start a new
+[manual deployment](deployment-github.md#run-a-deployment) for that application and target.
+Check the active version and settings. Redeploying code does not undo D1 migrations or
+remove registrations. Verify schema compatibility, RPC target, routes, intake and dispatch
+before reopening.

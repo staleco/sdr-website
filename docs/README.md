@@ -32,6 +32,7 @@ before switching documents.
 
 - [System Design Records (SDRs)](systems/README.md) — how each system works and why its design fits its workload and constraints
   - [SDR-0001: `api-client` & BFF Request Flow](systems/0001-api-client-and-bff-flow.md) — browser → `packages/api-client` → Hono BFF Worker → `SDR_API`
+  - [SDR-0002: Waitlist and transactional email](systems/0002-waitlist-and-transactional-email.md) — double opt-in, administrative invitations, storage and delivery guarantees
 
 ## Decisions (`docs/decisions/`)
 
@@ -42,6 +43,8 @@ before switching documents.
 - [Deployment Guide](setup/deployment.md) — Cloudflare Workers Static Assets, Clerk environment variables, Service Bindings, and rollbacks
 - [Cloudflare deployment setup](setup/deployment-cloudflare.md) — staging domain, deployment token, D1 migrations and live checks
 - [Deploy from GitHub Actions](setup/deployment-github.md) — GitHub Environments, manual Marketing and Email deployments, and troubleshooting
+- [Waitlist troubleshooting](setup/waitlist-troubleshooting.md) — browser symptoms, response codes, Siteverify, D1 and missing mail
+- [Waitlist readiness](setup/waitlist-readiness.md) — dated staging evidence, controlled testing and production prerequisites
 
 ## Planning
 

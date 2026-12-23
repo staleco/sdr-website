@@ -8,7 +8,7 @@ export interface Message {
   title: [string, string];
   detail: string;
   action: "confirm" | "leave" | "home" | "request" | "retry" | "verifying" | "leaving";
-  icon: "verify" | "leave" | "pending" | "check" | "invalid" | "error";
+  icon: "verify" | "leave" | "pending" | "spinner" | "check" | "invalid" | "error";
   support?: boolean;
 }
 

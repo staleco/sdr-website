@@ -33,10 +33,10 @@
 - Moved waitlist operations into the [Email Worker](architecture/overview.md#transactional-email).
   Account notifications depend on trusted provisioning events and separate delivery state.
 - Added on-demand Turnstile and server-side verification. The local Node adapter uses test
-  keys. Real challenge, replay and Cloudflare binding checks remain [activation prerequisites](setup/deployment.md#public-activation-prerequisites).
+  keys. Replay rejection and production binding checks remain [activation prerequisites](setup/deployment.md#public-activation-prerequisites).
 - Added [confirmation receipts and removal](decisions/0011-waitlist-email-and-retention.md),
-  local mail previews and internal cleanup operations. Live delivery, monitored support,
-  schedule verification, backup retention and recovery checks remain activation prerequisites.
+  local mail previews and internal cleanup operations. Welcome delivery, monitored support,
+  cleanup during a pause, backup retention and recovery checks remain activation prerequisites.
 - Implemented the [email verification API](architecture/overview.md#waitlist-email-verification),
   link expiry, resend limits and pending-request cleanup. The form now asks visitors to check
   their inbox. Signup no longer emits a registration completion event.
@@ -50,11 +50,18 @@
   requests, scheduled maintenance and independent signup and mail pauses. Intake and delivery
   default to off. Live [activation checks](setup/deployment.md#public-activation-prerequisites) remain open.
 - Deployed [staging Marketing and Email](setup/deployment.md#waitlist-staging), migrated D1
-  and verified same-origin routing with intake and dispatch paused. Prepared the client for
-  [account-member Access](setup/deployment-cloudflare.md#protect-staging-with-cloudflare-access).
-- Next: deploy the sender-only staging Email binding, verify private links through Access
-  and [test controlled delivery](setup/deployment-cloudflare.md#staging-email-delivery). Deploy
-  Accounts and Admin, then verify the private binding and admin access. Connect verified
+  and verified same-origin routing. Configured [account-member Access](setup/deployment-cloudflare.md#protect-staging-with-cloudflare-access)
+  and deployed the sender-only Email binding. Manual deployments select a
+  [GitHub Environment](setup/deployment-github.md#environment-settings) after preflight.
+- Fixed a [Siteverify compatibility failure](setup/waitlist-troubleshooting.md#what-happened-on-2026-12-23)
+  identified with staging diagnostics. [Post-deployment evidence](setup/waitlist-readiness.md#staging-after-the-siteverify-fix)
+  established a public signup write. The tester received the verification email and
+  confirmed membership on the site.
+- Next: [verify welcome delivery and removal](setup/waitlist-readiness.md#follow-one-address-through-the-lifecycle),
+  the one-second verification loader and private links through fresh Access login.
+  Exercise replay, expiry, cleanup and recovery before [production activation](setup/waitlist-readiness.md#production-activation).
+- Add [deployment support for Accounts and Admin](setup/waitlist-readiness.md#accounts-and-admin),
+  then verify the private binding and admin access in staging. Connect verified
   account completion to removal when activation is implemented. Joining does not provision an account.
 
 ## Phase 3 — Clerk Auth & Account Profile (In Progress)

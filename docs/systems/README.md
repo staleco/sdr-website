@@ -19,6 +19,7 @@ system's behavior and which trade-offs matter for its current workload.
 | ID | System | Status | Date |
 | -- | ------ | ------ | ---- |
 | [0001](0001-api-client-and-bff-flow.md) | `api-client` and BFF request flow (browser → BFF Worker → `SDR_API`) | Current | 2026-12-20 |
+| [0002](0002-waitlist-and-transactional-email.md) | Waitlist and transactional email (double opt-in, administration and delivery) | Current | 2026-12-23 |
 
 ## Adding or updating a record
 

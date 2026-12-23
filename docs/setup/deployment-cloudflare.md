@@ -6,11 +6,14 @@ protects the hostname only after you [configure the application](#protect-stagin
 
 ## Setup status
 
+See the [dated readiness checklist](waitlist-readiness.md) for acceptance evidence.
+Inspect the live settings before testing: dashboard switches persist across deployments.
+
 | Status | What we established |
 | --- | --- |
-| Verified | Marketing serves the HTTPS Custom Domain. The `/waitlist/*` route reaches [Email](../../apps/email/wrangler.jsonc). Staging D1 passed schema and integrity checks after migrations `0001`–`0004`. |
-| Configured | Email has the staging origin, Turnstile hostname and secret binding, rate limiter and one-minute Cron Trigger. Intake and dispatch are off. Email Sending DNS is ready. |
-| Pending | Deploy the sender-only Email binding to staging. Verify Access, private links through login, scheduled execution, Turnstile and controlled delivery. Accounts and Admin still need deployment. |
+| Verified | Marketing serves the HTTPS Custom Domain. The `/waitlist/*` route reaches [Email](../../apps/email/wrangler.jsonc). Staging D1 passed schema and integrity checks after migrations `0001`–`0004`. [After the Siteverify fix](waitlist-readiness.md#staging-after-the-siteverify-fix), a public signup reached D1 and the tester received the verification email and confirmed membership on the site. |
+| Configured | Account-member Access covers the staging host. Email has a sender-only binding, sending DNS, staging origin, Turnstile hostname and secret binding, rate limiter and one-minute Cron Trigger. |
+| Pending | Check browser login and denial, private links through fresh login, welcome delivery, removal, replay handling and cleanup during a pause. Accounts and Admin still need deployment. |
 | Deferred | Further security hardening and production activation. |
 
 The [Worker inventory](deployment.md#waitlist-staging) lists the workspace configurations.
@@ -204,8 +207,8 @@ Check the switches after each deployment: existing `true` values also persist.
 ## Staging email delivery
 
 The [Email configuration](../../apps/email/wrangler.jsonc) restricts `EMAIL` to the sender
-`no-reply@sdr.staleco.com` in both environments. Deploying it replaces the old synthetic-only
-staging restriction. There is no recipient allowlist. Access limits who can submit requests,
+`no-reply@sdr.staleco.com` in both environments. The sender-only binding replaced the old
+staging recipient restriction. Access limits who can submit requests,
 but a tester can enter someone else's address. Use only inboxes you control. Opening the
 verification and unsubscribe pages also requires a staging Access session.
 
@@ -242,7 +245,7 @@ hostname and the `waitlist_signup` action on a successful Siteverify response.
 | [Marketing build](deployment-github.md#environment-settings) | `VITE_TURNSTILE_SITE_KEY` | Public site key of the managed widget |
 | Email dashboard text | `WAITLIST_ORIGIN` | `https://staging.sdr.staleco.com` |
 | Email dashboard text | `TURNSTILE_HOSTNAMES` | `staging.sdr.staleco.com` |
-| Email Worker secret | `TURNSTILE_SECRET` | Secret binding present on `sdr-email-staging`; verify the match with a live challenge |
+| Email Worker secret | `TURNSTILE_SECRET` | Encrypted secret for the same widget as the Marketing site key. Recheck with a fresh challenge after any key change. |
 
 Empty values do not allow all hosts. Without `WAITLIST_ORIGIN`, the Worker rejects signup,
 email confirmation and unsubscribe requests. Without `TURNSTILE_HOSTNAMES`, signup cannot
@@ -267,8 +270,10 @@ require Turnstile.
 
 ## Diagnose a staging signup 503
 
-1. Confirm [Access protects the site and API](#check-access-and-private-links). Deploy the
-   updated `email` → `staging` Worker through [GitHub Actions](deployment-github.md#run-a-deployment).
+1. Confirm [Access protects the site and API](#check-access-and-private-links). Check
+   [the active Email revision](waitlist-troubleshooting.md#check-the-deployed-revision).
+   If it predates diagnostics, publish `email` → `staging` through
+   [GitHub Actions](deployment-github.md#run-a-deployment).
 2. In **Workers & Pages → sdr-email-staging → Settings → Variables and Secrets**, set the
    **Text** variable `WAITLIST_DIAGNOSTICS` to `true` and deploy the settings. It defaults
    to off. No Marketing rebuild is needed.
@@ -276,8 +281,8 @@ require Turnstile.
    **Network** panel and submit the form with a fresh challenge. Select **POST
    /waitlist/signup → Headers → Response Headers**. Share only the `X-Waitlist-Diagnostic`
    value, never the payload, cookies, other headers or a network export.
-4. Set `WAITLIST_DIAGNOSTICS` to `false` or remove it and deploy the settings when done.
-   `keep_vars` preserves the switch across code deployments.
+4. [Finish diagnosis](waitlist-troubleshooting.md#finish-diagnosis) by disabling the
+   switch and verifying the active settings. `keep_vars` preserves it across code deployments.
 
 | Header value | What to check |
 | --- | --- |
@@ -299,9 +304,11 @@ can occur before the handler runs. The JSON error remains `unavailable`.
 
 ## Remaining staging work
 
-- **Mail:** verify [controlled delivery](#staging-email-delivery) from `sdr.staleco.com` and
+- **Acceptance:** continue the [controlled test with the welcome email and unsubscribe link](waitlist-readiness.md#follow-one-address-through-the-lifecycle).
+  Use the [mail decision tree](waitlist-troubleshooting.md#mail-decision-tree) if the welcome is missing.
+- **Mail:** verify
   inbound handling at `support@sdr.staleco.com` and `hello@sdr.staleco.com`.
 - **Workers:** verify scheduled cleanup with dispatch off, the private Admin binding,
   Clerk sessions and Admin Access separately.
   Follow [staging provisioning](deployment.md#provision-and-verify-staging) and the
-  [activation checks](deployment.md#public-activation-prerequisites) before accepting signups.
+  [activation checks](deployment.md#public-activation-prerequisites) before public launch.

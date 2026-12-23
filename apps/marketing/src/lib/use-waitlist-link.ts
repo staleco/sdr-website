@@ -20,9 +20,23 @@ export function captureWaitlistLink() {
 
 export const InitialWaitlistLink = createContext<ReturnType<typeof captureWaitlistLink>>(undefined);
 
+function pendingDelay(ms: number, signal: AbortSignal) {
+  if (!ms) return;
+  return new Promise<void>((resolve) => {
+    const finish = () => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", finish);
+      resolve();
+    };
+    const timer = setTimeout(finish, ms);
+    signal.addEventListener("abort", finish);
+  });
+}
+
 export function useWaitlistLink<Result extends string>(
   path: LinkPath,
   submit: (token: string, signal: AbortSignal) => Promise<Result | "error">,
+  minimumPendingMs = 0,
 ) {
   const hash = useRouterState({
     select: ({ location }) => location.pathname.replace(/\/$/, "") === path && location.hash,
@@ -50,7 +64,10 @@ export function useWaitlistLink<Result extends string>(
     const controller = new AbortController();
     request.current = controller;
     setStatus("pending");
-    const result = await submit(token.current, controller.signal);
+    const [result] = await Promise.all([
+      submit(token.current, controller.signal),
+      pendingDelay(minimumPendingMs, controller.signal),
+    ]);
     if (controller.signal.aborted) return;
     request.current = null;
     if (result !== "error") token.current = "";

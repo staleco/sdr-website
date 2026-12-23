@@ -6,6 +6,8 @@ import { verifyEmail } from "../lib/waitlist";
 
 export const Route = createFileRoute("/verify")({ component: VerificationPage });
 
+const minimumVerifyingMs = 1_000;
+
 const messages = {
   ready: {
     label: "Email verification",
@@ -20,7 +22,7 @@ const messages = {
     title: ["Verifying", "your email…"],
     detail: "Please wait while we confirm your email.",
     action: "verifying",
-    icon: "pending",
+    icon: "spinner",
   },
   joined: {
     label: "Waitlist confirmed",
@@ -56,7 +58,7 @@ const messages = {
 } satisfies Record<string, Message>;
 
 function VerificationPage() {
-  const { status, confirm } = useWaitlistLink("/verify", verifyEmail);
+  const { status, confirm } = useWaitlistLink("/verify", verifyEmail, minimumVerifyingMs);
   const track = useMarketingInteraction();
   async function join() {
     if ((await confirm()) === "joined") track?.({ name: "waitlist_registration_completed" });

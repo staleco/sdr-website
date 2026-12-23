@@ -91,9 +91,27 @@ html[data-theme="light"] .status span {
   color: var(--sdr-ink-primary);
 }
 
-.status[data-icon="pending"] {
+.status[data-icon="pending"],
+.status[data-icon="spinner"] {
   --icon-light: url("../assets/waitlist/pending.svg");
   --icon-dark: var(--icon-light);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status[data-icon="spinner"] span {
+    --icon-light: none;
+    --icon-dark: none;
+    border: var(--sdr-space-half) solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: verifySpin 800ms linear infinite;
+  }
+}
+
+@keyframes verifySpin {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .status[data-icon="check"] {

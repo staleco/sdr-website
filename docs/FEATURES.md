@@ -21,7 +21,7 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [x] Static React + Vite + TanStack Router marketing shell decoupled from Clerk and BFF
 - [x] Obsidian Dark & Archival Paper Light token system (`packages/style`) and primitives (`packages/components`)
 - [x] Redesigned Signal-A × Format × Illoca homepage (`Website - Home` Figma sync) with Light/Dark parity
-- [x] Early-access form with local validation and accessible feedback states
+- [x] Public waitlist form with local validation and accessible feedback states
 - [x] Optional [waitlist analytics](decisions/0009-waitlist-analytics.md) with consent controls and allowlisted PostHog delivery, disabled by default
 - [x] [Waitlist intake](architecture/overview.md#waitlist-intake) with Node and SQLite locally, D1 in the Worker, duplicate-safe retries and rate limits
 - [x] On-demand Turnstile challenge and server-side verification before each registration attempt reaches storage
@@ -31,7 +31,9 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [x] Responsive verification and removal pages, verification and welcome emails, consented completion for new members and updated waitlist policies
 - [x] [Production controls](setup/deployment.md#waitlist-operating-controls) for exact HTTPS origins, public intake, scheduled mail and cleanup during pauses
 - [x] [Staging configuration](setup/deployment.md#waitlist-staging) with separate Worker targets, database and rate-limit settings, sender restrictions and offline checks
-- [ ] Verify real Turnstile challenges and replay handling, production bindings, routing, scheduled mail, monitored support and recovery before public intake
+- [x] [Staging signup](setup/waitlist-readiness.md#staging-after-the-siteverify-fix) passed Siteverify, wrote a pending D1 request and delivered the verification email. The tester confirmed membership on the site.
+- [ ] Complete [staging acceptance](setup/waitlist-readiness.md#controlled-staging-test): verification timing, private links through Access login, welcome, removal, replay, resends and cleanup
+- [ ] Complete [production prerequisites](setup/waitlist-readiness.md#production-activation): separate D1 and credentials, routing, delivery, monitored support, legal review, recovery and launch configuration
 - [ ] Public capabilities & documentation handoff links (`Docs ↗`, `Sign In` via `VITE_ACCOUNTS_URL`)
 
 ## `v0.2` — Auth, Dashboard Gating & Admin (`apps/accounts`, `apps/dashboard`, `apps/admin`)
@@ -44,6 +46,7 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [ ] Fail-closed non-active account gates in `apps/dashboard` (`waitlisted`, `inactive`, `suspended`)
 - [ ] Settings route (`/settings`) in `apps/dashboard`: Clerk profile, email/OAuth/MFA, active sessions, Light/Dark theme preference, account deletion
 - [x] [Admin waitlist management](architecture/overview.md#waitlist-administration) with server-side authorization, optional invitations, double opt-in and removal
+- [ ] Validate [staging Accounts and Admin](setup/waitlist-readiness.md#accounts-and-admin) with Clerk, Access and the environment-matched `WAITLIST_ADMIN` binding
 - [ ] Verify Cloudflare Access and private waitlist binding in production; implement account status controls separately
 
 ## `v0.3` — SDR API Keys & Usage Telemetry (`apps/dashboard`, Proposed in [ADR-0006](decisions/0006-accounts-dashboard-scope-and-modules.md))

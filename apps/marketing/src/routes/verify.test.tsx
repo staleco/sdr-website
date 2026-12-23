@@ -11,6 +11,12 @@ const receive = vi.fn<typeof fetch>();
 const confirm = () => screen.getByRole("button", { name: "Confirm my email" });
 const result = (status: string) => Response.json({ data: { status } });
 
+async function advance(ms: number) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+}
+
 async function openLink(fragment = `#${token}`, initial?: ReturnType<typeof captureWaitlistLink>) {
   const history = createMemoryHistory({ initialEntries: [`/verify${fragment}`] });
   const router = createRouter({ routeTree, history });
@@ -35,6 +41,7 @@ describe("email confirmation", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     history.replaceState(null, "", "/");
     receive.mockReset();
     localStorage.clear();
@@ -55,7 +62,25 @@ describe("email confirmation", () => {
     expect(receive).not.toHaveBeenCalled();
   });
 
-  it("clears the fragment, waits for an explicit POST and counts only a new membership", async () => {
+  it("starts immediately and keeps Verifying visible for one second on a fast response", async () => {
+    receive.mockResolvedValueOnce(result("joined"));
+    await openLink();
+    vi.useFakeTimers();
+    fireEvent.click(confirm());
+    expect(receive).toHaveBeenCalledOnce();
+    expect(screen.getByText("Verifying")).toBeVisible();
+    await advance(999);
+    expect(screen.getByText("Verifying")).toBeVisible();
+    const pending = screen.getByRole("button", { name: "Verifying…" });
+    expect(pending).toBeDisabled();
+    fireEvent.click(pending);
+    await advance(1);
+    expect(screen.getByText("Waitlist confirmed")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "You're on the SDR waitlist." })).toHaveFocus();
+    expect(receive).toHaveBeenCalledOnce();
+  });
+
+  it("waits for a slow POST and counts the new membership without an extra delay", async () => {
     createAnalyticsPreferences().grant();
     let finish: (response: Response) => void = () => {};
     receive.mockImplementationOnce(
@@ -71,7 +96,9 @@ describe("email confirmation", () => {
     expect(JSON.stringify([localStorage, sessionStorage])).not.toContain(token);
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.getByRole("link", { name: "Cancel" })).toHaveAttribute("href", "/");
+    vi.useFakeTimers();
     fireEvent.click(confirm());
+    await advance(1_500);
     const pending = screen.getByRole("button", { name: "Verifying…" });
     expect(pending).toBeDisabled();
     fireEvent.click(pending);
@@ -116,8 +143,10 @@ describe("email confirmation", () => {
     createAnalyticsPreferences().grant();
     receive.mockResolvedValueOnce(result(status));
     await openLink();
+    vi.useFakeTimers();
     fireEvent.click(confirm());
-    expect(await screen.findByRole("heading", { name })).toHaveFocus();
+    await advance(1_000);
+    expect(screen.getByRole("heading", { name })).toHaveFocus();
     const action = href === "/" ? "Return to SDR" : "Request a new link";
     expect(screen.getByRole("link", { name: action })).toHaveAttribute("href", href);
     expect(receive).toHaveBeenCalledOnce();
@@ -139,13 +168,17 @@ describe("email confirmation", () => {
       .mockRejectedValueOnce(new Error("offline"))
       .mockResolvedValueOnce(result("already_confirmed"));
     await openLink();
+    vi.useFakeTimers();
     fireEvent.click(confirm());
     for (let i = 0; i < 3; i++) {
-      const retry = await screen.findByRole("button", { name: "Try again" });
+      await advance(1_000);
+      const retry = screen.getByRole("button", { name: "Try again" });
       expect(screen.getByRole("alert")).toHaveTextContent("support@sdr.staleco.com");
       fireEvent.click(retry);
+      expect(screen.getByText("Verifying")).toBeVisible();
     }
-    expect(await screen.findByRole("heading", { name: "Already on the waitlist." })).toBeVisible();
+    await advance(1_000);
+    expect(screen.getByRole("heading", { name: "Already on the waitlist." })).toBeVisible();
     expect(receive).toHaveBeenCalledTimes(4);
     expect(receive.mock.calls.every(([url]) => url === "/waitlist/verify")).toBe(true);
   });
@@ -156,11 +189,23 @@ describe("email confirmation", () => {
     if (choice === "withdrawn") preferences.grant();
     receive.mockResolvedValueOnce(result("joined"));
     await openLink();
+    vi.useFakeTimers();
     fireEvent.click(confirm());
     if (choice === "withdrawn") preferences.withdraw();
-    expect(
-      await screen.findByRole("heading", { name: "You're on the SDR waitlist." }),
-    ).toBeVisible();
+    await advance(1_000);
+    expect(screen.getByRole("heading", { name: "You're on the SDR waitlist." })).toBeVisible();
+    expect(receive).toHaveBeenCalledOnce();
+  });
+
+  it("drops a fast result when navigating away during the loading interval", async () => {
+    createAnalyticsPreferences().grant();
+    receive.mockResolvedValueOnce(result("joined"));
+    const view = await openLink();
+    vi.useFakeTimers();
+    fireEvent.click(confirm());
+    await advance(500);
+    view.unmount();
+    await advance(500);
     expect(receive).toHaveBeenCalledOnce();
   });
 
