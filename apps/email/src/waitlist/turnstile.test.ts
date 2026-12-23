@@ -20,10 +20,22 @@ describe("Worker Turnstile verification", () => {
     expect(send).toHaveBeenCalledOnce();
     const call = send.mock.calls[0];
     expect(call?.[0]).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
-    expect(call?.[1]).toMatchObject({ method: "POST", redirect: "error", signal });
+    expect(call?.[1]).toMatchObject({ method: "POST", redirect: "manual", signal });
     expect(String(call?.[1]?.body)).toBe(
       "secret=synthetic-server-secret&response=synthetic-widget-response",
     );
+  });
+
+  it.each([301, 302, 303, 307, 308])("never follows or trusts a Siteverify %i", async (status) => {
+    const response = Response.json(success, {
+      status,
+      headers: { Location: "https://other.example/verify" },
+    });
+    const send = vi.fn<typeof fetch>().mockResolvedValueOnce(response);
+    vi.stubGlobal("fetch", send);
+    expect(await workerVerifier(config)?.(token, signal)).toBe("unavailable");
+    expect(send).toHaveBeenCalledOnce();
+    expect(response.bodyUsed).toBe(false);
   });
 
   it.each([

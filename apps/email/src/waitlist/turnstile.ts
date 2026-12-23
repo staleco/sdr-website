@@ -34,7 +34,8 @@ export function siteverify(
       const response = await send("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
         method: "POST",
         body: new URLSearchParams({ secret, response: token }),
-        redirect: "error",
+        // The Worker's compatibility date rejects "error". Never forward the secret on redirect.
+        redirect: "manual",
         signal,
       });
       if (!response.ok && (response.status < 400 || response.status >= 500)) return "unavailable";

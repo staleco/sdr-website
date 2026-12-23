@@ -252,6 +252,13 @@ during [signup pauses](deployment.md#pause-recovery-and-rollback) so existing li
 Store the secret on the Email Worker only. The `secrets.required` declaration names
 the binding; it does not supply its value. The Marketing deployment cannot provision it.
 
+The Email Worker uses `redirect: "manual"` for Siteverify and rejects redirects before
+reading the response body. This keeps the secret and token off redirect destinations.
+With the [configured compatibility date](../../apps/email/wrangler.jsonc) of `2026-01-01`,
+`redirect: "error"` would fail before sending the request unless
+[`fetch_redirect_error`](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#reject-redirects-in-fetch)
+were enabled. Workers enables that mode by default from `2026-12-22`.
+
 Complete the [activation prerequisites](deployment.md#public-activation-prerequisites)
 before public launch. During a controlled staging test, confirm a fresh challenge succeeds through
 `POST /waitlist/signup`. After [Siteverify propagation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/),
@@ -278,7 +285,7 @@ require Turnstile.
 | `dispatch_unavailable` | Check `WAITLIST_DISPATCH`, the Email binding and sender. |
 | `turnstile_config` | Check the secret binding and hostname allowlist. The verifier could not start. |
 | `turnstile_invalid_secret` | Siteverify reported `invalid-input-secret`. Check the secret for the widget used by Marketing. |
-| `turnstile_unavailable` | Siteverify failed to return a usable verdict. Check provider availability and retry with a fresh challenge. |
+| `turnstile_unavailable` | Check the deployed [Siteverify redirect mode](#staging-turnstile) and provider availability, then retry with a fresh challenge. |
 | `rate_limiter` | Check the rate-limit binding. Ordinary throttling returns `429`. |
 | `database_binding` | Check the active Worker's `WAITLIST_DB` binding. |
 | `database_write` | The request reached storage. Check staging D1 availability and migrations. |
