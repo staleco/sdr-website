@@ -5,6 +5,40 @@ one Worker. The [workflow](../../.github/workflows/deploy.yml) runs only on manu
 Pushing to the default branch does not deploy. The deployment target selects a
 [GitHub Environment](#environment-settings) for the selected application.
 
+## Continuous integration
+
+Pull requests and pushes to `main` run three independent, read-only workflows. Each uses
+the same Node.js and pnpm versions as deployment, caches the pnpm store and installs
+with `pnpm install --frozen-lockfile`.
+
+| Workflow | Checks |
+| --- | --- |
+| [Quality](../../.github/workflows/quality.yml) | `pnpm lint` and `pnpm typecheck`. On pull requests, Commitizen also checks the commits in `base SHA..head SHA`. |
+| [Test](../../.github/workflows/test.yml) | `pnpm test` runs the workspace Vitest suites. |
+| [Build](../../.github/workflows/build.yml) | `pnpm build` builds all applications without deployment credentials. |
+
+## Release a version
+
+1. Open **Actions → [Release](../../.github/workflows/release.yml) → Run workflow** and
+   select `main`. Leave **Preview the version and changelog without publishing** checked.
+2. Review the proposed version and release notes in the `preview` job. Commitizen reads
+   [the root version](../../package.json) and [`.cz.toml`](../../.cz.toml). The first release
+   starts at `0.0.0` with no tags. Later releases require the current `vX.Y.Z` tag in
+   `main`'s history. No eligible commits or inconsistent versions stop the run.
+3. To publish, start a new run on the reviewed `main` revision and clear the preview option.
+   Both modes run Quality, Test and Build in parallel on the dispatch SHA after preview.
+   A failed check or a newer commit on `main` blocks publication.
+
+Only the `publish` job requests `contents: write`. Repository rules must allow the
+workflow's `GITHUB_TOKEN` to update `main`, create `v*` tags and publish GitHub Releases.
+Commitizen updates the root and workspace versions and `CHANGELOG.md` in a `chore(release)`
+commit. The workflow pushes the commit and tag atomically, then creates the GitHub Release
+with that version's changelog entry. Cloudflare deployment is a separate manual action.
+
+If the push succeeds but release creation fails, verify the tag points at the release
+commit and use **Releases → Draft a new release** with that existing tag and its
+`CHANGELOG.md` entry. Do not bump again to recover a missing GitHub Release.
+
 ## Deployment choices
 
 Select **Application** and **Deployment target** for each run. The defaults are `marketing`

@@ -16,5 +16,6 @@ version_files = [
   "apps/email/package.json:version",
   "packages/api-client/package.json:version",
   "packages/components/package.json:version",
+  "packages/dev-runtime/package.json:version",
   "packages/style/package.json:version",
 ]
