@@ -52,7 +52,8 @@
 - Deployed [staging Marketing and Email](setup/deployment.md#waitlist-staging), migrated D1
   and verified same-origin routing with intake and dispatch paused. Prepared the client for
   [account-member Access](setup/deployment-cloudflare.md#protect-staging-with-cloudflare-access).
-- Next: redeploy Marketing, configure Access and verify private links through login. Deploy
+- Next: deploy the sender-only staging Email binding, verify private links through Access
+  and [test controlled delivery](setup/deployment-cloudflare.md#staging-email-delivery). Deploy
   Accounts and Admin, then verify the private binding and admin access. Connect verified
   account completion to removal when activation is implemented. Joining does not provision an account.
 

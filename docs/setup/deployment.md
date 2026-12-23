@@ -156,9 +156,9 @@ Pasting the SQL into the dashboard would bypass Wrangler's migration history.
    the same staging Clerk instance for Accounts and Admin. Configure the Accounts dashboard
    destination and Admin return origin for staging. Never use production as a redirect fallback.
 3. Keep intake and dispatch off. Check the sender domain independently of the marketing domain.
-   The staging binding permits only a synthetic `.test` recipient. Before a live mail check,
-   substitute a controlled recipient allowlist in the private deployment configuration. Keep
-   real recipient addresses out of Git and logs. Verify both the sender and recipient restrictions.
+   The staging binding restricts the sender, not recipients. Follow the
+   [staging email delivery checks](deployment-cloudflare.md#staging-email-delivery) before
+   enabling dispatch. Use only controlled inboxes and keep addresses out of Git and logs.
 4. Provision the Email Worker before Admin. Configure Cloudflare Access for the entire Admin
    host before adding its route. Follow the [Marketing domain steps](#staging-marketing-domain).
    Configure separate hostnames for Accounts and Admin. Keep `workers.dev` and preview URLs

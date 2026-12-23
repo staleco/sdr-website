@@ -55,7 +55,9 @@ them. Changing a repository variable does not update a deployed bundle; run a ne
 1. Confirm the reviewed revision on GitHub's default branch includes
    [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) and the intended
    [Worker configuration](deployment.md#waitlist-staging). Local changes are not available
-   to the runner. Confirm the token can deploy the selected Worker.
+   to the runner. Confirm the token can deploy the selected Worker. For `email` → `staging`,
+   [check both pause switches](deployment-cloudflare.md#staging-email-delivery) before publishing
+   the sender-only binding. The workflow needs no GitHub variable or secret for recipients.
 2. With repository write access, open **Actions → Deploy to Cloudflare → Run workflow**.
    Select the repository's default branch, then choose the application and target.
 3. Confirm **Run workflow** to publish. Open the run and check the job summary for the

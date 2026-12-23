@@ -84,11 +84,16 @@ it("keeps staging Workers, D1 storage and rate counters separate from production
   expect(test.d1_databases[0]?.database_id).not.toBe(live.d1_databases[0]?.database_id);
   expect(test.d1_databases[0]?.database_name).not.toBe(live.d1_databases[0]?.database_name);
   expect(test.ratelimits[0]?.namespace_id).not.toBe(live.ratelimits[0]?.namespace_id);
-  expect(test.send_email[0]).toMatchObject({
-    allowed_destination_addresses: [expect.stringMatching(/@example\.test$/)],
-  });
-  expect(live.send_email[0]).not.toHaveProperty("allowed_destination_addresses");
 });
+
+it.each([production.email, staging.email])(
+  "restricts the sender without pinning or filtering recipients on $name",
+  (worker) => {
+    expect(worker.send_email).toEqual([
+      { name: "EMAIL", allowed_sender_addresses: [worker.vars.EMAIL_FROM] },
+    ]);
+  },
+);
 
 it.each([production, staging])(
   "restricts private management to its matching Worker (case %#)",
@@ -135,10 +140,6 @@ it.each([production.email, staging.email])(
     expect(worker.ratelimits[0]).toMatchObject({
       name: "SIGNUP_LIMIT",
       simple: { limit: 10, period: 60 },
-    });
-    expect(worker.send_email[0]).toMatchObject({
-      name: "EMAIL",
-      allowed_sender_addresses: [worker.vars.EMAIL_FROM],
     });
   },
 );

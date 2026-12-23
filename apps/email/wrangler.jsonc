@@ -44,8 +44,7 @@
       "send_email": [
         {
           "name": "EMAIL",
-          "allowed_sender_addresses": ["no-reply@sdr.staleco.com"],
-          "allowed_destination_addresses": ["waitlist-preview@example.test"]
+          "allowed_sender_addresses": ["no-reply@sdr.staleco.com"]
         }
       ],
       "d1_databases": [

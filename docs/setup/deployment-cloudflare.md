@@ -9,8 +9,8 @@ protects the hostname only after you [configure the application](#protect-stagin
 | Status | What we established |
 | --- | --- |
 | Verified | Marketing serves the HTTPS Custom Domain. The `/waitlist/*` route reaches [Email](../../apps/email/wrangler.jsonc). Staging D1 passed schema and integrity checks after migrations `0001`–`0004`. |
-| Configured | Email has the staging origin, Turnstile hostname and secret binding, rate limiter and one-minute Cron Trigger. Intake and dispatch are off. Email Sending DNS is ready; the staging binding allows only a synthetic recipient. |
-| Pending | The site is still public. Redeploy Marketing and configure Access. Verify browser behavior, scheduled execution, Turnstile and controlled delivery. Accounts and Admin still need deployment. |
+| Configured | Email has the staging origin, Turnstile hostname and secret binding, rate limiter and one-minute Cron Trigger. Intake and dispatch are off. Email Sending DNS is ready. |
+| Pending | Deploy the sender-only Email binding to staging. Verify Access, private links through login, scheduled execution, Turnstile and controlled delivery. Accounts and Admin still need deployment. |
 | Deferred | Further security hardening and production activation. |
 
 The [Worker inventory](deployment.md#waitlist-staging) lists the workspace configurations.
@@ -75,9 +75,9 @@ or update Email. Route write access is needed when changing domain assignments.
 
 ## Protect staging with Cloudflare Access
 
-Deploy the [staging Marketing build](deployment-github.md#run-a-deployment) first. Older
-bundles omit the Access cookie on every waitlist POST. Keep intake, dispatch and analytics
-off and retain the synthetic recipient restriction throughout these checks.
+Use the [staging Marketing build](deployment-github.md#run-a-deployment). Older bundles
+omit the Access cookie on every waitlist POST. Keep intake, dispatch and analytics off
+throughout these checks.
 
 1. In the Zero Trust organization for `staleco.com`, verify the existing
    [Cloudflare identity provider](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/cloudflare/)
@@ -200,6 +200,34 @@ so these settings survive deploys. Wrangler owns `EMAIL_FROM`, the `EMAIL` sende
 bindings. Do not add dashboard-managed variables back to `vars`, even as empty strings.
 Check the switches after each deployment: existing `true` values also persist.
 
+## Staging email delivery
+
+The [Email configuration](../../apps/email/wrangler.jsonc) restricts `EMAIL` to the sender
+`no-reply@sdr.staleco.com` in both environments. Deploying it replaces the old synthetic-only
+staging restriction. There is no recipient allowlist. Access limits who can submit requests,
+but a tester can enter someone else's address. Use only inboxes you control. Opening the
+verification and unsubscribe pages also requires a staging Access session.
+
+1. Before and after deploying `email` → `staging`, check that `WAITLIST_INTAKE` and
+   `WAITLIST_DISPATCH` are `false` on `sdr-email-staging`. Confirm the deployed binding has
+   only `allowed_sender_addresses`, with no fixed destination or destination list.
+2. Before enabling dispatch, [check Access and private links](#check-access-and-private-links)
+   and review both staging queues. The Cron Trigger can send existing mail while intake is
+   paused. These read-only counts include scheduled retries and in-flight claims:
+
+   ```sql
+   SELECT count(*) AS verification_work FROM waitlist_requests WHERE due_at IS NOT NULL;
+   SELECT count(*) AS welcome_work FROM waitlist WHERE due_at IS NOT NULL;
+   ```
+
+   Keep dispatch off if any work is unexpected. Do not export addresses or link credentials.
+3. For a separately authorized delivery test, enable `WAITLIST_DISPATCH` first, then
+   `WAITLIST_INTAKE`. Set `VITE_WAITLIST_INTAKE=true` in [GitHub](deployment-github.md#repository-settings)
+   and redeploy `marketing` → `staging` with analytics off. Test signup, explicit confirmation,
+   the welcome receipt and unsubscribe. After testing or if Access fails,
+   [pause both Worker switches](deployment.md#pause-recovery-and-rollback), reset
+   `VITE_WAITLIST_INTAKE=false` and redeploy staging Marketing.
+
 ## Staging Turnstile
 
 The existing managed widget allows `staleco.com`, which Cloudflare's
@@ -223,17 +251,16 @@ during [signup pauses](deployment.md#pause-recovery-and-rollback) so existing li
 Store the secret on the Email Worker only. The `secrets.required` declaration names
 the binding; it does not supply its value. The Marketing deployment cannot provision it.
 
-Keep signup and dispatch paused until the [activation prerequisites](deployment.md#public-activation-prerequisites)
-are met. During a controlled staging test, confirm a fresh challenge succeeds through
+Complete the [activation prerequisites](deployment.md#public-activation-prerequisites)
+before public launch. During a controlled staging test, confirm a fresh challenge succeeds through
 `POST /waitlist/signup`. After [Siteverify propagation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/),
 confirm replay is rejected. Keep tokens out of logs. Verification and unsubscribe do not
 require Turnstile.
 
 ## Remaining staging work
 
-- **Mail:** verify controlled delivery from `sdr.staleco.com` and inbound handling at
-  `support@sdr.staleco.com` and `hello@sdr.staleco.com`. Keep the synthetic recipient
-  restriction until a controlled mail test is ready.
+- **Mail:** verify [controlled delivery](#staging-email-delivery) from `sdr.staleco.com` and
+  inbound handling at `support@sdr.staleco.com` and `hello@sdr.staleco.com`.
 - **Workers:** verify scheduled cleanup with dispatch off, the private Admin binding,
   Clerk sessions and Admin Access separately.
   Follow [staging provisioning](deployment.md#provision-and-verify-staging) and the
