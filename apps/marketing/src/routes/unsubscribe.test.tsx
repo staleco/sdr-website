@@ -1,7 +1,8 @@
 import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { StrictMode } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAnalyticsPreferences } from "../lib/analytics/preferences";
 import { routeTree } from "../routeTree.gen";
 
@@ -22,6 +23,8 @@ async function openLink(fragment: string) {
 }
 
 describe("waitlist removal", () => {
+  afterAll(() => ScrollTrigger.disable());
+
   beforeEach(() => {
     vi.stubEnv("VITE_WAITLIST_ANALYTICS", "true");
     vi.stubEnv("VITE_POSTHOG_PROJECT_TOKEN", "phc_syntheticprojecttoken");
@@ -46,6 +49,7 @@ describe("waitlist removal", () => {
         }),
     );
     await openLink(`#${token}`);
+    expect(document.title).toBe("Unsubscribe — SDR waitlist");
     expect(receive).not.toHaveBeenCalled();
     expect(document.body.innerHTML).not.toContain(token);
     expect(JSON.stringify(localStorage)).not.toContain(token);

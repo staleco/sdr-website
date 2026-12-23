@@ -169,6 +169,7 @@ describe("MarketingHomePage", () => {
     });
     fireEvent.click(toggle);
     const drawer = screen.getByRole("dialog", { name: /mobile navigation/i });
+    expect(drawer).not.toHaveTextContent(/waitlist open/i);
     expect(within(drawer).getByRole("link", { name: /join waitlist/i })).toHaveAttribute(
       "href",
       "/#waitlist",
@@ -197,6 +198,7 @@ describe("MarketingHomePage", () => {
     renderMarketingShell();
     const emailInput = await screen.findByRole("textbox", { name: "Email address" });
     const submitButton = screen.getByRole("button", { name: "Join Waitlist" });
+    expect(screen.getByRole("main")).not.toHaveTextContent(/waitlist open/i);
 
     fireEvent.change(emailInput, { target: { value: "invalid-email" } });
     fireEvent.click(submitButton);

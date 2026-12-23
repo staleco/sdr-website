@@ -5,6 +5,7 @@ import { HeroSection, ShowcaseSection, SiteFooter, SiteHeader } from "./index";
 describe("standalone marketing components", () => {
   afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
     document.documentElement.removeAttribute("data-theme");
     localStorage.clear();
   });
@@ -86,6 +87,23 @@ describe("standalone marketing components", () => {
     expect(screen.getByRole("link", { name: "SIGN IN" })).toHaveAttribute("href", "/sign-in");
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(document.getElementById("waitlist")).toBeNull();
+  });
+
+  it("keeps focus on the footer control when pausing and resuming motion", () => {
+    render(<SiteFooter hideSignup />);
+    const control = screen.getByRole("button", { name: "Pause footer animation" });
+    control.focus();
+    fireEvent.click(control);
+    expect(screen.getByRole("button", { name: "Resume footer animation" })).toHaveFocus();
+    fireEvent.click(control);
+    expect(screen.getByRole("button", { name: "Pause footer animation" })).toHaveFocus();
+  });
+
+  it("omits playback controls when the footer is static for reduced motion", () => {
+    const media = Object.assign(new EventTarget(), { matches: true });
+    vi.stubGlobal("matchMedia", () => media);
+    render(<SiteFooter hideSignup />);
+    expect(screen.queryByRole("button", { name: /footer animation/i })).toBeNull();
   });
 
   it("replaces the bundled illustration with an optional hero video", () => {

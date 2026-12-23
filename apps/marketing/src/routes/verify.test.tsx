@@ -1,7 +1,8 @@
 import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { StrictMode } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAnalyticsPreferences } from "../lib/analytics/preferences";
 import { InitialWaitlistLink, captureWaitlistLink } from "../lib/use-waitlist-link";
 import { routeTree } from "../routeTree.gen";
@@ -33,6 +34,8 @@ async function openLink(fragment = `#${token}`, initial?: ReturnType<typeof capt
 }
 
 describe("email confirmation", () => {
+  afterAll(() => ScrollTrigger.disable());
+
   beforeEach(() => {
     vi.stubEnv("VITE_WAITLIST_ANALYTICS", "true");
     vi.stubEnv("VITE_POSTHOG_PROJECT_TOKEN", "phc_syntheticprojecttoken");
@@ -60,6 +63,22 @@ describe("email confirmation", () => {
     await openLink("", initial);
     expect(screen.getByRole("heading", { name: "This link isn't valid." })).toBeVisible();
     expect(receive).not.toHaveBeenCalled();
+  });
+
+  it("skips navigation without replacing the verification link or submitting it", async () => {
+    const previousTitle = document.title;
+    const view = await openLink();
+    expect(document.title).toBe("Verify your email — SDR waitlist");
+    const main = screen.getByRole("main");
+    Object.assign(main, { scrollIntoView: vi.fn() });
+    const skip = screen.getByRole("link", { name: "Skip to content" });
+    skip.focus();
+    expect(fireEvent.click(skip)).toBe(false);
+    expect(main).toHaveFocus();
+    expect(confirm()).toBeEnabled();
+    expect(receive).not.toHaveBeenCalled();
+    view.unmount();
+    expect(document.title).toBe(previousTitle);
   });
 
   it("starts immediately and keeps Verifying visible for one second on a fast response", async () => {

@@ -1,9 +1,9 @@
 # Waitlist staging and production readiness
 
-**Evidence snapshot: 2026-12-23.** A staging tester completed the public waitlist
-flow through welcome delivery, removal and re-registration. **Production intake
-is not ready.** Next, verify [staging authentication](#staging-authentication) and complete
-the [failure and recovery checks](#exercise-failure-and-recovery).
+**Evidence snapshot: 2026-12-23.** Staging intake and dispatch were paused after the
+[baseline checks](#baseline-and-paused-staging-a1-and-a21). The [controlled lifecycle
+retest](#follow-one-address-through-the-lifecycle) is deferred. Resend and abuse controls
+passed [offline checks](#resend-limits-and-abuse-prevention-a23). **Production intake is not ready.**
 
 Use this checklist with the [system record](../systems/0002-waitlist-and-transactional-email.md),
 [deployment guide](deployment.md#waitlist-staging) and [troubleshooting guide](waitlist-troubleshooting.md).
@@ -15,7 +15,7 @@ past evidence, not a guarantee about the current deployment.
 | Verified | Observed for the named scope, such as a local test or a deployed binding. |
 | Implemented but unverified | Code exists; the live behavior still needs evidence. |
 | Pending | A setup, review or acceptance step remains open. |
-| Deferred | A separate future capability or decision. |
+| Deferred | A check, capability or decision scheduled for later. |
 
 Record the date, environment, revision, Worker version, expected result and observed
 outcome when completing an item. Use aggregate counts and fixed result codes. Keep
@@ -29,8 +29,8 @@ test notes, application logs and analytics.
   `sdr-email-staging`. Both Workers had preview and `workers.dev` URLs disabled.
 - [x] **Access configuration:** the self-hosted application covered the whole hostname
   with the Cloudflare account-member policy, Cloudflare identity provider, 24-hour
-  session and HttpOnly cookie. Anonymous requests were challenged. Browser login,
-  non-member denial and private-link handling still need the checks below.
+  session and HttpOnly cookie. Anonymous requests were challenged. Non-member denial
+  and expired sessions still need the checks below.
 - [x] **Storage:** the active `WAITLIST_DB` matched `sdr-waitlist-staging`. Migrations
   `0001`–`0004` produced eight waitlist tables, eight explicit indexes and six triggers.
   `quick_check` returned `ok` and `foreign_key_check` found no violations.
@@ -61,7 +61,24 @@ revision `6ad9b71`. Read-only checks captured the following state **before confi
 the original verification link showed the already-confirmed state on reuse, and
 unsubscribe and re-registration worked. These are user-visible results; the table
 above predates them. Post-confirmation D1 counts and duplicate-send checks remain
-open. [Disable diagnostics](waitlist-troubleshooting.md#finish-diagnosis) after diagnosis.
+open.
+
+### Baseline and paused staging (A1 and A2.1)
+
+On 2026-12-23, the A1 audit found Email `38679cd6` and Marketing `a974985e` each
+serving 100% of traffic. D1 had no members, pending requests or outstanding mail.
+At revision `3314827`, 135 focused offline tests passed (91 Email, 44 Marketing).
+
+- [x] **Pause:** Email `e8d9568c` served 100% of traffic with `WAITLIST_DIAGNOSTICS`,
+  `WAITLIST_INTAKE` and `WAITLIST_DISPATCH` all `false`. The one-minute schedule
+  continued to run. Cleanup queries were observed, but no records were due for deletion.
+- [x] **Access:** anonymous requests to the pages, favicon and all three waitlist endpoints
+  redirected to Access. After fresh member login, the tester saw both synthetic links
+  clear their fragments and display the expected confirmation buttons.
+- [x] **Paused behavior:** the tester saw invalid verification feedback, the same removal
+  message on repeated use of a synthetic link, and a signup failure. D1 still had zero
+  pending requests, members and queued messages. These checks did not capture HTTP
+  status codes or exercise removal of a real membership.
 
 ## Controlled staging test
 
@@ -77,9 +94,9 @@ contents, exposed routes, lost fragments or sensitive data in telemetry.
 - [ ] Check the actual intake, dispatch, diagnostics and Marketing build settings.
   For a fresh rehearsal, [pause intake and dispatch](deployment.md#pause-recovery-and-rollback)
   first. Keep optional analytics off. Check scheduled cleanup runs while dispatch is off.
-- [ ] Follow the [Access and private-link checks](deployment-cloudflare.md#check-access-and-private-links)
-  for anonymous, member, non-member and expired sessions. Use synthetic fragments
-  through fresh login. Confirm both link pages clear the fragment and wait for a click.
+- [ ] Follow the [Access and private-link checks](deployment-cloudflare.md#check-access-and-private-links).
+  Check non-member denial and expired sessions. With synthetic fragments, verify in the
+  browser network panel that opening either page sends no waitlist POST before a click.
 - [ ] Verify link destinations and [review both queues](deployment-cloudflare.md#staging-email-delivery).
   Once authorized, enable `WAITLIST_DISPATCH`, then `WAITLIST_INTAKE`, then set
   `VITE_WAITLIST_INTAKE=true` and deploy Marketing → staging. Keep
@@ -87,39 +104,93 @@ contents, exposed routes, lost fragments or sensitive data in telemetry.
 
 ### Follow one address through the lifecycle
 
-For a fresh run, capture aggregate counts before submitting. Reuse the verification
-link before removing the membership, while its replay marker is still valid.
+**A2.2 — Deferred staging retest.** The [earlier inbox checks](#staging-after-the-siteverify-fix)
+also covered the verification loader on re-registration. The checklist below is for a fresh
+run with browser responses, aggregate D1 counts and both queues checked at each step.
 
-| Done | Action | Evidence to collect |
-| --- | --- | --- |
-| ☐ | Check the browser response to a new controlled signup. | `POST /waitlist/signup` returns `200` and `accepted: true`. The form prompts the tester to check their inbox. |
-| ☑ | Check the resulting D1 request and verification queue. | The [post-fix snapshot](#staging-after-the-siteverify-fix) shows one pending public request, provider acceptance and no membership. |
-| ☑ | Check the controlled inbox. | The tester received the verification message and opened the link on the site. |
-| ☑ | Explicitly confirm on the site. | The tester clicked **Confirm my email** and saw the waitlist confirmation. |
-| ☑ | Check the verification transition. | The tester reported the loader worked on re-registration. [Route tests](../../apps/marketing/src/routes/verify.test.tsx) cover the one-second minimum and longer requests. |
-| ☐ | Check reduced motion and keyboard focus in both themes. | A static clock replaces the spinner. The disabled action prevents repeat submission and focus moves to the result heading. |
-| ☐ | Check network and storage effects on a fresh run. | Opening sends no confirmation POST. Clicking returns `joined`, consumes one pending request and creates one member with one welcome queued. |
-| ☑ | Check the inbox after joining. | The tester received the welcome email. |
-| ☑ | Reopen and confirm the original verification link. | The site reported that membership was already confirmed. |
-| ☐ | Check replay side effects. | `already_confirmed` creates no new member, welcome or completion event. |
-| ☑ | Use the welcome link to unsubscribe. | The tester confirmed removal worked. |
-| ☑ | Register the same address again. | The tester successfully repeated signup and verification. |
-| ☐ | Verify removal and retry safety on a controlled run. | Opening alone changes nothing. Removal and retry return `204`. Old removal links cannot remove a later registration. |
+- [ ] **While paused**, verify the Marketing build includes `b2b0fa1`. A valid submission
+  should show “Waitlist signup is temporarily unavailable. Please check back later.”
+  The address stays valid and editable. For a Worker `503`, check that the diagnostic
+  header is absent.
+- [ ] Complete [pre-send checks](#before-a-new-send), record baseline counts and submit
+  one controlled address. Expect `200` with `accepted: true`, one pending request and
+  no new member.
+- [ ] Repeat signup within 60 seconds of the first request, before waiting for delivery.
+  Use a fresh challenge. Expect the same acknowledgement, no replacement and exactly
+  one verification email across both attempts.
+- [ ] Open the verification link. Expect no confirmation POST or membership change.
+- [ ] Click **Confirm my email**. Expect `200` with `joined`, one pending request consumed,
+  one new member and one welcome receipt queued. Check the inbox for that receipt.
+- [ ] Confirm the original link again before its deadline. Expect `already_confirmed`
+  without a new member, welcome receipt or completion event.
+- [ ] Submit the member address again. Expect `accepted: true` without a new pending row or mail.
+- [ ] Open the welcome email's removal link. Check that opening alone changes nothing.
+  Click **Unsubscribe** and verify `204` and removal of the membership.
+- [ ] Repeat removal with the same link. Expect `204` and no further change.
+- [ ] Register and confirm the same address again. Verify a new membership and welcome receipt.
+- [ ] Reuse the first removal link. Expect `204` with the new membership still present.
 
-For both messages, verify `Stale Co. <no-reply@sdr.staleco.com>`, no `Reply-To`, and
-“This is an automated email. Please do not reply.” Check HTML and plain text, inline and
-blocked images, light and dark themes, mobile and desktop mail clients and intact fragments.
-Check the site at XL, desktop, tablet, mobile and mobile menu-open sizes in both themes.
+### Resend limits and abuse prevention (A2.3)
+
+**Offline verified, 2026-12-23, revision `b2b0fa1`:** 79 tests passed across six Email
+test files. [SQLite verification tests](../../apps/email/src/waitlist/verification.test.ts)
+covered the 60-second boundary, concurrent case variants, the rolling limit and retry
+rotation. [Admin tests](../../apps/email/src/waitlist/review.test.ts) checked the shared
+resend allowance. The [HTTP tests](../../apps/email/src/waitlist/app.test.ts) and
+[local adapter tests](../../apps/email/scripts/local-server.test.ts) checked request bounds,
+origin rejection and throttling. [Worker tests](../../apps/email/src/waitlist/production.test.ts)
+and [Turnstile tests](../../apps/email/src/waitlist/turnstile.test.ts) used simulated providers.
+
+**Pending on staging:** use a separate controlled request after [pre-send checks](#before-a-new-send).
+
+- [ ] After the first verification email arrives and at least 60 seconds have passed since
+  signup, submit two concurrent resend requests with separate fresh challenges. Verify
+  only one replacement is queued and the old link becomes `invalid`.
+- [ ] Verify five accepted replacements per rolling 24 hours, excluding the initial request.
+  A blocked sixth attempt must leave the latest link usable and queue no mail. Check that
+  another replacement becomes eligible when the oldest resend leaves the window.
+- [ ] Check [Turnstile replay](deployment-cloudflare.md#staging-turnstile) after provider
+  propagation and wrong origins (`403`), malformed JSON (`400`) and oversized bodies (`413`).
+  Verify no signup writes or mail. Keep challenge values out of saved evidence.
+- [ ] Check the deployed limiter (configured for 10 requests per 60 seconds). Expect
+  `429` with `Retry-After: 60` when throttled. A blocked attempt must not enqueue mail.
+
+### Browser and accessibility checks (A3)
+
+- [x] **Offline assessment, 2026-12-23, `b2b0fa1`:** 44 focused tests passed
+  (33 Marketing, six shared components and five Email). The [template tests](../../apps/email/src/email/templates/waitlist/layout.test.ts)
+  checked both message formats and embedded artwork. The [sender test](../../apps/email/src/email/delivery/send.test.ts)
+  checked the sender and excluded `Reply-To` with a simulated provider.
+- [x] **A3.1 local changes on `b2b0fa1`, 2026-12-23:** 34 Marketing and eight
+  shared-component tests passed. The [verification tests](../../apps/marketing/src/routes/verify.test.tsx)
+  checked that skipping navigation focuses the main content and leaves confirmation
+  available without submitting. [Footer tests](../../packages/components/src/marketing/marketing.test.tsx)
+  checked pause and resume controls, focus and reduced-motion behavior.
+
+**Pending in browsers and mail clients:**
+
+- [ ] Check that the hero and mobile menu make no claim that signup is open while paused.
+  Use the keyboard to open the menu, close it with Escape and check focus returns to Menu.
+- [ ] Check the tab titles on verification and unsubscribe. Use **Skip to content** on both
+  pages. Focus should clear the sticky header without changing the URL or submitting.
+- [ ] Pause and resume the footer animation with the keyboard. With reduced motion enabled,
+  check that the footer stays still and the control is absent.
+- [ ] Check screen reader announcements for pending, error and success states. During an
+  authorized signup, complete the security check with the keyboard and verify retry focus.
+- [ ] Check reduced motion and keyboard focus in both themes. A static clock replaces the
+  spinner and matches the status text color. Check that **Verifying** lasts at least one
+  second, repeat submission is disabled and focus moves to the result heading.
+- [ ] Check both themes at the [reference widths](../architecture/design-system.md#marketing-home-artwork--theme-parity):
+  1920, 1440, 768 and 390 pixels, including the open menu at 390 × 844.
+- [ ] For both messages, verify `Stale Co. <no-reply@sdr.staleco.com>`, no `Reply-To`, and
+  “This is an automated email. Please do not reply.” Check HTML and plain text, inline and
+  blocked images, light and dark themes, mobile and desktop mail clients and intact fragments.
 
 ### Exercise failure and recovery
 
-- [ ] Confirm replay of a redeemed Turnstile response is rejected after provider propagation.
-  Check wrong origins, malformed input and throttling. Keep tokens out of saved artifacts.
-- [ ] With a separate pending request, test a resend before 60 seconds, an accepted
-  replacement at or after 60 seconds and the five-resend rolling daily limit. Only an
-  accepted replacement should invalidate the prior link. Check duplicate member signup.
 - [ ] Test just before and exactly at the 24-hour deadline, concurrent confirmation,
-  delayed mail, retries and abandoned claims. Verify seven-day pending cleanup, expired
+  delayed mail, retries and abandoned claims. A verification retry must rotate the link
+  without extending expiry or using a resend. Verify seven-day pending cleanup, expired
   replay-marker removal and 30-day admin audit cleanup with controlled fixtures.
 - [ ] Rehearse [pause, recovery and rollback](deployment.md#pause-recovery-and-rollback).
   Keep confirmation, unsubscribe and cleanup working. Check for in-flight mail, queued

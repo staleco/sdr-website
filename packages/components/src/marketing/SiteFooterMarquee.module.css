@@ -1,7 +1,30 @@
 .marquee {
   --gap: var(--sdr-space-11);
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: var(--sdr-space-4);
   padding: var(--sdr-space-4-5) var(--sdr-space-6);
+}
+
+.viewport {
+  flex: 1;
+  overflow: hidden;
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  width: var(--sdr-space-11);
+  aspect-ratio: 1;
+  border: var(--sdr-rule) solid currentColor;
+  border-radius: var(--sdr-radius-round);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  color: var(--sdr-color-accent-ink);
 }
 
 .marqueeTrack {

@@ -136,7 +136,7 @@ function MobileNavigation({
             renderLink={(props) => <Link to="/" hash="waitlist" {...props} />}
           />
 
-          <p className={styles.drawerFootnote}>EARLY ACCESS &nbsp;·&nbsp; WAITLIST OPEN</p>
+          <p className={styles.drawerFootnote}>EARLY ACCESS &nbsp;·&nbsp; SDR WAITLIST</p>
         </div>
       </dialog>
     </>

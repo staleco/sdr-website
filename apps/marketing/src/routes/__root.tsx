@@ -77,16 +77,42 @@ function WaitlistFooter({ signInHref }: Pick<SiteFooterProps, "signInHref">) {
   );
 }
 
+function useWaitlistTitle(path: string) {
+  useEffect(() => {
+    if (path !== "/verify" && path !== "/unsubscribe") return;
+    const previous = document.title;
+    document.title =
+      path === "/verify" ? "Verify your email — SDR waitlist" : "Unsubscribe — SDR waitlist";
+    return () => {
+      document.title = previous;
+    };
+  }, [path]);
+}
+
 export function RootLayout() {
   const path = useRouterState({
     select: (state) => state.location.pathname.replace(/\/$/, ""),
   });
+  useWaitlistTitle(path);
+  const main = useRef<HTMLElement>(null);
   const privateLink = path === "/unsubscribe" || path === "/verify";
   const signInHref = buildAccountsHref("/sign-in");
   const page = (
     <div className={styles.layout}>
+      {/* biome-ignore lint/a11y/useValidAnchor: Navigate to the main landmark without changing the fragment used by private email links. */}
+      <a
+        className={styles.skip}
+        href="#content"
+        onClick={(event) => {
+          event.preventDefault();
+          main.current?.focus({ preventScroll: true });
+          main.current?.scrollIntoView({ block: "start" });
+        }}
+      >
+        Skip to content
+      </a>
       <SiteHeader Link={MarketingLink} signInHref={signInHref} />
-      <main className={styles.main}>
+      <main ref={main} id="content" tabIndex={-1} className={styles.main}>
         <Outlet />
       </main>
       {privateLink ? (

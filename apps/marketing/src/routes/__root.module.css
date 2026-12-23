@@ -4,6 +4,25 @@
   flex-direction: column;
 }
 
+.skip {
+  position: fixed;
+  inset-block-start: var(--sdr-space-2);
+  inset-inline-start: var(--sdr-space-2);
+  z-index: var(--sdr-z-overlay);
+  padding: var(--sdr-space-2) var(--sdr-space-4);
+  background: var(--sdr-color-bg);
+  color: var(--sdr-color-accent-ink);
+}
+
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+
 .main {
   flex: 1;
+  scroll-margin-top: var(--sdr-space-16);
+}
+
+.main:focus-visible {
+  outline-offset: calc(-1 * var(--sdr-rule-strong));
 }

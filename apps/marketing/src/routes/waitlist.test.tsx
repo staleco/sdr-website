@@ -1,7 +1,8 @@
 import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { StrictMode } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WidgetOptions } from "../lib/turnstile";
 import { routeTree } from "../routeTree.gen";
 
@@ -30,6 +31,8 @@ async function form() {
 }
 
 describe("waitlist challenge", () => {
+  afterAll(() => ScrollTrigger.disable());
+
   beforeEach(() => {
     vi.stubEnv("VITE_WAITLIST_ANALYTICS", undefined);
     vi.stubEnv("VITE_WAITLIST_INTAKE", "true");

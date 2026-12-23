@@ -155,7 +155,7 @@ export function HeroSection({ ref, videoSrc, onJoinWaitlist }: HeroSectionProps)
             <span className={styles.liveDot} aria-hidden="true" />
             <span>EARLY ACCESS</span>
             <span className={styles.ribbonDivider} aria-hidden="true" />
-            <span className={styles.ribbonMint}>WAITLIST OPEN</span>
+            <span className={styles.ribbonMint}>SDR WAITLIST</span>
           </div>
         </div>
 

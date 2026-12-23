@@ -91,16 +91,18 @@ html[data-theme="light"] .status span {
   color: var(--sdr-ink-primary);
 }
 
-.status[data-icon="pending"],
-.status[data-icon="spinner"] {
-  --icon-light: url("../assets/waitlist/pending.svg");
-  --icon-dark: var(--icon-light);
+.status[data-icon="pending"] span,
+.status[data-icon="spinner"] span {
+  --icon-light: none;
+  --icon-dark: none;
+  background-color: currentColor;
+  mask: url("../assets/waitlist/pending.svg") center / contain no-repeat;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .status[data-icon="spinner"] span {
-    --icon-light: none;
-    --icon-dark: none;
+    mask: none;
+    background-color: transparent;
     border: var(--sdr-space-half) solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;
