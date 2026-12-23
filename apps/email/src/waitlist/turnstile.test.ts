@@ -39,7 +39,13 @@ describe("Worker Turnstile verification", () => {
     expect(await workerVerifier(config)?.(token, signal)).toBe("rejected");
   });
 
-  it("fails closed on provider outages, inconsistent replies and invalid secrets", async () => {
+  it.each([200, 400])("recognizes an explicit secret rejection on HTTP %i", async (status) => {
+    const body = { success: false, "error-codes": ["invalid-input-secret"] };
+    vi.stubGlobal("fetch", async () => Response.json(body, { status }));
+    expect(await workerVerifier(config)?.(token, signal)).toBe("invalid_secret");
+  });
+
+  it("fails closed on provider outages and inconsistent replies", async () => {
     const send = vi
       .fn<typeof fetch>()
       .mockRejectedValueOnce(new Error("offline"))
@@ -47,9 +53,7 @@ describe("Worker Turnstile verification", () => {
       .mockResolvedValueOnce(new Response("<html>"))
       .mockResolvedValueOnce(Response.json({ ...success, success: "true" }))
       .mockResolvedValueOnce(Response.json({ ...success, "error-codes": ["internal-error"] }))
-      .mockResolvedValueOnce(
-        Response.json({ success: false, "error-codes": ["invalid-input-secret"] }),
-      );
+      .mockResolvedValueOnce(Response.json(success, { status: 400 }));
     vi.stubGlobal("fetch", send);
     const verify = workerVerifier(config);
     for (let i = 0; i < 6; i++) expect(await verify?.(token, signal)).toBe("unavailable");

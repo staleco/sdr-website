@@ -1,6 +1,6 @@
 import { marketingHost, publicHostname } from "./origins.ts";
 
-type Verdict = "verified" | "rejected" | "unavailable";
+type Verdict = "verified" | "rejected" | "invalid_secret" | "unavailable";
 export type VerifyToken = (token: string, signal: AbortSignal) => Promise<Verdict>;
 
 type TurnstileConfig = Partial<
@@ -11,10 +11,10 @@ function classify(value: unknown, matches: (host: string, action: unknown) => bo
   if (!value || typeof value !== "object" || !("success" in value)) return "unavailable";
   const errors = "error-codes" in value ? value["error-codes"] : undefined;
   if (value.success === false) {
+    if (!Array.isArray(errors)) return "unavailable";
     const rejected = ["invalid-input-response", "missing-input-response", "timeout-or-duplicate"];
-    return Array.isArray(errors) && errors.some((code) => rejected.includes(code))
-      ? "rejected"
-      : "unavailable";
+    if (errors.some((code) => rejected.includes(code))) return "rejected";
+    return errors.includes("invalid-input-secret") ? "invalid_secret" : "unavailable";
   }
   if (value.success !== true || !("hostname" in value) || typeof value.hostname !== "string") {
     return "unavailable";
@@ -37,8 +37,10 @@ export function siteverify(
         redirect: "error",
         signal,
       });
-      if (!response.ok) return "unavailable";
-      return classify(await response.json(), matches);
+      if (!response.ok && (response.status < 400 || response.status >= 500)) return "unavailable";
+      const verdict = classify(await response.json(), matches);
+      // A 4xx may explain a secret failure, but can never validate a challenge.
+      return response.ok || verdict === "invalid_secret" ? verdict : "unavailable";
     } catch {
       return "unavailable";
     }

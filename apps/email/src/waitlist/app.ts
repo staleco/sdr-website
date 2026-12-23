@@ -5,14 +5,26 @@ import type { VerifyToken } from "./turnstile.ts";
 import { unsubscribe } from "./unsubscribe.ts";
 import { confirmEmail, requestVerification } from "./verification.ts";
 
+type SignupPause = "intake_disabled" | "dispatch_unavailable" | "turnstile_config";
+export type Diagnostic =
+  | SignupPause
+  | "turnstile_invalid_secret"
+  | "turnstile_unavailable"
+  | "rate_limiter"
+  | "database_binding"
+  | "database_write"
+  | "timeout"
+  | "unexpected";
+
 interface Dependencies {
   admits: (request: Request) => boolean;
   limit: (key: string) => Promise<{ success: boolean }>;
-  verify: VerifyToken | undefined;
+  verify: VerifyToken | SignupPause;
   query: Query;
+  fail: (reason: Diagnostic) => Response;
 }
 
-const SIGNUP = "/waitlist/signup";
+export const SIGNUP = "/waitlist/signup";
 const VERIFY = "/waitlist/verify";
 const UNSUBSCRIBE = "/waitlist/unsubscribe";
 export const unavailable = () => failure(503, "unavailable", "Could not confirm request");
@@ -29,14 +41,23 @@ function failure(
   return Response.json({ error: { code, message } }, { status, headers });
 }
 
+async function checkLimit(request: Request, deps: Dependencies) {
+  const key = request.headers.get("CF-Connecting-IP") || "local";
+  try {
+    const limit = await deps.limit(key);
+    if (limit.success !== true) return failure(429, "rate_limited", "Try again in a minute");
+  } catch {
+    return deps.fail("rate_limiter");
+  }
+}
+
 async function submit(request: Request, deps: Dependencies, signal: AbortSignal) {
   if (!deps.admits(request)) return failure(403, "forbidden", "Request not permitted");
   const { pathname: path, search } = new URL(request.url);
-  if (path === SIGNUP && !deps.verify) return unavailable();
-  const key = request.headers.get("CF-Connecting-IP") || "local";
-  const limit = await deps.limit(key);
-  if (limit.success !== true) return failure(429, "rate_limited", "Try again in a minute");
-  if (signal.aborted) return unavailable();
+  if (path === SIGNUP && typeof deps.verify !== "function") return deps.fail(deps.verify);
+  const denied = await checkLimit(request, deps);
+  if (denied) return denied;
+  if (signal.aborted) return deps.fail("unexpected");
   if (search) return failure(400, "invalid_request", "Unexpected query");
   const type = request.headers.get("Content-Type")?.split(";")[0]?.trim().toLowerCase();
   if (type !== "application/json" || request.headers.has("Content-Encoding")) {
@@ -44,7 +65,7 @@ async function submit(request: Request, deps: Dependencies, signal: AbortSignal)
   }
 
   const body = await readSubmission(request, signal);
-  if (signal.aborted) return unavailable();
+  if (signal.aborted) return deps.fail("unexpected");
   if (body.status === 413) return failure(413, "too_large", "Request too large");
   if (body.status === 400) return failure(400, "invalid_request", "Expected JSON");
   if (path === UNSUBSCRIBE) {
@@ -57,35 +78,46 @@ async function submit(request: Request, deps: Dependencies, signal: AbortSignal)
     if (!status) return failure(400, "invalid_request", "Invalid link");
     return success({ status });
   }
-  if (path !== SIGNUP || !deps.verify) return unavailable();
-  return signup(deps.query, deps.verify, body.value, signal);
+  if (path !== SIGNUP) return deps.fail("unexpected");
+  return signup(deps, body.value, signal);
 }
 
 function success(data: { accepted: true } | { status: string }) {
   return Response.json({ data }, { headers: { "Cache-Control": "no-store" } });
 }
 
-async function signup(query: Query, verify: VerifyToken, value: unknown, signal: AbortSignal) {
+async function signup(deps: Dependencies, value: unknown, signal: AbortSignal) {
+  if (typeof deps.verify !== "function") return deps.fail(deps.verify);
   const result = parseSubmission(value);
   if (result.status === 400) return failure(400, "invalid_email", "Enter a valid email address");
   if (result.status === 403) return rejected();
-  const verdict = await verify(result.token, signal);
-  if (signal.aborted || verdict === "unavailable") return unavailable();
+  const verdict = await deps.verify(result.token, signal);
+  if (signal.aborted) return deps.fail("unexpected");
+  if (verdict === "invalid_secret") return deps.fail("turnstile_invalid_secret");
+  if (verdict === "unavailable") return deps.fail("turnstile_unavailable");
   if (verdict !== "verified") return rejected();
-  await requestVerification(query, result.email);
+  try {
+    await requestVerification(deps.query, result.email);
+  } catch {
+    return deps.fail("database_write");
+  }
   return success({ accepted: true });
 }
 
 async function handleRequest(request: Request, deps: Dependencies) {
   const controller = new AbortController();
   const expired = new Promise<Response>((resolve) => {
-    controller.signal.addEventListener("abort", () => resolve(unavailable()), { once: true });
+    controller.signal.addEventListener(
+      "abort",
+      () => resolve(deps.fail(request.signal.aborted ? "unexpected" : "timeout")),
+      { once: true },
+    );
   });
   const cancel = () => controller.abort();
   const timeout = setTimeout(cancel, 6000);
   request.signal.addEventListener("abort", cancel, { once: true });
   try {
-    if (request.signal.aborted) return unavailable();
+    if (request.signal.aborted) return deps.fail("unexpected");
     return await Promise.race([submit(request, deps, controller.signal), expired]);
   } finally {
     clearTimeout(timeout);
@@ -93,9 +125,13 @@ async function handleRequest(request: Request, deps: Dependencies) {
   }
 }
 
-export function createWaitlistApp(deps: Dependencies) {
+export function createWaitlistApp(
+  options: Omit<Dependencies, "fail">,
+  fail: Dependencies["fail"] = unavailable,
+) {
+  const deps = { ...options, fail };
   const app = new Hono();
-  app.onError(unavailable);
+  app.onError(() => fail("unexpected"));
   for (const path of [SIGNUP, VERIFY, UNSUBSCRIBE]) {
     app.post(path, (c) => handleRequest(c.req.raw, deps));
     app.all(path, () => failure(405, "method_not_allowed", "POST required"));

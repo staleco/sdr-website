@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDatabase } from "../../scripts/local-server";
 import { canSend, handlePublicRequest, runMaintenance } from "./production";
 import type { Query } from "./registrations";
@@ -57,6 +57,7 @@ beforeEach(() => {
 
 afterEach(() => {
   db.close();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
@@ -183,4 +184,115 @@ it("allows admin search and removal but prevents mail requests while dispatch is
   await expect(review({ action: "resend", id: 1, actor })).rejects.toThrow();
   expect(await review({ action: "remove", id: 1, actor })).toBe("ok");
   expect(db.prepare("SELECT * FROM waitlist_requests").all()).toEqual([]);
+});
+
+describe("staging signup diagnostics", () => {
+  const header = "X-Waitlist-Diagnostic";
+  const hostname = "staging.sdr.staleco.com";
+  const target = `https://${hostname}`;
+  const staging = {
+    ...settings,
+    WAITLIST_ORIGIN: target,
+    TURNSTILE_HOSTNAMES: hostname,
+    WAITLIST_DIAGNOSTICS: "true",
+  };
+  const request = () => post("signup", signup, target, target);
+  const verified = () => Response.json({ success: true, hostname, action: "waitlist_signup" });
+
+  async function check(response: Response, reason: string | null) {
+    expect(response.status).toBe(503);
+    expect(response.headers.get(header)).toBe(reason);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(await response.json()).toEqual({
+      error: { code: "unavailable", message: "Could not confirm request" },
+    });
+  }
+
+  it("distinguishes binding failures and paused or incomplete signup settings", async () => {
+    await check(await handlePublicRequest(request(), staging, undefined), "database_binding");
+    for (const [override, reason] of [
+      [{ SIGNUP_LIMIT: undefined }, "rate_limiter"],
+      [{ WAITLIST_INTAKE: "false" }, "intake_disabled"],
+      [{ WAITLIST_DISPATCH: "false" }, "dispatch_unavailable"],
+      [{ EMAIL: undefined }, "dispatch_unavailable"],
+      [{ TURNSTILE_SECRET: undefined }, "turnstile_config"],
+      [{ TURNSTILE_HOSTNAMES: "other.example" }, "turnstile_config"],
+    ] as const) {
+      await check(await handlePublicRequest(request(), { ...staging, ...override }, query), reason);
+    }
+    expect(siteverify).not.toHaveBeenCalled();
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it("returns only fixed categories, never provider or storage details", async () => {
+    const failure = new Error(`SQL ${email} synthetic-token ${settings.TURNSTILE_SECRET}`);
+    const submit = () => handlePublicRequest(request(), staging, query);
+    limit.mockRejectedValueOnce(failure);
+    await check(await submit(), "rate_limiter");
+    siteverify.mockResolvedValueOnce(
+      Response.json({ success: false, "error-codes": ["invalid-input-secret", failure.message] }),
+    );
+    await check(await submit(), "turnstile_invalid_secret");
+    siteverify.mockRejectedValueOnce(failure);
+    await check(await submit(), "turnstile_unavailable");
+    expect(query).not.toHaveBeenCalled();
+    siteverify.mockResolvedValueOnce(verified());
+    query.mockRejectedValueOnce(failure);
+    await check(await submit(), "database_write");
+    const consumed = request();
+    await consumed.text();
+    await check(await handlePublicRequest(consumed, staging, query), "unexpected");
+  });
+
+  it("identifies the request deadline without starting a write", async () => {
+    vi.useFakeTimers();
+    siteverify.mockImplementationOnce(() => new Promise(() => {}));
+    const pending = handlePublicRequest(request(), staging, query);
+    await vi.advanceTimersByTimeAsync(6000);
+    await check(await pending, "timeout");
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it("requires explicit opt-in and the exact staging signup even on early failures", async () => {
+    for (const flag of [undefined, "false", "TRUE"]) {
+      const env = { ...staging, WAITLIST_DIAGNOSTICS: flag };
+      await check(await handlePublicRequest(request(), env, undefined), null);
+    }
+    const live = "https://sdr.staleco.com";
+    const production = {
+      ...staging,
+      WAITLIST_ORIGIN: live,
+      TURNSTILE_HOSTNAMES: "sdr.staleco.com",
+    };
+    const liveRequest = post("signup", signup, live, live);
+    const rejection = { success: false, "error-codes": ["invalid-input-secret"] };
+    siteverify.mockResolvedValueOnce(Response.json(rejection));
+    await check(await handlePublicRequest(liveRequest, production, query), null);
+    expect(query).not.toHaveBeenCalled();
+    const forged = request();
+    forged.headers.set("Host", "other.example");
+    for (const req of [
+      forged,
+      post("signup", signup, target, live),
+      post("signup", signup, live, target),
+      post("signup?debug=true", signup, target, target),
+      post("verify", {}, target, target),
+      post("unsubscribe", {}, target, target),
+      new Request(`${target}/waitlist/signup`, { headers: { Origin: target } }),
+    ]) {
+      await check(await handlePublicRequest(req, staging, undefined), null);
+    }
+  });
+
+  it("omits diagnostics for success, rejected challenges and ordinary throttling", async () => {
+    limit.mockResolvedValueOnce({ success: false });
+    const denied = { success: false, "error-codes": ["invalid-input-response"] };
+    siteverify.mockResolvedValueOnce(Response.json(denied));
+    siteverify.mockResolvedValueOnce(verified());
+    for (const status of [429, 403, 200]) {
+      const response = await handlePublicRequest(request(), staging, query);
+      expect(response.status).toBe(status);
+      expect(response.headers.has(header)).toBe(false);
+    }
+  });
 });

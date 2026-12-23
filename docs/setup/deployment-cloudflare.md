@@ -258,6 +258,38 @@ before public launch. During a controlled staging test, confirm a fresh challeng
 confirm replay is rejected. Keep tokens out of logs. Verification and unsubscribe do not
 require Turnstile.
 
+## Diagnose a staging signup 503
+
+1. Confirm [Access protects the site and API](#check-access-and-private-links). Deploy the
+   updated `email` → `staging` Worker through [GitHub Actions](deployment-github.md#run-a-deployment).
+2. In **Workers & Pages → sdr-email-staging → Settings → Variables and Secrets**, set the
+   **Text** variable `WAITLIST_DIAGNOSTICS` to `true` and deploy the settings. It defaults
+   to off. No Marketing rebuild is needed.
+3. During a [controlled delivery test](#staging-email-delivery), open the browser's
+   **Network** panel and submit the form with a fresh challenge. Select **POST
+   /waitlist/signup → Headers → Response Headers**. Share only the `X-Waitlist-Diagnostic`
+   value, never the payload, cookies, other headers or a network export.
+4. Set `WAITLIST_DIAGNOSTICS` to `false` or remove it and deploy the settings when done.
+   `keep_vars` preserves the switch across code deployments.
+
+| Header value | What to check |
+| --- | --- |
+| `intake_disabled` | Check whether `WAITLIST_INTAKE` is intentionally paused. |
+| `dispatch_unavailable` | Check `WAITLIST_DISPATCH`, the Email binding and sender. |
+| `turnstile_config` | Check the secret binding and hostname allowlist. The verifier could not start. |
+| `turnstile_invalid_secret` | Siteverify reported `invalid-input-secret`. Check the secret for the widget used by Marketing. |
+| `turnstile_unavailable` | Siteverify failed to return a usable verdict. Check provider availability and retry with a fresh challenge. |
+| `rate_limiter` | Check the rate-limit binding. Ordinary throttling returns `429`. |
+| `database_binding` | Check the active Worker's `WAITLIST_DB` binding. |
+| `database_write` | The request reached storage. Check staging D1 availability and migrations. |
+| `timeout` | The six-second deadline elapsed. A write already in progress may still commit. |
+| `unexpected` | The request was interrupted or another unclassified failure occurred. |
+
+Only Worker-generated `503` responses to an admitted, same-origin `POST` at exactly
+`https://staging.sdr.staleco.com/waitlist/signup` can include the header. If it is absent,
+check the active Worker version, switch, URL and response type. Cloudflare edge errors
+can occur before the handler runs. The JSON error remains `unavailable`.
+
 ## Remaining staging work
 
 - **Mail:** verify [controlled delivery](#staging-email-delivery) from `sdr.staleco.com` and
