@@ -57,7 +57,7 @@ public marketing site, Accounts, Dashboard, and Admin.
 | [Design system](docs/architecture/design-system.md) | Figma-synced tokens, typography, brand assets, and React components |
 | [Deployment guide](docs/setup/deployment.md) | Cloudflare Workers Static Assets, Clerk env vars, bindings, rollbacks |
 | [Cloudflare deployment setup](docs/setup/deployment-cloudflare.md) | Staging domain, token permissions, D1 and verification |
-| [Deploy from GitHub Actions](docs/setup/deployment-github.md) | Repository settings, manual deployment and troubleshooting |
+| [Deploy from GitHub Actions](docs/setup/deployment-github.md) | GitHub Environments, manual deployment and troubleshooting |
 | [Features matrix](docs/FEATURES.md) | Release-gated feature list across `v0.1`–`v1.0` |
 | [Roadmap](docs/roadmap.md) | Phased delivery across marketing, accounts, API keys, telemetry, hardening |
 

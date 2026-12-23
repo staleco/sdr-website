@@ -21,7 +21,8 @@ Staging Worker names end in `-staging`; the top-level names are for production. 
 ## Check the zone and hostname
 
 1. Select the Cloudflare account that owns `staleco.com`. Confirm the zone is **Active** and
-   copy the **account ID**, not the zone ID, for [GitHub](deployment-github.md#repository-settings).
+   copy the **account ID**, not the zone ID, into the `CLOUDFLARE_ACCOUNT_ID` secret in the
+   [matching GitHub Environment](deployment-github.md#environment-settings).
 2. Check DNS, Worker routes and Custom Domains for an existing assignment of
    `staging.sdr.staleco.com`. Resolve any exact-host conflict before deploying. Keep the
    existing proxied `*.staleco.com` record and the apex Google mail records in place.
@@ -51,9 +52,9 @@ If **Workers Routes** is missing, choose **Add policy** and change the new polic
 your membership roles. See [account token policies](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/)
 and [Workers roles](https://developers.cloudflare.com/workers/authorization/workers/).
 
-Review the scopes, create the token and save it directly as the GitHub repository secret
-`CLOUDFLARE_API_TOKEN`. The Marketing job needs no D1, mail or Turnstile access. For
-routine updates, use **Specified Workers → Editor** for each existing Worker the workflow
+Review the scopes, create the token and save it as the `CLOUDFLARE_API_TOKEN` secret in
+`sdr-staging`. Use a separate token for `sdr-production`. Marketing needs no D1, mail or
+Turnstile access. For routine updates, use **Specified Workers → Editor** for each Worker the workflow
 should publish. A token restricted to staging Marketing cannot create production Marketing
 or update Email. Route write access is needed when changing domain assignments.
 
@@ -177,7 +178,7 @@ migration SQL into the console to bypass that history.
 ## Waitlist runtime settings
 
 Marketing serves only static assets. Cloudflare cannot add runtime variables to that Worker.
-Use [GitHub build inputs](deployment-github.md#repository-settings) for Marketing and the
+Use [GitHub build inputs](deployment-github.md#environment-settings) for Marketing and the
 following settings on the **Email** Worker.
 
 1. Confirm the selected database is provisioned and migrated, and the account supports the
@@ -222,7 +223,7 @@ verification and unsubscribe pages also requires a staging Access session.
 
    Keep dispatch off if any work is unexpected. Do not export addresses or link credentials.
 3. For a separately authorized delivery test, enable `WAITLIST_DISPATCH` first, then
-   `WAITLIST_INTAKE`. Set `VITE_WAITLIST_INTAKE=true` in [GitHub](deployment-github.md#repository-settings)
+   `WAITLIST_INTAKE`. Set `VITE_WAITLIST_INTAKE=true` in [sdr-staging](deployment-github.md#environment-settings)
    and redeploy `marketing` → `staging` with analytics off. Test signup, explicit confirmation,
    the welcome receipt and unsubscribe. After testing or if Access fails,
    [pause both Worker switches](deployment.md#pause-recovery-and-rollback), reset
@@ -238,7 +239,7 @@ hostname and the `waitlist_signup` action on a successful Siteverify response.
 
 | Where | Setting | Staging value |
 | --- | --- | --- |
-| [Marketing build](deployment-github.md#repository-settings) | `VITE_TURNSTILE_SITE_KEY` | Public site key of the managed widget |
+| [Marketing build](deployment-github.md#environment-settings) | `VITE_TURNSTILE_SITE_KEY` | Public site key of the managed widget |
 | Email dashboard text | `WAITLIST_ORIGIN` | `https://staging.sdr.staleco.com` |
 | Email dashboard text | `TURNSTILE_HOSTNAMES` | `staging.sdr.staleco.com` |
 | Email Worker secret | `TURNSTILE_SECRET` | Secret binding present on `sdr-email-staging`; verify the match with a live challenge |

@@ -41,7 +41,7 @@ before switching documents.
 
 - [Deployment Guide](setup/deployment.md) — Cloudflare Workers Static Assets, Clerk environment variables, Service Bindings, and rollbacks
 - [Cloudflare deployment setup](setup/deployment-cloudflare.md) — staging domain, deployment token, D1 migrations and live checks
-- [Deploy from GitHub Actions](setup/deployment-github.md) — manual Marketing and Email deployments, repository settings and troubleshooting
+- [Deploy from GitHub Actions](setup/deployment-github.md) — GitHub Environments, manual Marketing and Email deployments, and troubleshooting
 
 ## Planning
 

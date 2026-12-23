@@ -7,8 +7,8 @@ For the first Marketing deployment:
 
 1. [Prepare Cloudflare](deployment-cloudflare.md) — check the zone and Custom Domain, then
    create the deployment token. The separate waitlist D1 setup is for the Email Worker.
-2. [Deploy from GitHub Actions](deployment-github.md) — configure repository variables and
-   the secret, run the manual workflow and verify the result.
+2. [Deploy from GitHub Actions](deployment-github.md) — configure the target GitHub
+   Environment's secrets and variables, run the manual workflow and verify the result.
 
 ## Local commands
 

@@ -24,15 +24,19 @@ concurrency:
   group: sdr-cloudflare-deploy
   cancel-in-progress: false
 
+env:
+  APPLICATION: ${{ inputs.application }}
+  DEPLOY_TARGET: ${{ inputs.target }}
+
 jobs:
-  deploy:
+  preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      APPLICATION: ${{ inputs.application }}
-      DEPLOY_TARGET: ${{ inputs.target }}
+    timeout-minutes: 2
+    outputs:
+      environment: ${{ steps.validate.outputs.environment }}
     steps:
-      - name: Require the default branch
+      - name: Require the default branch and select the GitHub Environment
+        id: validate
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
@@ -40,7 +44,23 @@ jobs:
             echo "::error::Run this workflow from the repository's default branch."
             exit 1
           fi
+          case "$APPLICATION" in
+            marketing|email) ;;
+            *) echo "::error::Invalid application."; exit 1 ;;
+          esac
+          case "$DEPLOY_TARGET" in
+            staging) environment=sdr-staging ;;
+            production) environment=sdr-production ;;
+            *) echo "::error::Invalid deployment target."; exit 1 ;;
+          esac
+          echo "environment=$environment" >> "$GITHUB_OUTPUT"
 
+  deploy:
+    needs: preflight
+    environment: ${{ needs.preflight.outputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
@@ -101,12 +121,12 @@ jobs:
         working-directory: apps/email
         env:
           WORKER: ${{ steps.selection.outputs.worker }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           : "${WORKER:?Missing validated Worker selection}"
-          : "${CLOUDFLARE_ACCOUNT_ID:?Missing repository variable CLOUDFLARE_ACCOUNT_ID}"
-          : "${CLOUDFLARE_API_TOKEN:?Missing repository secret CLOUDFLARE_API_TOKEN}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing environment secret CLOUDFLARE_ACCOUNT_ID}"
+          : "${CLOUDFLARE_API_TOKEN:?Missing environment secret CLOUDFLARE_API_TOKEN}"
           # Only an explicit production choice selects the top-level Wrangler config.
           case "$DEPLOY_TARGET" in
             staging) wrangler_env=staging ;;
@@ -126,7 +146,7 @@ jobs:
             echo "- Commit: \`$GITHUB_SHA\`"
             echo "- Worker: ${WORKER:-not validated}"
             if [[ -n "$WORKER" ]]; then
-              echo "- Target: $DEPLOY_TARGET"
+              echo "- Target: $DEPLOY_TARGET (${{ needs.preflight.outputs.environment }})"
             fi
             if [[ "$WORKER" == "sdr-marketing-staging" ]]; then
               echo "- URL: https://staging.sdr.staleco.com"
