@@ -182,7 +182,7 @@ describe("waitlist analytics", () => {
     expect(receive).not.toHaveBeenCalled();
   });
 
-  it("shows retry feedback and reports only coarse failures on rejected or uncertain writes", async () => {
+  it("shows specific feedback and reports only coarse failures on rejected or uncertain writes", async () => {
     const intake = enableIntake();
     intake
       .mockResolvedValueOnce(new Response(null, { status: 400 }))
@@ -195,8 +195,13 @@ describe("waitlist analytics", () => {
     createAnalyticsPreferences().grant();
     await visit("/access");
     await waitFor(() => expect(receive).toHaveBeenCalledTimes(1));
-    const retry = /couldn’t confirm/i;
-    const messages = [/valid email/i, /security check/i, /in a minute/i, ...Array(4).fill(retry)];
+    const unavailable = /temporarily unavailable/i;
+    const messages = [
+      /valid email/i,
+      /security check/i,
+      /in a minute/i,
+      ...Array(4).fill(unavailable),
+    ];
     for (const message of messages) {
       submit("reader@example.test");
       expect(await screen.findByRole("alert")).toHaveTextContent(message);

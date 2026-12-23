@@ -26,7 +26,7 @@ type CompactFooterProps = Pick<SiteFooterProps, "signInHref" | "Link"> & { hideS
 const feedback = {
   idle: "JOIN THE WAITLIST TO BE NOTIFIED WHEN SDR IS AVAILABLE.",
   error: "Enter a valid email address.",
-  unavailable: "We couldn’t confirm your signup. Please try again.",
+  unavailable: "Waitlist signup is temporarily unavailable. Please check back later.",
   rateLimited: "Too many attempts. Please try again in a minute.",
   verifying: "Complete the security check to join the waitlist.",
   verificationFailed: "We couldn’t verify your request. Please try the security check again.",

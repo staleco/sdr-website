@@ -107,13 +107,31 @@ describe("waitlist challenge", () => {
     },
   );
 
+  it("asks visitors to check back later on a 503 and keeps their valid email", async () => {
+    signup.mockResolvedValueOnce(new Response(null, { status: 503 }));
+    const widget = mockWidget();
+    const { email, button } = await form();
+    fireEvent.click(button);
+    await waitFor(() => expect(widget.render).toHaveBeenCalledOnce());
+    act(() => widget.render.mock.calls[0]?.[1].callback("synthetic-challenge"));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Waitlist signup is temporarily unavailable. Please check back later.",
+    );
+    expect(email).toHaveValue("reader@example.test");
+    expect(email).toBeValid();
+    expect(signup).toHaveBeenCalledOnce();
+  });
+
   it("refuses a test key in a production build", async () => {
     vi.stubEnv("DEV", false);
     vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "1x00000000000000000000AA");
     const widget = mockWidget();
     const { button } = await form();
     fireEvent.click(button);
-    expect(await screen.findByRole("alert")).toHaveTextContent(/couldn’t confirm/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /signup is temporarily unavailable/i,
+    );
     expect(widget.render).not.toHaveBeenCalled();
     expect(signup).not.toHaveBeenCalled();
   });

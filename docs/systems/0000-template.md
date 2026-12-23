@@ -1,82 +1,51 @@
-# SDR-NNNN: System Name
+# SDR-NNNN: [Name the operation or flow]
 
-- **Status:** Draft | Current | Superseded by [SDR-NNNN](NNNN-short-kebab-title.md)
-- **Date:** YYYY-MM-DD
-- **Owners:** Workspace(s) or team
-- **Related ADRs:** [ADR-NNNN](../decisions/NNNN-short-kebab-title.md)
+- **Status:** Proposed
+- **Last reviewed:** YYYY-MM-DD
 
-## Summary
+## Problem and workload
 
-State the design decision, who relies on it, and the main reason it fits the problem.
+Who initiates the operation, and what result do they need? Describe typical and peak
+input sizes, request patterns, and the operation that dominates the cost.
 
-## Context & Scope
+## Constraints and assumptions
 
-- **Problem:** What need this system serves.
-- **In scope:** Components and behavior this record covers.
-- **Out of scope:** Adjacent systems documented elsewhere (link them).
+Which requirements must hold? Identify relevant limits on time, memory, consistency,
+availability, or access. Label estimates and define the variables used below.
 
-## Workload & Constraints
+## Design and execution flow
 
-Identify the frequent or costly operations, typical and peak input sizes, and relevant limits
-on latency, throughput, memory, cost, or correctness. Label assumptions and unknowns.
+1. Where does input enter, and which component validates it?
+2. Which components read, transform, or store data? What must stay true at each step?
+3. What does the caller receive, and which side effects can finish later?
 
-## Design Justification & Alternatives
+Include a small diagram if it makes a boundary or ordering requirement clearer.
 
-Compare the chosen design with viable alternatives under the same assumptions. Explain which
-constraint drove the choice, what the design gives up, and when another option would be better.
-Link related ADRs for architectural context.
+## Data structures, algorithms, and alternatives
 
-## Performance Evidence
+Compare the chosen approach with a viable alternative for the same workload. Specify
+whether costs are worst-case, average, or amortized. Explain the trade-off behind the choice.
 
-Where performance matters, explain how the data structures and algorithms affect the critical
-operations. State time and space costs and distinguish worst-case, average, or amortized bounds.
-Separate predictions from measurements. Link benchmarks with their workload and environment,
-or describe how to test the prediction. If another constraint dominates, explain how to verify it.
+| Approach | Operation | Time | Extra space | Assumptions |
+| --- | --- | --- | --- | --- |
+| [Chosen design] | [Operation] | [Cost] | [Cost] | [Conditions] |
+| [Alternative] | [Same operation] | [Cost] | [Cost] | [Conditions] |
 
-## Components
+## Failure modes
 
-| Component | Owner (workspace / repo) | Responsibility |
-| --------- | ------------------------ | -------------- |
-| Example   | `apps/example`           | What it does   |
+What can fail or become stale? Describe the caller-visible effect, how to detect it,
+and the recovery or fallback behavior.
 
-## Data Flow
+## Evidence and validation
 
-```mermaid
-sequenceDiagram
-    participant A as Caller
-    participant B as Service
-    A->>B: Request
-    B-->>A: Response
-```
+- **Correctness:** Link tests or fixtures and state which properties they verify.
+- **Performance:** Separate derived bounds from measurements. For measured results,
+  include the workload, environment, metric, and baseline. For predictions, describe
+  the experiment that would confirm or disprove them.
+- **Revisit when:** Identify the observable change that would make another design preferable.
 
-1. Numbered walkthrough of the primary path.
-2. Note where validation, authentication, and authorization happen.
+## Related records
 
-## Contracts
+Link relevant ADRs, interface contracts, implementation files, and any record this replaces.
 
-Summarize interfaces, payload shapes, and status codes. Link to the authoritative reference instead
-of duplicating full schemas.
-
-## Failure Modes
-
-| Failure | Detection | Behavior |
-| ------- | --------- | -------- |
-| Example | How it is noticed | How the system fails safely |
-
-Mark failure handling that is not yet implemented as **planned**.
-
-## Security Considerations
-
-- Trust boundaries and where untrusted input enters.
-- Secrets, bindings, and where they are allowed to live.
-- Authentication and authorization enforcement points.
-
-## Open Questions / Planned Evolution
-
-- What change in workload, constraints, or observed behavior would warrant revisiting the decision?
-- Planned changes, with roadmap or feature links.
-- Unresolved questions.
-
-## References
-
-- Related ADRs, reference docs, source files, and tests.
+[System index](README.md)

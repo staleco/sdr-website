@@ -154,9 +154,10 @@ This entry point keeps homepage art and section styles out of the shared primiti
   The header keeps the segmented links at tablet widths. Below 640px the menu uses a modal
   dialog; Escape restores trigger focus and following a link closes the drawer.
 - The app controls the footer's email, status, and callbacks. `error` indicates invalid input;
-  `rateLimited` asks the visitor to wait a minute. `unavailable` means the app could not confirm
-  signup. `verifying`, `submitting` and `submitted` lock the field and button. The app supplies
-  the themed security check through the optional `verification` slot. `verificationFailed`
+  `rateLimited` asks the visitor to wait a minute. If signup is paused or the app cannot confirm
+  the request, `unavailable` asks the visitor to check back later and keeps their email editable
+  without marking it invalid. `verifying`, `submitting` and `submitted` lock the field and button.
+  The app supplies the themed security check through the optional `verification` slot. `verificationFailed`
   keeps the address editable and invites a fresh attempt. The app clears the address and
   shows `submitted` only after [confirmed intake](overview.md#waitlist-intake).
 - The hero accepts a `videoSrc` override. Hero and manifesto refs let the app scope GSAP reveals;

@@ -207,7 +207,7 @@ describe("MarketingHomePage", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     fireEvent.click(submitButton);
     expect(emailInput).toBeValid();
-    expect(screen.getByRole("alert")).toHaveTextContent(/couldn’t confirm your signup/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/signup is temporarily unavailable/i);
     expect(screen.queryByText(/check your inbox/i)).not.toBeInTheDocument();
     expect(fetch).not.toHaveBeenCalled();
   });
