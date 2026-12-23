@@ -58,6 +58,7 @@ the Cloudflare account, zone and deployed resources separately before publishing
 | [`apps/email`](../../apps/email/wrangler.jsonc) | `sdr-email-staging` | `sdr-email` |
 | [`apps/marketing`](../../apps/marketing/wrangler.jsonc) | `sdr-marketing-staging` | `sdr-marketing` |
 | [`apps/accounts`](../../apps/accounts/wrangler.jsonc) | `sdr-accounts-staging` | `sdr-accounts` |
+| [`apps/dashboard`](../../apps/dashboard/wrangler.jsonc) | `sdr-dashboard-staging` | `sdr-dashboard` |
 | [`apps/admin`](../../apps/admin/wrangler.jsonc) | `sdr-admin-staging` | `sdr-admin` |
 
 ### Where to change waitlist settings
@@ -102,13 +103,14 @@ build and check configuration:
 
 ```bash
 pnpm --filter @staleco/sdr-email exec vitest run scripts/environments.test.ts
-CLOUDFLARE_ENV=staging pnpm build --filter=@staleco/sdr-admin --filter=@staleco/sdr-accounts --filter=@staleco/sdr-marketing --filter=@staleco/sdr-email --concurrency=1 -- --mode staging
+CLOUDFLARE_ENV=staging pnpm build --filter=@staleco/sdr-dashboard --filter=@staleco/sdr-admin --filter=@staleco/sdr-accounts --filter=@staleco/sdr-marketing --filter=@staleco/sdr-email --concurrency=1 -- --mode staging
 ```
 
-- **Admin:** pair `CLOUDFLARE_ENV=staging` with Vite `--mode staging`. The Cloudflare Vite
-  plugin resolves bindings during the build. The build rejects a mismatched Worker or RPC
-  target. Check `apps/admin/dist/sdr_admin/wrangler.json` before deploying the generated
-  configuration. A deploy flag cannot change the build's target.
+- **Dashboard and Admin:** pair `CLOUDFLARE_ENV=staging` with Vite `--mode staging`.
+  The Cloudflare Vite plugin resolves bindings during the build. Each build rejects a
+  mismatched Worker. The workflow checks `apps/dashboard/dist/sdr_dashboard/wrangler.json`
+  or `apps/admin/dist/sdr_admin/wrangler.json` before publishing that configuration.
+  A deploy flag cannot change the build's target.
 - **Marketing and Accounts:** Vite mode selects browser inputs. Select `--env staging` with
   Wrangler when publishing each workspace's static `dist` output.
 - **Email:** Wrangler uses `src/index.ts` and the source configuration. Select `--env staging`
@@ -138,14 +140,15 @@ default branch. Complete each Worker's [prerequisites](#provision-and-verify-sta
 | `sdr-email-staging` | `pnpm build --mode staging` | `email` → `staging` |
 | `sdr-marketing-staging` | `pnpm build --mode staging` | `marketing` → `staging` |
 | `sdr-accounts-staging` | `pnpm build --mode staging` | `accounts` → `staging` |
+| `sdr-dashboard-staging` | `CLOUDFLARE_ENV=staging pnpm build --mode staging` | `dashboard` → `staging` |
 | `sdr-admin-staging` | `CLOUDFLARE_ENV=staging pnpm build --mode staging` | `admin` → `staging` |
 
-Accounts and Admin are staging-only in the workflow. Configure the
+Accounts, Dashboard and Admin are staging-only in the workflow. Configure the
 [public sign-in inputs](deployment-github.md#staging-sign-in-settings) separately from
-[Clerk and Admin Worker secrets](deployment-cloudflare.md#stage-accounts-and-admin).
+[Clerk and BFF Worker secrets](deployment-cloudflare.md#stage-authentication).
 The workflow runs the Email workspace's Wrangler CLI with the selected app's working directory.
 Supply only public app inputs to builds. Configure Worker secrets separately
-at runtime. The Admin Vite plugin can copy local secrets into a preview `.dev.vars` file;
+at runtime. The Cloudflare Vite plugin can copy local secrets into a preview `.dev.vars` file;
 exclude it from artifacts and use clean checkouts for deployment.
 
 ### Migrate staging D1
@@ -194,16 +197,17 @@ Pasting the SQL into the dashboard would bypass Wrangler's migration history.
 
 1. Confirm distinct HTTPS hostnames, verify the rate-limit namespace is unused and
    [migrate the staging database](#migrate-staging-d1) before deploying the Worker.
-2. Supply staging-only Turnstile settings. Follow the [Accounts and Admin runbook](deployment-cloudflare.md#stage-accounts-and-admin)
-   for Clerk, the Dashboard fallback and Admin Worker secrets. Never use production as a redirect fallback.
+2. Supply staging-only Turnstile settings. Follow the [authentication runbook](deployment-cloudflare.md#stage-authentication)
+   for Clerk, the Dashboard fallback and BFF secrets. Never use production as a redirect fallback.
 3. Keep intake and dispatch off. Check the sender domain independently of the marketing domain.
    The staging binding restricts the sender, not recipients. Follow the
    [staging email delivery checks](deployment-cloudflare.md#staging-email-delivery) before
    enabling dispatch. Use only controlled inboxes and keep addresses out of Git and logs.
 4. Provision the Email Worker before Admin. Configure Cloudflare Access for the entire Admin
    host before adding its route. Follow the [Marketing domain steps](#staging-marketing-domain).
-   Configure separate hostnames for Accounts and Admin. Keep `workers.dev` and preview URLs
-   disabled. Verify the Marketing Access policy covers the site and Email route.
+   [Verify Dashboard sign-in](deployment-cloudflare.md#verify-the-dashboard-fallback) before
+   attaching Admin. Keep `workers.dev` and preview URLs disabled. Verify the Marketing
+   Access policy covers the site and Email route.
 5. Check Access denial, then check `401` without Clerk, `403` for a non-admin and successful
    Admin search through `sdr-email-staging` with an authorized session. Confirm isolation
    using synthetic entries. Complete the [activation checks](#public-activation-prerequisites)
@@ -477,15 +481,14 @@ host with `pnpm --filter @staleco/sdr-email exec wrangler types --include-runtim
   with `run_worker_first: ["/api/*"]`.
 - **Public build-time variables (browser):**
   - `VITE_CLERK_PUBLISHABLE_KEY`
-  - `VITE_ACCOUNTS_URL` (required production sign-in and sign-out target; use the Accounts
-    origin without embedded credentials)
-  - `VITE_MARKETING_URL` (optional; links Documentation to the marketing `/capabilities` page)
+  - `VITE_ACCOUNTS_URL` (required HTTPS Accounts origin outside development)
+  - `VITE_MARKETING_URL` (required by the staging workflow for the `/capabilities` link)
 - **Worker secrets (never prefix with `VITE_`):**
-  - `CLERK_SECRET_KEY` — set locally in `.dev.vars` and in production via `wrangler secret put`.
-  - `CLERK_PUBLISHABLE_KEY` — optional Worker-side companion to `CLERK_SECRET_KEY`.
-- **Service Binding (Phase 3–4):**
-  - Uncomment `services` in `apps/dashboard/wrangler.jsonc` to bind `SDR_API` to the deployed `sdr`
-    Cloudflare Worker before enabling live account, key-management, and telemetry endpoints.
+  - `CLERK_SECRET_KEY` — secret key of the matching Clerk instance.
+  - `CLERK_PUBLISHABLE_KEY` — required in staging and must match the browser build.
+- **Staging scope:** [verify the sign-in fallback](deployment-cloudflare.md#verify-the-dashboard-fallback)
+  with `/api/me`. Dashboard has no waitlist access. A future `SDR_API` binding for live
+  account, key and usage operations requires a separate review of the deployment checks.
 
 ## `apps/admin` (`sdr-admin`, `admin.<domain>`)
 
@@ -512,11 +515,12 @@ host with `pnpm --filter @staleco/sdr-email exec wrangler types --include-runtim
 
 ## Rollback
 
-For Accounts or Admin, keep Access enforced. If isolation fails, block the affected
+For Accounts, Dashboard or Admin, keep Access enforced. If isolation fails, block the affected
 hostname before troubleshooting. Check the public origins and Clerk instance pairing;
 fix a Worker secret in Cloudflare or rebuild the affected browser app for changed
 public inputs. For a code regression, use the default-branch procedure below and
-[repeat the handoff checks](deployment-cloudflare.md#verify-the-admin-handoff).
+[repeat the Dashboard](deployment-cloudflare.md#verify-the-dashboard-fallback) and
+[Admin handoff checks](deployment-cloudflare.md#verify-the-admin-handoff).
 An auth-only rollback does not require rolling back Email or its database.
 
 For a waitlist incident, follow the [pause procedure](#pause-recovery-and-rollback).

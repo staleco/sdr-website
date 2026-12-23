@@ -1,7 +1,7 @@
 # Cloudflare deployment setup
 
 Use this guide to configure and verify Marketing and Email at `https://staging.sdr.staleco.com`
-and to [stage Accounts and Admin](#stage-accounts-and-admin) on separate hostnames.
+and to [stage Accounts, Dashboard and Admin](#stage-authentication) on separate hostnames.
 [GitHub Actions](deployment-github.md) publishes each Worker separately. Cloudflare Access
 protects the hostname only after you [configure the application](#protect-staging-with-cloudflare-access).
 
@@ -14,7 +14,7 @@ Inspect the live settings before testing: dashboard switches persist across depl
 | --- | --- |
 | Verified | Marketing serves the HTTPS Custom Domain. The `/waitlist/*` route reaches [Email](../../apps/email/wrangler.jsonc). Staging D1 passed schema and integrity checks after migrations `0001`–`0004`. [After the Siteverify fix](waitlist-readiness.md#staging-after-the-siteverify-fix), the tester completed signup, verification, welcome receipt, repeat confirmation, unsubscribe and re-registration. |
 | Configured | Account-member Access covers the staging host. Email has a sender-only binding, sending DNS, staging origin, Turnstile hostname and secret binding, rate limiter and one-minute Cron Trigger. |
-| Pending | Check browser login and denial, private links through fresh login, replay side effects, removal retries and cleanup during a pause. Accounts and Admin still need provisioning and deployment. |
+| Pending | Check browser login and denial, private links through fresh login, replay side effects, removal retries and cleanup during a pause. Accounts, Dashboard and Admin still need provisioning and deployment. |
 | Deferred | Further security hardening and production activation. |
 
 The [Worker inventory](deployment.md#waitlist-staging) lists the workspace configurations.
@@ -121,17 +121,17 @@ or block access while repairing it. For a client regression, [roll back Marketin
 to a compatible version or redeploy a fix. Do not bypass Access for `/waitlist/*`.
 Repeat the checks before testing delivery. [Admin requires separate protection](deployment.md#provision-and-verify-staging).
 
-## Stage Accounts and Admin
+## Stage authentication
 
-The workflow prepares two Workers with **no hostname in their staging configurations**.
+The workflow prepares three Workers with **no hostname in their staging configurations**.
 Attaching a Custom Domain makes the application reachable. Do that separately, only
 after checking the destinations, authentication and edge policy.
 
 | Hostname | Role |
 | --- | --- |
 | `accounts.staging.sdr.staleco.com` | `sdr-accounts-staging` serves the [static Clerk app](../../apps/accounts/wrangler.jsonc). |
+| `dashboard.staging.sdr.staleco.com` | `sdr-dashboard-staging` serves the [Dashboard and session BFF](../../apps/dashboard/wrangler.jsonc). Default return destination for Accounts. |
 | `admin.staging.sdr.staleco.com` | `sdr-admin-staging` serves the [Admin UI and BFF](../../apps/admin/wrangler.jsonc) behind Access. |
-| `dashboard.staging.sdr.staleco.com` | Reserved Accounts fallback. This workflow does not deploy Dashboard. |
 
 ### Prepare authentication and routing
 
@@ -141,39 +141,56 @@ after checking the destinations, authentication and edge policy.
    HTTPS destination before allowing sign-ins. A reserved name or wildcard DNS answer
    alone is insufficient. [Accounts requires this URL](../../apps/accounts/src/lib/redirect.ts)
    even for a return to Admin.
-2. Use a Clerk instance separate from production and shared by the two staging apps.
+2. Use a Clerk instance separate from production and shared by all three staging apps.
    Configure the Accounts `/sign-in` and `/sign-up` URLs, permitted staging origins
    and provider callbacks for that instance. Confirm it supports session handoff
-   between the two hosts. Use the same publishable key in both
+   from Accounts to Dashboard and Admin. Use the same publishable key in all three
    [GitHub builds](deployment-github.md#staging-sign-in-settings). Admin returns should
    go to the Admin origin; absent or disallowed destinations fall back to Dashboard.
 3. **Before attaching the Admin domain**, create a separate self-hosted Access
    application for the exact Admin hostname, without a path. Restrict it to authorized
    staging testers. Check for more specific policies or bypasses covering assets,
    `/api/health` or `/api/admin/*`. The Marketing application covers a different host.
-   Keep staging Accounts limited to testers during this rehearsal and verify the
+   Keep Accounts and Dashboard limited to staging testers and verify the
    chosen access policy permits the Clerk return flow.
-4. Verify `sdr-email-staging` exposes the named `WaitlistAdmin` entrypoint. Provision
-   `sdr-admin-staging` without public routes, preview URLs or `workers.dev`. Under
-   **Settings → Variables and Secrets**, add all three required **Secrets** before
-   the first workflow upload:
+4. Provision `sdr-dashboard-staging` and `sdr-admin-staging` without public routes,
+   preview URLs or `workers.dev`. Under **Settings → Variables and Secrets**, add
+   the required **Secrets** on each Worker before its first workflow upload:
 
-   | Admin Worker secret | Source |
-   | --- | --- |
-   | `CLERK_SECRET_KEY` | Secret key from the staging Clerk instance |
-   | `CLERK_PUBLISHABLE_KEY` | Same value as the public key compiled into both apps |
-   | `ADMIN_USER_IDS` | Comma-separated Clerk user IDs of authorized staging administrators |
+   | Secret | Worker | Source |
+   | --- | --- | --- |
+   | `CLERK_SECRET_KEY` | Dashboard and Admin | Secret key from the staging Clerk instance |
+   | `CLERK_PUBLISHABLE_KEY` | Dashboard and Admin | Same value as the public key compiled into all three apps |
+   | `ADMIN_USER_IDS` | Admin only | Comma-separated Clerk user IDs of authorized staging administrators |
 
-5. Check the [deployment token](#create-the-deployment-token) can publish both
-   Workers. If scoped to existing Workers, provision the Accounts Worker without
-   routes first. Run [GitHub Actions](deployment-github.md#run-a-deployment) for
-   `accounts` → `staging`, then `admin` → `staging`. Inspect both active versions.
-   Confirm `WAITLIST_ADMIN` targets `WaitlistAdmin` on `sdr-email-staging` and
-   `/api/*` runs the Admin Worker before static assets. Neither app needs direct D1 access.
-6. After the above checks, attach the exact Custom Domains under **Domains & Routes**,
-   Accounts first, then Admin. Recheck HTTPS, Access coverage, disabled preview and
-   `workers.dev` URLs, disabled invocation logs and traces, and query redaction after
-   each deployment. Do not expose the Admin API on Marketing.
+5. Check the [deployment token](#create-the-deployment-token) can publish all three
+   Workers. If scoped to existing Workers, provision Accounts without routes first.
+   Verify `sdr-email-staging` exposes `WaitlistAdmin` before publishing Admin.
+   Run [GitHub Actions](deployment-github.md#run-a-deployment) separately for
+   `dashboard`, `accounts` and `admin`, each with `staging` selected.
+6. Inspect active versions. Both BFFs must handle `/api/*` before static assets.
+   Dashboard verifies Clerk identity only. It must have no Service Bindings or D1.
+   Only Admin gets `WAITLIST_ADMIN` targeting `WaitlistAdmin` on `sdr-email-staging`.
+7. Attach the exact Custom Domains under **Domains & Routes**. Start with Dashboard
+   and check HTTPS and `/api/health` before attaching Accounts. Verify the fallback
+   below, then attach Admin behind Access. After every deployment, recheck domains,
+   Access coverage, disabled preview and `workers.dev` URLs, disabled invocation logs
+   and traces, and query redaction.
+
+### Verify the Dashboard fallback
+
+Use controlled test identities after passing any edge checks. Record pass or fail
+without saving session details, redirect URLs or user identifiers.
+
+| Test | Expected result |
+| --- | --- |
+| Request Dashboard `/api/health`, then `/api/me` without a Clerk session. | Health returns `200` for `sdr-dashboard-bff`. `/api/me` returns `401` JSON, not the SPA. |
+| Sign in through Accounts with no return target, then with a disallowed origin. | Both land on the staging Dashboard. `GET /api/me` returns `200` for the signed-in identity. |
+| Open Dashboard `/settings` while signed out and complete sign-in. | Accounts returns to the staging `/settings` path without a redirect loop. |
+| Sign out, then sign in as another tester. | The old session cannot access `/api/me` and earlier profile data disappears. |
+
+The [session endpoint](../architecture/bff-api.md#get-apime) does not provide SDR
+workspace status, keys or usage. A successful sign-in does not verify those features.
 
 ### Verify the Admin handoff
 
@@ -191,7 +208,7 @@ addresses out of diagnostics. Test reads before any separately authorized change
 
 If the wrong environment is reachable or Access is ineffective, block the hostname
 and follow [rollback guidance](deployment.md#rollback). Record results in the
-[readiness checklist](waitlist-readiness.md#accounts-and-admin).
+[readiness checklist](waitlist-readiness.md#staging-authentication).
 
 ## Staging D1 and migrations
 

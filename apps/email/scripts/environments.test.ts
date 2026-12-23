@@ -4,6 +4,7 @@ import { checkAuthBuild, deploymentWorker, readWorker } from "./deployment";
 function targets(env?: "staging") {
   return {
     admin: readWorker("admin", env),
+    dashboard: readWorker("dashboard", env),
     email: readWorker("email", env),
     accounts: readWorker("accounts", env),
     marketing: readWorker("marketing", env),
@@ -13,6 +14,7 @@ function targets(env?: "staging") {
 const production = targets();
 const staging = targets("staging");
 const stagingHost = "staging.sdr.staleco.com";
+const authApps = ["accounts", "dashboard", "admin"] as const;
 const authInputs = {
   VITE_CLERK_PUBLISHABLE_KEY: "pk_test_synthetic",
   VITE_MARKETING_URL: `https://${stagingHost}`,
@@ -30,7 +32,7 @@ it("selects the requested Worker and isolates production from staging", () => {
   );
 });
 
-it.each(["accounts", "admin"] as const)("allows only unrouted staging builds of %s", (app) => {
+it.each(authApps)("allows only unrouted staging builds of %s", (app) => {
   expect(deploymentWorker(app, "staging")).toBe(`sdr-${app}-staging`);
   expect(() => deploymentWorker(app, "production")).toThrow("staging-only");
   expect(() => deploymentWorker(app, "staging", () => production[app])).toThrow("Expected Worker");
@@ -52,7 +54,39 @@ it("rejects a staging Admin build wired to production or missing its API protect
   expect(() => check({ secrets: staging.email.secrets })).toThrow("required secrets");
 });
 
-it.each(["accounts", "admin"])("requires a public Clerk key for %s", (app) => {
+function checkDashboard(override: Partial<typeof staging.dashboard>) {
+  return deploymentWorker("dashboard", "staging", () => ({ ...staging.dashboard, ...override }));
+}
+
+it("isolates the Dashboard sign-in fallback from admin, waitlist and SDR resources", () => {
+  expect(staging.dashboard.keep_vars).toBe(true);
+  expect(staging.dashboard.secrets?.required).toEqual([
+    "CLERK_SECRET_KEY",
+    "CLERK_PUBLISHABLE_KEY",
+  ]);
+  const services = [{ binding: "SDR_API", service: "sdr" }];
+  expect(() => checkDashboard({ services })).toThrow("Service Bindings");
+  expect(() => checkDashboard({ services: staging.admin.services })).toThrow("Service Bindings");
+  expect(() => checkDashboard({ d1_databases: staging.email.d1_databases })).toThrow("D1 access");
+});
+
+it("rejects a Dashboard build with missing protections or request logging", () => {
+  expect(() => checkDashboard({ main: undefined })).toThrow("API routing");
+  expect(() => checkDashboard({ assets: staging.accounts.assets })).toThrow("API routing");
+  const secrets = { required: ["CLERK_SECRET_KEY"] };
+  expect(() => checkDashboard({ secrets })).toThrow("required secrets");
+  const telemetry = staging.dashboard.observability;
+  for (const override of [
+    { redact_query_string: false },
+    { logs: { enabled: false, invocation_logs: true } },
+    { traces: { enabled: true } },
+  ]) {
+    const observability = { ...telemetry, ...override };
+    expect(() => checkDashboard({ observability })).toThrow("request logging");
+  }
+});
+
+it.each(authApps)("requires a public Clerk key for %s", (app) => {
   expect(() => checkAuthBuild(app, authInputs)).not.toThrow();
   for (const key of [undefined, "", "sk_test_synthetic"]) {
     expect(() => checkAuthBuild(app, { ...authInputs, VITE_CLERK_PUBLISHABLE_KEY: key })).toThrow(
@@ -65,6 +99,8 @@ it.each([
   ["accounts", "VITE_DASHBOARD_URL"],
   ["accounts", "VITE_ADMIN_URL"],
   ["accounts", "VITE_MARKETING_URL"],
+  ["dashboard", "VITE_ACCOUNTS_URL"],
+  ["dashboard", "VITE_MARKETING_URL"],
   ["admin", "VITE_ACCOUNTS_URL"],
 ])("checks the exact staging origin for %s %s", (app, key) => {
   for (const value of [undefined, "https://sdr.staleco.com", `https://${stagingHost}.example`]) {

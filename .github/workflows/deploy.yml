@@ -9,7 +9,7 @@ on:
         type: choice
         required: true
         default: marketing
-        options: [marketing, email, accounts, admin]
+        options: [marketing, email, accounts, dashboard, admin]
       target:
         description: Deployment target
         type: choice
@@ -46,9 +46,9 @@ jobs:
           fi
           case "$APPLICATION" in
             marketing|email) ;;
-            accounts|admin)
+            accounts|dashboard|admin)
               if [[ "$DEPLOY_TARGET" != "staging" ]]; then
-                echo "::error::Accounts and Admin are staging-only."
+                echo "::error::Accounts, Dashboard and Admin are staging-only."
                 exit 1
               fi
               ;;
@@ -134,6 +134,18 @@ jobs:
           node ../email/scripts/deployment.ts --check-auth
           pnpm build --mode staging
 
+      - name: Build staging Dashboard and verify the generated Worker
+        if: inputs.application == 'dashboard' && inputs.target == 'staging'
+        working-directory: apps/dashboard
+        env:
+          VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
+          VITE_ACCOUNTS_URL: ${{ vars.VITE_ACCOUNTS_URL }}
+          VITE_MARKETING_URL: ${{ vars.VITE_MARKETING_URL }}
+        run: |
+          node ../email/scripts/deployment.ts --check-auth
+          CLOUDFLARE_ENV=staging pnpm build --mode staging
+          node ../email/scripts/deployment.ts --check-bff-build
+
       - name: Build staging Admin and verify the generated Worker
         if: inputs.application == 'admin' && inputs.target == 'staging'
         working-directory: apps/admin
@@ -143,7 +155,7 @@ jobs:
         run: |
           node ../email/scripts/deployment.ts --check-auth
           CLOUDFLARE_ENV=staging pnpm build --mode staging
-          node ../email/scripts/deployment.ts --check-admin-build
+          node ../email/scripts/deployment.ts --check-bff-build
 
       - name: Deploy selected Worker
         id: publish
@@ -156,10 +168,10 @@ jobs:
           : "${WORKER:?Missing validated Worker selection}"
           : "${CLOUDFLARE_ACCOUNT_ID:?Missing environment secret CLOUDFLARE_ACCOUNT_ID}"
           : "${CLOUDFLARE_API_TOKEN:?Missing environment secret CLOUDFLARE_API_TOKEN}"
-          # Admin's Vite build already selected and flattened its environment.
+          # Each BFF's Vite build already selected and flattened its environment.
           case "$APPLICATION:$DEPLOY_TARGET" in
-            admin:staging)
-              pnpm exec wrangler deploy --cwd ../admin --config dist/sdr_admin/wrangler.json ;;
+            dashboard:staging|admin:staging)
+              pnpm exec wrangler deploy --cwd "../$APPLICATION" --config "dist/sdr_$APPLICATION/wrangler.json" ;;
             marketing:staging|email:staging|accounts:staging)
               pnpm exec wrangler deploy --cwd "../$APPLICATION" --env staging ;;
             marketing:production|email:production)

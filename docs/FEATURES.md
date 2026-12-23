@@ -47,8 +47,8 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [ ] Fail-closed non-active account gates in `apps/dashboard` (`waitlisted`, `inactive`, `suspended`)
 - [ ] Settings route (`/settings`) in `apps/dashboard`: Clerk profile, email/OAuth/MFA, active sessions, Light/Dark theme preference, account deletion
 - [x] [Admin waitlist management](architecture/overview.md#waitlist-administration) with server-side authorization, optional invitations, double opt-in and removal
-- [x] [Manual staging workflow](setup/deployment-github.md#deployment-choices) for Accounts and Admin with target, origin and Admin binding checks
-- [ ] Validate [staging Accounts and Admin](setup/waitlist-readiness.md#accounts-and-admin) with Clerk, Access and the environment-matched `WAITLIST_ADMIN` binding
+- [x] [Manual staging workflow](setup/deployment-github.md#deployment-choices) for Accounts, Dashboard and Admin with origin checks and generated Worker validation for both BFFs
+- [ ] Validate [staging authentication](setup/waitlist-readiness.md#staging-authentication) with the Dashboard fallback, Clerk sessions, Admin Access and the environment-matched `WAITLIST_ADMIN` binding
 - [ ] Verify Cloudflare Access and private waitlist binding in production; implement account status controls separately
 
 ## `v0.3` — SDR API Keys & Usage Telemetry (`apps/dashboard`, Proposed in [ADR-0006](decisions/0006-accounts-dashboard-scope-and-modules.md))

@@ -58,9 +58,10 @@
   established a public signup write. The [staging tester](setup/waitlist-readiness.md#follow-one-address-through-the-lifecycle)
   confirmed both emails, the verification loader, already-confirmed feedback,
   unsubscribe and re-registration.
-- Added [staging-only deployment support for Accounts and Admin](setup/deployment-github.md#deployment-choices).
+- Added [staging-only deployment support for Accounts, Dashboard and Admin](setup/deployment-github.md#deployment-choices).
   Next, configure the [staging sign-in destinations](setup/deployment-github.md#staging-sign-in-settings),
-  protect Admin with Access and verify the [Clerk handoff and private binding](setup/waitlist-readiness.md#accounts-and-admin).
+  verify the [Dashboard fallback](setup/deployment-cloudflare.md#verify-the-dashboard-fallback),
+  protect Admin with Access and verify the [Clerk handoff and private binding](setup/waitlist-readiness.md#staging-authentication).
 - Check private links through fresh Access login, replay side effects, expiry, cleanup
   and recovery before [production activation](setup/waitlist-readiness.md#production-activation). Connect verified
   account completion to removal when activation is implemented. Joining does not provision an account.

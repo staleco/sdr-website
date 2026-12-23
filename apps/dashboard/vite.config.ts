@@ -25,7 +25,24 @@ function devBff(): PluginOption {
   });
 }
 
-export default defineConfig(({ command }) => ({
+// The Cloudflare plugin selects the Worker independently of Vite's browser mode.
+function buildBff(mode: string) {
+  if (mode !== "production" && mode !== "staging") {
+    throw new Error("Dashboard builds require production or staging mode.");
+  }
+  const expected = mode === "staging" ? "sdr-dashboard-staging" : "sdr-dashboard";
+  return cloudflare({
+    config(config) {
+      if (config.name !== expected) {
+        throw new Error(
+          "Dashboard build target mismatch. Pair --mode staging with CLOUDFLARE_ENV=staging.",
+        );
+      }
+    },
+  });
+}
+
+export default defineConfig(({ command, mode }) => ({
   envDir: "../..",
   plugins: [
     tanstackRouter({
@@ -34,6 +51,6 @@ export default defineConfig(({ command }) => ({
       routeFileIgnorePattern: "\\.(test|spec)\\.(ts|tsx)$|\\.module\\.css$",
     }),
     react(),
-    command === "serve" ? devBff() : cloudflare(),
+    command === "serve" ? devBff() : buildBff(mode),
   ],
 }));

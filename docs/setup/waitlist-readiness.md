@@ -2,7 +2,7 @@
 
 **Evidence snapshot: 2026-12-23.** A staging tester completed the public waitlist
 flow through welcome delivery, removal and re-registration. **Production intake
-is not ready.** Next, verify [Accounts and Admin](#accounts-and-admin) and complete
+is not ready.** Next, verify [staging authentication](#staging-authentication) and complete
 the [failure and recovery checks](#exercise-failure-and-recovery).
 
 Use this checklist with the [system record](../systems/0002-waitlist-and-transactional-email.md),
@@ -129,15 +129,18 @@ Check the site at XL, desktop, tablet, mobile and mobile menu-open sizes in both
 
 ## Pending
 
-### Accounts and Admin
+### Staging authentication
 
 - [x] Add [staging-only workflow selections](deployment-github.md#deployment-choices)
-  for Accounts and Admin.
+  for Accounts, Dashboard and Admin.
 - [ ] Prepare the [staging sign-in settings](deployment-github.md#staging-sign-in-settings),
   verify control of the Dashboard fallback and configure a shared staging Clerk instance.
-  [Protect Admin before attaching its domain](deployment-cloudflare.md#stage-accounts-and-admin).
-- [ ] Publish Accounts and Admin separately. Verify the sign-in round trip from
-  `/waitlist`, rejection of unapproved redirects and denial outside Access.
+  [Configure both BFFs and protect Admin before routing](deployment-cloudflare.md#stage-authentication).
+- [ ] Publish Dashboard and Accounts separately. [Check fallback and deep-link sign-in](deployment-cloudflare.md#verify-the-dashboard-fallback),
+  including disallowed redirects, `/api/me` denial and success, and session changes.
+  Verify Dashboard has no D1 or Service Bindings.
+- [ ] Publish Admin and verify the [sign-in round trip](deployment-cloudflare.md#verify-the-admin-handoff)
+  from `/waitlist`, rejection of unapproved redirects and denial outside Access.
 - [ ] Verify `WAITLIST_ADMIN` calls `WaitlistAdmin` on `sdr-email-staging`. After Access,
   expect `401` without a valid Clerk session, `403` for a non-admin and successful
   same-origin operations for an allowlisted admin. Check state isolation on sign-out.
