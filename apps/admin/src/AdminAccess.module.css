@@ -1,0 +1,28 @@
+.boundary {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: var(--sdr-space-5);
+}
+
+.panel,
+.message {
+  display: grid;
+  justify-items: start;
+  gap: var(--sdr-space-4);
+  overflow-wrap: anywhere;
+}
+
+.panel {
+  width: min(100%, 32.5rem);
+  padding: var(--sdr-space-12);
+  background: var(--sdr-bg-card);
+  border: var(--sdr-rule) solid var(--sdr-color-border);
+  border-radius: var(--sdr-radius-card);
+}
+
+@media (max-width: 40rem) {
+  .panel {
+    padding: var(--sdr-space-6);
+  }
+}

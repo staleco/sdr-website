@@ -95,6 +95,7 @@ export {
   type TextFieldProps,
 } from "./forms/Fields";
 export { VerificationCode, type VerificationCodeProps } from "./forms/VerificationCode";
+export { default as isometricSealUrl } from "./marketing/assets/accent-isometric-seal.svg";
 export { ActionLink, type ActionLinkProps, InlineArrowButton } from "./navigation/Actions";
 export {
   AccountFooter,

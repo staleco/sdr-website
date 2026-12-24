@@ -151,12 +151,21 @@ returns after 30 seconds or when the user tries to verify the new code. Provider
 requires a verified connection and appears only on the initial callback view. Clerk and routing
 stay in the apps.
 
+## Admin shell and Operations
+
+The [Admin shell](../../apps/admin/src/routes/__root.tsx) keeps both navigation links visible
+below 48rem by moving them to a second row. [Access screens](../../apps/admin/src/AdminAccess.tsx)
+show the compact `BrandLockup` without protected navigation. [Operations](../../apps/admin/src/routes/index.tsx)
+uses `SplitTileAction` for the Waitlist link and shows the Admin API's own liveness result.
+An available Admin API does not establish mail delivery or waitlist availability.
+
 ## Marketing collection
 
 Import `SiteHeader`, `SiteFooter`, `HeroSection`, `ShowcaseSection`, `SpecimenMosaicSection`,
 `ManifestoSection`, and `IndexSection` from
 [`@staleco/sdr-components/marketing`](../../packages/components/src/marketing/index.ts).
-This entry point keeps homepage art and section styles out of the shared primitives entry point.
+This entry point keeps homepage sections and their styles separate. The shared entry point
+also exports `isometricSealUrl` so Operations and the Marketing hero can reuse the same SVG.
 
 - Navigation defaults to native links. Pass a `Link` component for client-side routing. Omit
   `signInHref` to hide sign-in in the header, mobile drawer and footer when Accounts is unavailable.

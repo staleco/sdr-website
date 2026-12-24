@@ -1,78 +1,299 @@
 .shell {
+  --gutter: var(--sdr-space-7);
+  --section-gap: var(--sdr-space-6);
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
 
 .header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sdr-space-4);
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--sdr-space-4) var(--sdr-space-6);
-  border-bottom: 1px solid var(--sdr-color-border);
-  background-color: var(--sdr-color-surface);
+  background: var(--sdr-bg-rail);
+  box-shadow: inset 0 calc(-1 * var(--sdr-rule)) var(--sdr-color-border);
 }
 
-.brand {
-  font-weight: 700;
-  letter-spacing: 0.02em;
+.bar,
+.main {
+  width: calc(100% - 2 * var(--gutter));
+  max-width: clamp(69.5rem, 90vw - 11.5rem, 96.5rem);
+  margin-inline: auto;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4.5rem;
 }
 
 .nav {
   display: flex;
+  align-self: stretch;
+  gap: var(--sdr-space-8);
+}
+
+.link,
+.controls,
+.statusRow,
+.status {
+  display: flex;
   align-items: center;
-  gap: var(--sdr-space-4);
 }
 
 .link {
-  color: var(--sdr-color-text-muted);
+  gap: var(--sdr-space-1-5);
+  color: var(--sdr-ink-secondary);
   text-decoration: none;
-  font-size: var(--sdr-text-sm);
+  font: var(--sdr-type-nav-default-13);
+  outline-offset: calc(-1 * var(--sdr-rule-strong));
 }
 
 .link:hover,
+.link[aria-current="page"],
+.theme:hover {
+  color: var(--sdr-ink-primary);
+}
+
 .link[aria-current="page"] {
-  color: var(--sdr-color-accent-ink);
+  font: var(--sdr-type-nav-active-13);
+  box-shadow: inset 0 calc(-1 * var(--sdr-rule-strong)) currentColor;
+}
+
+.link[aria-current="page"]::before,
+.status[data-available="true"]::before {
+  content: "";
+  width: var(--sdr-space-1-5);
+  aspect-ratio: 1;
+  border-radius: var(--sdr-radius-round);
+  background: var(--sdr-mint);
+}
+
+.controls {
+  gap: var(--sdr-space-4);
+}
+
+.theme {
+  background: transparent;
+  border: 0;
+  color: var(--sdr-color-text-secondary);
+  cursor: pointer;
+  font: var(--sdr-type-label-strong-13);
+  min-height: var(--sdr-space-11);
+  min-width: 3.75rem;
+}
+
+button.button {
+  min-height: 2.625rem;
+  padding-inline: var(--sdr-space-5);
+}
+
+.shell a.action {
+  --tile-size: var(--sdr-space-11);
+  --label-inset: calc(var(--sdr-space-5) + var(--sdr-space-half));
 }
 
 .main {
-  max-width: 72rem;
-  grid-template-columns: minmax(0, 1fr);
-  width: 100%;
-  margin: 0 auto;
-  padding: var(--sdr-space-8) var(--sdr-space-6);
+  padding-block: var(--sdr-space-8);
+}
+
+.main,
+.operations,
+.heading,
+.intro {
   display: grid;
-  gap: var(--sdr-space-6);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+}
+
+.operations {
+  padding-top: var(--sdr-space-8);
 }
 
 .heading {
-  margin: 0 0 var(--sdr-space-2);
-  font-size: var(--sdr-text-xl);
+  gap: var(--sdr-space-2);
 }
 
-.muted {
+.eyebrow {
+  color: var(--sdr-color-accent-ink);
+  font: var(--sdr-type-mono-label-11);
+  letter-spacing: var(--sdr-tracking-mono-label-11);
+  text-transform: uppercase;
+}
+
+.title {
   margin: 0;
-  color: var(--sdr-color-text-muted);
-  font-size: var(--sdr-text-sm);
+  font: var(--sdr-type-display-page-title-40);
+  letter-spacing: var(--sdr-tracking-display-page-title-40);
+}
+
+.main .workspace,
+.main .service {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--section-gap);
+  background: var(--sdr-bg-card);
+  border-radius: var(--sdr-radius-card);
+  padding: var(--sdr-space-8);
+}
+
+.main .workspace {
+  padding: var(--sdr-space-12);
+}
+
+.intro {
+  justify-items: start;
+  gap: var(--sdr-space-4);
+  max-width: 33.75rem;
+}
+
+.cardTitle {
+  margin: 0;
+  font: var(--sdr-type-display-empty-state-24);
+  letter-spacing: var(--sdr-tracking-display-empty-state-24);
+}
+
+.description,
+.scope {
+  margin: 0;
+  color: var(--sdr-color-text-secondary);
+  font: var(--sdr-type-body-relaxed-15);
+}
+
+.seal {
+  display: grid;
+  place-items: center;
+  flex: 0 0 16.25rem;
+  min-height: 10rem;
+  background: var(--sdr-bg-subtle);
+}
+
+.serviceTitle {
+  margin: 0;
+  font: var(--sdr-type-heading-section-18);
+  letter-spacing: var(--sdr-tracking-heading-section-18);
+}
+
+.scope {
+  font: var(--sdr-type-body-small-13);
 }
 
 .statusRow {
-  margin-top: var(--sdr-space-4);
-  display: flex;
-  align-items: center;
+  width: 17.8125rem;
+  min-height: var(--sdr-space-11);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sdr-space-2);
+}
+
+.status {
+  color: var(--sdr-color-text-secondary);
+  font: var(--sdr-type-mono-data-12);
   gap: var(--sdr-space-3);
 }
 
-@media (max-width: 639px) {
-  .header,
-  .main {
-    padding: var(--sdr-space-4);
+.status[data-available="true"] {
+  color: var(--sdr-color-accent-ink);
+  text-transform: uppercase;
+  letter-spacing: var(--sdr-tracking-mono-label-11);
+}
+
+.status[data-available="true"]::before {
+  width: var(--sdr-space-3);
+}
+
+.status[data-available="false"] {
+  color: var(--sdr-color-danger);
+}
+
+@media (min-width: 100rem) {
+  .title {
+    font: var(--sdr-type-display-page-title-44);
+  }
+}
+
+@media (max-width: 64rem) {
+  .title {
+    font: var(--sdr-type-display-page-title-34);
   }
 
-  .header nav {
+  .operations {
+    padding-top: var(--sdr-space-2);
+  }
+
+  .main .workspace {
+    padding: var(--sdr-space-8);
+  }
+
+  .intro {
+    max-width: 27rem;
+  }
+
+  .seal {
+    flex-basis: 10rem;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .shell {
+    --gutter: var(--sdr-space-5);
+    --section-gap: var(--sdr-space-4);
+  }
+
+  .bar {
+    flex-wrap: wrap;
+  }
+
+  .controls {
+    min-height: 3.75rem;
+  }
+
+  .nav {
     order: 1;
     width: 100%;
+    justify-content: center;
+    gap: var(--sdr-space-6);
+    min-height: 3.25rem;
+  }
+
+  .main {
+    padding-block: var(--sdr-space-7);
+  }
+
+  .operations {
+    padding-top: 0;
+  }
+
+  .title {
+    font: var(--sdr-type-display-page-title-30);
+  }
+
+  .cardTitle {
+    font: var(--sdr-type-display-empty-state-22);
+  }
+
+  .main .workspace,
+  .main .service {
+    padding: var(--sdr-space-6);
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .seal {
+    display: none;
+  }
+
+  .statusRow {
+    width: 100%;
+  }
+}
+
+@media (max-width: 21rem) {
+  .controls {
+    gap: var(--sdr-space-1);
+  }
+
+  .theme {
+    min-width: var(--sdr-space-11);
   }
 }

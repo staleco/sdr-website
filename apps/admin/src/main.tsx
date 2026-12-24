@@ -4,6 +4,7 @@ import { ClerkFailed, ClerkLoaded, ClerkLoading, ClerkProvider } from "@clerk/cl
 import { applyTheme, readInitialTheme } from "@staleco/sdr-style";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { AdminAccess } from "./AdminAccess";
 import { AdminApp } from "./AdminApp";
 import { buildAdminSignInUrl, resolveAccountsUrl } from "./lib/accounts-url";
 
@@ -17,17 +18,17 @@ createRoot(rootElement).render(
     {publishableKey && resolveAccountsUrl() ? (
       <ClerkProvider publishableKey={publishableKey} signInUrl={buildAdminSignInUrl()}>
         <ClerkLoading>
-          <output>Loading sign-in…</output>
+          <AdminAccess state="loading" />
         </ClerkLoading>
         <ClerkFailed>
-          <p role="alert">Sign-in could not load. Refresh to try again.</p>
+          <AdminAccess state="failed" />
         </ClerkFailed>
         <ClerkLoaded>
           <AdminApp />
         </ClerkLoaded>
       </ClerkProvider>
     ) : (
-      <p role="alert">Admin sign-in is not configured.</p>
+      <AdminAccess state="unconfigured" />
     )}
   </StrictMode>,
 );
