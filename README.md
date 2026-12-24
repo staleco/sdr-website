@@ -52,7 +52,8 @@ public marketing site, Accounts, Dashboard, and Admin.
 | [Documentation index](docs/README.md) | Entry point for architecture, legal, systems, setup, and planning docs |
 | [What is a System Design Record?](docs/what-is-sdr.md) | Product definition and a worked design-choice example |
 | [Architecture overview](docs/architecture/overview.md) | Workspace boundaries and the BFF + Cloudflare Service Binding design |
-| [Waitlist and transactional email](docs/systems/0002-waitlist-and-transactional-email.md) | Double opt-in, admin actions, storage and delivery design |
+| [System Design Records](docs/systems/README.md#system-index) | Website workloads, design alternatives, failure modes, and evidence |
+| [Public waitlist](docs/systems/0002-waitlist-and-transactional-email.md) | Double opt-in and removal, with separate records for [delivery](docs/systems/0003-transactional-email-dispatch.md) and [administration](docs/systems/0004-waitlist-administration.md) |
 | [Architecture Decision Records](docs/decisions/README.md) | Durable rationale, alternatives, and consequences |
 | [BFF API reference](docs/architecture/bff-api.md) | Same-origin `/api/*` contracts, Clerk session rules, error envelopes |
 | [Design system](docs/architecture/design-system.md) | Figma-synced tokens, typography, brand assets, and React components |

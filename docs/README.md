@@ -30,9 +30,18 @@ before switching documents.
 
 ## Systems (`docs/systems/`)
 
-- [System Design Records (SDRs)](systems/README.md) — how each system works and why its design fits its workload and constraints
-  - [SDR-0001: `api-client` & BFF Request Flow](systems/0001-api-client-and-bff-flow.md) — browser → `packages/api-client` → Hono BFF Worker → `SDR_API`
-  - [SDR-0002: Waitlist and transactional email](systems/0002-waitlist-and-transactional-email.md) — double opt-in, administrative invitations, storage and delivery guarantees
+Use the [system index](systems/README.md#system-index) to find a design, its implementation
+status, and the evidence behind it. To contribute, follow the
+[recording conventions](systems/README.md#record-a-design) and copy the [template](systems/0000-template.md).
+
+- **Public site:** [waitlist membership](systems/0002-waitlist-and-transactional-email.md),
+  [mail dispatch](systems/0003-transactional-email-dispatch.md), [analytics consent](systems/0009-analytics-consent.md)
+- **Access and administration:** [BFF requests](systems/0001-api-client-and-bff-flow.md),
+  [waitlist administration](systems/0004-waitlist-administration.md),
+  [sign-in returns](systems/0005-authentication-and-redirects.md), [session isolation](systems/0006-dashboard-session-isolation.md)
+- **Dashboard and Accounts:** [key lifecycle UI](systems/0007-api-key-lifecycle.md),
+  [usage summaries](systems/0008-usage-aggregation.md), [account management](systems/0010-account-management.md),
+  [theme synchronization](systems/0011-theme-synchronization.md)
 
 ## Decisions (`docs/decisions/`)
 

@@ -4,8 +4,10 @@ A **System Design Record (SDR)** explains and justifies a system design decision
 the problem, compares viable designs, and shows why the chosen design fits the workload and
 constraints. A reader should be able to tell when that choice would stop making sense.
 
-SDR is also the name of Stale Co.'s product. It gives developers and AI agents reference material
-on systems, data structures, and algorithms to use when making and reviewing those decisions.
+This repository hosts [SDR Website](../README.md), Stale Co.'s public site and account
+portal for SDR (System Design Record). The [system index](systems/README.md#system-index)
+documents the website itself. The reference dataset, core API, CLI, and MCP server live
+in the separate SDR repository. See the [workspace boundaries](architecture/overview.md#workspace-boundaries).
 
 ## How an SDR relates to an ADR
 
@@ -13,9 +15,10 @@ Both records explain **why**. An [Architecture Decision Record (ADR)](decisions/
 captures an architectural choice and its consequences. An SDR connects a design choice to how
 the system works and the evidence that supports it.
 
-For example, an ADR might explain why a service runs background jobs in a separate worker.
-The worker's SDR could explain how it selects the next job, why that selection strategy fits
-the traffic, and what happens when the queue grows. Link the two records where they overlap.
+For example, [ADR-0014](decisions/0014-transactional-email.md) explains why the Email
+Worker shares delivery across message types. [SDR-0003](systems/0003-transactional-email-dispatch.md)
+shows how it picks the next message, shares a ten-message budget between two queues,
+and recovers when a send times out.
 
 ## What does “most performant” mean?
 
@@ -30,6 +33,8 @@ memory targets.
 
 ## Example: selecting the next task
 
+This is a worked example. The website's Email Worker uses indexed database rows instead.
+
 **Decision.** Use a binary max-heap for an in-memory priority queue. Higher numbers mean higher
 priority. For equal priorities, run the task that arrived first.
 
@@ -40,11 +45,11 @@ list all tasks in priority order.
 **Alternatives.** For `n` queued tasks, assume constant-time comparisons, an array with capacity
 for the next task, and no requirement to preserve the order of an unsorted array.
 
-| Representation | Insert | Remove highest priority | Where the work goes |
-| --- | --- | --- | --- |
-| Unsorted array | O(1) | O(n) | Scan for the maximum, then replace it with the last entry. |
-| Sorted array, maximum last | O(n) | O(1) | Shift entries to keep the array sorted on insertion. |
-| Binary max-heap | O(log n) | O(log n) | Restore heap order along one path after each change. |
+| Representation | Insert (worst case) | Remove highest priority (worst case) | Queue storage | Where the work goes |
+| --- | --- | --- | --- | --- |
+| Unsorted array | O(1) | O(n) | O(n) | Scan for the maximum, then replace it with the last entry. |
+| Sorted array, maximum last | O(n) | O(1) | O(n) | Shift entries to keep the array sorted on insertion. |
+| Binary max-heap | O(log n) | O(log n) | O(n) | Restore heap order along one path after each change. |
 
 **Why the heap fits.** Each parent's priority is at least as high as either child's. The array
 `[90, 70, 80, 20, 40, 50, 60]` stores the tree below one level at a time. The worker can read
@@ -77,6 +82,7 @@ alternatives, check their assumptions, and explain the trade-offs in the record.
 compare the proposed change with the recorded workload and evidence. If a claim is still a
 prediction, say what measurement would confirm or challenge it.
 
-For this website, start with the [SDR template](systems/0000-template.md) and follow the
-[recording conventions](systems/README.md). The [API client and BFF request flow](systems/0001-api-client-and-bff-flow.md)
-is an example where security boundaries drive the design.
+To document a design in this repository, follow the [recording conventions](systems/README.md#record-a-design)
+and copy the [SDR template](systems/0000-template.md). As in the
+[priority queue example](#example-selecting-the-next-task), explain which operations matter
+most and what evidence would change your choice.

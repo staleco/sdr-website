@@ -46,8 +46,9 @@ Using `uvx --from commitizen cz` avoids collisions with any global Node `cz` bin
 
 Use the [readiness checklist](waitlist-readiness.md) to track acceptance and the
 [troubleshooting guide](waitlist-troubleshooting.md) to isolate a failing step.
-[SDR-0002](../systems/0002-waitlist-and-transactional-email.md) explains the two queues,
-private links and admin operations.
+See [SDR-0002](../systems/0002-waitlist-and-transactional-email.md) for private links,
+[SDR-0003](../systems/0003-transactional-email-dispatch.md) for the two mail queues and
+[SDR-0004](../systems/0004-waitlist-administration.md) for admin operations.
 
 Use the `staging` environment in each workspace's `wrangler.jsonc`. Top-level configuration
 keeps the existing production names. The targets below are repository configuration; confirm
