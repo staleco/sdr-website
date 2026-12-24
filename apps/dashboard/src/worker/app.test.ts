@@ -23,6 +23,21 @@ describe("dashboard BFF app", () => {
     const response = await app.request("/api/me");
 
     expect(response.status).toBe(401);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    await expect(response.json()).resolves.toEqual({
+      error: { code: "unauthorized", message: "Authentication required" },
+    });
+  });
+
+  it("treats a verifier exception as a non-cacheable authentication failure", async () => {
+    const app = createBffApp({
+      verifySession: async () => {
+        throw new Error("private verifier details");
+      },
+    });
+    const response = await app.request("/api/me");
+    expect(response.status).toBe(401);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
     await expect(response.json()).resolves.toEqual({
       error: { code: "unauthorized", message: "Authentication required" },
     });
@@ -36,6 +51,7 @@ describe("dashboard BFF app", () => {
     const response = await app.request("/api/me");
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
     await expect(response.json()).resolves.toEqual({
       data: { userId: "user_test_123" },
     });

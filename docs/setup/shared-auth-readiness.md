@@ -5,12 +5,11 @@ SDR-specific Clerk DNS activation and authentication Worker provisioning are pau
 [ADR-0015](../decisions/0015-shared-authentication.md) is proposed. This checklist tracks
 SDR's side of the [migration](../roadmap.md#shared-authentication-migration).
 
-The review compared SDR Website `acf2fb3` with `staleco/auth` at `f6a184a` **plus
-uncommitted Phase 2 work**. In that working copy, `docs/integration/product-contract.md`
-defines v1 named returns and TypeScript types describe the inputs. The registry examples
-are illustrative. `docs/integration/session-verification.md` and `docs/integration/sdr-migration.md`
-describe proposed checks and sequencing. Confirm the agreed revision with the Auth
-owner before implementation. The shared sign-in runtime is still planned.
+B1 reviewed SDR Website `acf2fb3` against the Phase 2 contracts subsequently committed
+in `staleco/auth` as `8bea16d`. In that revision, `docs/integration/product-contract.md`
+defines v1 named returns. The registry examples are illustrative.
+`docs/integration/session-verification.md` and `docs/integration/sdr-migration.md` describe
+proposed checks and sequencing. The shared sign-in runtime is still planned.
 
 ## Current dependencies
 
@@ -20,12 +19,14 @@ owner before implementation. The shared sign-in runtime is still planned.
 | [Dashboard](../../apps/dashboard/src/lib/accounts-url.ts) | The [route guard](../../apps/dashboard/src/lib/session.ts) sends the pathname and selected hashes to Accounts. [Settings](../../apps/dashboard/src/settings/Settings.tsx) links to `/manage` and supports device actions. | Map known destinations, move shared edits and device actions to Auth, retain SDR settings and identity summaries. |
 | [Admin](../../apps/admin/src/lib/accounts-url.ts) | Sign-in targets `/` or `/waitlist`. The [guard](../../apps/admin/src/lib/session.ts) compares `/api/admin/me` with the current user and checks the role. | Separate privileged sign-in entry. Preserve server enforcement, Access and private RPC. |
 | [Marketing](../../apps/marketing/src/lib/accounts-url.ts) | Optional Accounts root and sign-in links. The [workflow](../../.github/workflows/deploy.yml) supplies no Accounts URL to Marketing builds. | Review the [portal link and copy](../../apps/marketing/src/routes/access.tsx) separately from sign-in. Keep Clerk out of Marketing. |
-| [Dashboard BFF](../../apps/dashboard/src/worker/index.ts) and [Admin BFF](../../apps/admin/src/worker/index.ts) | Both call Clerk `authenticateRequest` and check signed-in status and user ID. Neither passes explicit authorized parties. [Admin](../../apps/admin/src/worker/app.ts) also enforces `ADMIN_USER_IDS` and `no-store`. | Review verifier configuration and SDK support in both Workers. Add `no-store` to [Dashboard identity responses](../../apps/dashboard/src/worker/app.ts). |
+| [Dashboard BFF](../../apps/dashboard/src/worker/index.ts) and [Admin BFF](../../apps/admin/src/worker/index.ts) | Both check [session status, subject and session ID](../architecture/bff-api.md#protected-browser-requests) and return non-cacheable identity responses. Admin also enforces `ADMIN_USER_IDS`. | Upgrade the backend SDK and approve explicit issuer and authorized-party checks for each Worker. |
 
 The [lockfile](../../pnpm-lock.yaml) resolves `@clerk/clerk-react` 5.61.3 and `@clerk/backend`
-1.34.0. Review a supported SDK and key format before choosing pinned keys or provider key
-discovery. Check initialization, handshake credentials and rotation on the selected version.
-Keep SDR builds independent of the Auth checkout and preserve local ports `5173`–`5176`.
+1.34.0. The Workers currently supply a secret key to Clerk and do not pin a public key.
+Backend 1.x cannot verify 3072-bit signing keys through the pinned `jwtKey` option.
+Review the target SDK's initialization, handshake credentials and rotation support before
+choosing pinned keys or provider key discovery. Keep SDR builds independent of the Auth
+checkout and preserve local ports `5173`–`5176`.
 
 ## Proposed navigation
 
@@ -83,14 +84,22 @@ and flow separately. Always send an explicit pair for a product return. For exam
 
 ## Offline acceptance
 
-Use synthetic fixtures and mocked providers in SDR. These are required cases for B2–B5,
-not results from this review.
+Use synthetic fixtures and mocked providers in SDR. A passing adapter test establishes
+how the Worker handles a Clerk result. It cannot establish token validity or live handoff.
 
-- [ ] Extend [Dashboard](../../apps/dashboard/src/worker/app.test.ts) and
-  [Admin](../../apps/admin/src/worker/app.test.ts) coverage through the verifier adapters.
-  Expect `401` for absent, expired, wrong-instance or invalid sessions, `403` for valid
-  non-admins on Admin and no privileged calls on denial. Verify non-cacheable responses,
-  key rotation, bounded retries and safe failure when policy is unavailable.
+- [x] **B2.1 · 2026-12-23:** 21 Dashboard and 28 Admin tests passed. The
+  [Dashboard](../../apps/dashboard/src/worker/index.test.ts) and
+  [Admin](../../apps/admin/src/worker/index.test.ts) entrypoint tests mock Clerk and
+  exercise the Worker through HTTP requests. They cover matching IDs, optional status,
+  denial of incomplete and pending sessions, `no-store`, sanitized failures and isolation
+  of the private binding. The original Admin request still undergoes command validation.
+- [ ] **B2.2:** verify the selected SDK's Worker and Node compatibility, session-only
+  authentication and supported signing keys. Repeat the entrypoint checks after upgrading.
+- [ ] **B2.3:** test explicit issuer and authorized-party enforcement, missing `azp`,
+  wrong-environment and expired sessions, and ambiguous credentials. Require `401` before
+  any private operation.
+- [ ] **B2.4:** verify key rotation, bounded retries and denial when required session
+  freshness or privilege cannot be established. Measure actual revocation delay in staging.
 - [ ] Test Marketing, [Dashboard](../../apps/dashboard/src/DashboardApp.test.tsx) and
   [Admin](../../apps/admin/src/lib/accounts-url.test.ts) links against their table rows.
   Cover unknown paths, conflicting input, invalid origins and sign-in switching to sign-up.

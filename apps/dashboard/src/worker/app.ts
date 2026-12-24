@@ -5,7 +5,7 @@ import type {
   HealthResponse,
 } from "@staleco/sdr-api-client";
 import { Hono } from "hono";
-import type { BffDependencies } from "./types";
+import type { BffDependencies, VerifiedSession } from "./types";
 
 function errorResponse(code: string, message: string): ApiErrorEnvelope {
   return { error: { code, message } };
@@ -22,8 +22,15 @@ export function createBffApp(deps: BffDependencies) {
   });
 
   app.get("/api/me", async (c) => {
-    const session = await deps.verifySession(c.req.raw);
-    if (!session) {
+    c.header("Cache-Control", "no-store");
+    let session: VerifiedSession | null;
+    try {
+      session = await deps.verifySession(c.req.raw);
+    } catch {
+      // Keep verifier exceptions out of Hono's default error logger.
+      session = null;
+    }
+    if (!session?.userId) {
       return c.json(errorResponse("unauthorized", "Authentication required"), 401);
     }
 

@@ -58,6 +58,12 @@ is a presentation model for active limits or restricted access, supplied by fixt
 SDR contract exists. It does not authorize requests. Missing workspace data shows unavailable
 limits. Deletion is disabled and never calls Clerk user deletion.
 
+Both [BFFs](bff-api.md#protected-browser-requests) check the user and session IDs against
+Clerk's verified claims before returning identity. Admin then checks the user allowlist
+before permitting any waitlist operation. HTTP `no-store` applies to identity responses;
+the [Dashboard session cache](../systems/0006-dashboard-session-isolation.md) still scopes
+in-memory query results to the current browser session.
+
 ### Proposed shared authentication
 
 [ADR-0015](../decisions/0015-shared-authentication.md) proposes moving sign-in and identity

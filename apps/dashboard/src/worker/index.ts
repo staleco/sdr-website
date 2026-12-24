@@ -2,8 +2,20 @@ import { createClerkClient } from "@clerk/backend";
 import { createBffApp } from "./app";
 import type { BffEnv, VerifiedSession } from "./types";
 
+function credentialsOnly(request: Request) {
+  const url = new URL(request.url);
+  url.search = "";
+  url.hash = "";
+  const headers = new Headers();
+  for (const name of ["cookie", "authorization", "origin", "accept", "sec-fetch-dest"]) {
+    const value = request.headers.get(name);
+    if (value !== null) headers.set(name, value);
+  }
+  return new Request(url, { method: request.method, headers });
+}
+
 async function verifyClerkSession(request: Request, env: BffEnv): Promise<VerifiedSession | null> {
-  if (!env.CLERK_SECRET_KEY) {
+  if (!env.CLERK_SECRET_KEY?.trim()) {
     return null;
   }
 
@@ -12,15 +24,25 @@ async function verifyClerkSession(request: Request, env: BffEnv): Promise<Verifi
       secretKey: env.CLERK_SECRET_KEY,
       publishableKey: env.CLERK_PUBLISHABLE_KEY,
     });
-    const state = await clerk.authenticateRequest(request);
-    if (!state.isSignedIn) {
+    const state = await clerk.authenticateRequest(credentialsOnly(request));
+    if (state.status !== "signed-in" || !state.isSignedIn) {
       return null;
     }
-    const auth = state.toAuth();
-    if (!auth.userId) {
+    const { userId, sessionId, sessionStatus, sessionClaims } = state.toAuth();
+    // Clerk may omit sts. If present, only an active session can proceed.
+    if (
+      typeof userId !== "string" ||
+      !/^\S+$/.test(userId) ||
+      typeof sessionId !== "string" ||
+      !/^\S+$/.test(sessionId) ||
+      sessionClaims?.sub !== userId ||
+      sessionClaims.sid !== sessionId ||
+      (sessionStatus !== null && sessionStatus !== "active") ||
+      (sessionClaims.sts !== undefined && sessionClaims.sts !== "active")
+    ) {
       return null;
     }
-    return { userId: auth.userId };
+    return { userId };
   } catch {
     return null;
   }

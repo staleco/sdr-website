@@ -2,11 +2,23 @@ import { createClerkClient } from "@clerk/backend";
 import { createAdminBffApp, parseAdminUserIds } from "./app";
 import type { AdminBffEnv, VerifiedAdminSession } from "./types";
 
+function credentialsOnly(request: Request) {
+  const url = new URL(request.url);
+  url.search = "";
+  url.hash = "";
+  const headers = new Headers();
+  for (const name of ["cookie", "authorization", "origin", "accept", "sec-fetch-dest"]) {
+    const value = request.headers.get(name);
+    if (value !== null) headers.set(name, value);
+  }
+  return new Request(url, { method: request.method, headers });
+}
+
 async function verifyClerkAdminSession(
   request: Request,
   env: AdminBffEnv,
 ): Promise<VerifiedAdminSession | null> {
-  if (!env.CLERK_SECRET_KEY) {
+  if (!env.CLERK_SECRET_KEY?.trim()) {
     return null;
   }
 
@@ -15,24 +27,26 @@ async function verifyClerkAdminSession(
       secretKey: env.CLERK_SECRET_KEY,
       publishableKey: env.CLERK_PUBLISHABLE_KEY,
     });
-    // Session verification needs the headers, never the submitted address or search terms.
-    const url = new URL(request.url);
-    url.search = "";
-    const credentials = new Request(url, { method: request.method, headers: request.headers });
-    const state = await clerk.authenticateRequest(credentials);
-    if (!state.isSignedIn) {
+    const state = await clerk.authenticateRequest(credentialsOnly(request));
+    if (state.status !== "signed-in" || !state.isSignedIn) {
       return null;
     }
-    const auth = state.toAuth();
-    if (!auth.userId) {
+    const { userId, sessionId, sessionStatus, sessionClaims } = state.toAuth();
+    // Clerk may omit sts. If present, only an active session can proceed.
+    if (
+      typeof userId !== "string" ||
+      !/^\S+$/.test(userId) ||
+      typeof sessionId !== "string" ||
+      !/^\S+$/.test(sessionId) ||
+      sessionClaims?.sub !== userId ||
+      sessionClaims.sid !== sessionId ||
+      (sessionStatus !== null && sessionStatus !== "active") ||
+      (sessionClaims.sts !== undefined && sessionClaims.sts !== "active")
+    ) {
       return null;
     }
 
-    const adminIds = parseAdminUserIds(env.ADMIN_USER_IDS);
-    return {
-      userId: auth.userId,
-      isAdmin: adminIds.has(auth.userId),
-    };
+    return { userId, isAdmin: parseAdminUserIds(env.ADMIN_USER_IDS).has(userId) };
   } catch {
     return null;
   }

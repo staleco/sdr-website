@@ -53,6 +53,8 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [x] [Admin waitlist management](architecture/overview.md#waitlist-administration) with server-side authorization, optional invitations, double opt-in and removal
 - [x] [Manual staging workflow](setup/deployment-github.md#deployment-choices) for Accounts, Dashboard and Admin with origin checks and generated Worker validation for both BFFs
 - [x] Document the [B1 integration review](setup/shared-auth-readiness.md) and [proposed ownership boundaries](decisions/0015-shared-authentication.md)
+- [x] [B2.1](setup/shared-auth-readiness.md#offline-acceptance): check matching Clerk user and session claims in both Workers and return non-cacheable identity responses
+- [ ] Upgrade the backend SDK and verify issuer, authorized parties, key rotation and revocation policy
 - [ ] Agree on named destinations, isolated environments and session policy with `staleco/auth`. SDR-specific Clerk DNS activation and authentication Worker provisioning are paused.
 - [ ] Implement and [verify shared sign-in](setup/shared-auth-readiness.md#offline-acceptance), identity management and independent BFF authorization
 - [ ] Validate [staging handoffs](setup/shared-auth-readiness.md#controlled-staging), Admin Access and the environment-matched [waitlist binding](setup/waitlist-readiness.md#staging-authentication)
