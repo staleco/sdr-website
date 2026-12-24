@@ -14,8 +14,42 @@ export interface DataTableProps<Row> {
   rows: readonly Row[];
   rowKey: (row: Row) => Key;
   rowState?: (row: Row) => "standard" | "warning" | "muted";
+  renderDetail?: (row: Row) => ReactNode;
   layout?: "summary" | "detailed" | "distribution";
   empty?: ReactNode;
+}
+
+type RowProps<Row> = Pick<DataTableProps<Row>, "columns" | "rowState" | "renderDetail"> & {
+  row: Row;
+};
+
+function TableRow<Row>({ row, columns, rowState, renderDetail }: RowProps<Row>) {
+  const detail = renderDetail?.(row);
+  return (
+    <>
+      <tr data-state={rowState?.(row)}>
+        {columns.map(({ id, label, render }, index) =>
+          index === 0 ? (
+            <th scope="row" key={id}>
+              {render(row)}
+            </th>
+          ) : (
+            <td key={id}>
+              <span aria-hidden="true" className={styles.label}>
+                {label}
+              </span>
+              <div>{render(row)}</div>
+            </td>
+          ),
+        )}
+      </tr>
+      {detail != null && typeof detail !== "boolean" && (
+        <tr className={styles.detail}>
+          <td colSpan={columns.length}>{detail}</td>
+        </tr>
+      )}
+    </>
+  );
 }
 
 export function DataTable<Row>({
@@ -25,6 +59,7 @@ export function DataTable<Row>({
   rows,
   rowKey,
   rowState,
+  renderDetail,
   layout = "summary",
   empty = "No results",
 }: DataTableProps<Row>) {
@@ -43,22 +78,13 @@ export function DataTable<Row>({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={rowKey(row)} data-state={rowState?.(row)}>
-              {columns.map(({ id, label, render }, index) =>
-                index === 0 ? (
-                  <th scope="row" key={id}>
-                    {render(row)}
-                  </th>
-                ) : (
-                  <td key={id}>
-                    <span aria-hidden="true" className={styles.label}>
-                      {label}
-                    </span>
-                    <div>{render(row)}</div>
-                  </td>
-                ),
-              )}
-            </tr>
+            <TableRow
+              key={rowKey(row)}
+              row={row}
+              columns={columns}
+              rowState={rowState}
+              renderDetail={renderDetail}
+            />
           ))}
           {!rows.length && (
             <tr>

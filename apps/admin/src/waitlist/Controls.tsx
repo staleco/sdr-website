@@ -1,6 +1,12 @@
-import type { Invitation, WaitlistChange, WaitlistSearch } from "@staleco/sdr-api-client/waitlist";
-import { Button, Card, Segments, TextField } from "@staleco/sdr-components";
+import {
+  type Invitation,
+  type WaitlistChange,
+  type WaitlistSearch,
+  isSearch,
+} from "@staleco/sdr-api-client/waitlist";
+import { Button, Card, Segments, SplitTileAction, TextField } from "@staleco/sdr-components";
 import { useState } from "react";
+import layout from "../routes/index.module.css";
 import styles from "./Waitlist.module.css";
 
 export const invitationLabels: Record<Invitation, string> = {
@@ -14,36 +20,61 @@ export const invitationLabels: Record<Invitation, string> = {
 };
 
 interface Actions {
-  busy: boolean;
+  pending?: WaitlistChange["action"];
   change: (input: WaitlistChange, onSuccess: () => void) => void;
 }
 
-export function AddAddress({ busy, change }: Actions) {
-  const [email, setEmail] = useState("");
-  const [action, setAction] = useState<"add" | "invite">("add");
+type Message = "add" | "invite";
+
+function MessageOptions({
+  action,
+  setAction,
+  busy,
+}: { action: Message; setAction: (value: Message) => void; busy: boolean }) {
   return (
-    <Card>
+    <div className={styles.options}>
+      <Segments<Message>
+        label="Message type"
+        disabled={busy}
+        options={[
+          { value: "add", label: "Add address" },
+          { value: "invite", label: "Invite to waitlist" },
+        ]}
+        value={action}
+        onChange={setAction}
+      />
+      <p className={layout.scope}>
+        <span className={styles.longHint}>
+          Recipients join only after confirming their email. Links expire in 24 hours.
+        </span>
+        <span className={styles.shortHint}>Recipients have 24 hours to confirm.</span>
+      </p>
+    </div>
+  );
+}
+
+export function AddAddress({ pending, change }: Actions) {
+  const [email, setEmail] = useState("");
+  const [action, setAction] = useState<Message>("add");
+  const busy = pending !== undefined;
+  const label = action === "add" ? "Send verification" : "Send invitation";
+  return (
+    <Card className={styles.card}>
       <form
-        className={styles.stack}
+        aria-label="Send email"
+        className={styles.form}
         onSubmit={(event) => {
           event.preventDefault();
           change({ action, email: email.trim() }, () => setEmail(""));
         }}
       >
-        <Segments<"add" | "invite">
-          label="Message type"
-          disabled={busy}
-          options={[
-            { value: "add", label: "Add address" },
-            { value: "invite", label: "Invite to waitlist" },
-          ]}
-          value={action}
-          onChange={setAction}
-        />
-        <div className={styles.row}>
+        <MessageOptions action={action} setAction={setAction} busy={busy} />
+        <div className={styles.compose}>
           <TextField
             label="Email address"
             type="email"
+            placeholder="name@example.test"
+            pattern=".+@.+\..+"
             autoComplete="off"
             spellCheck={false}
             required
@@ -52,13 +83,14 @@ export function AddAddress({ busy, change }: Actions) {
             maxLength={254}
             onChange={(e) => setEmail(e.target.value)}
           />
-          <Button type="submit" disabled={busy}>
-            {action === "add" ? "Send verification" : "Send invitation"}
-          </Button>
+          <SplitTileAction
+            type="submit"
+            treatment="split"
+            className={styles.send}
+            disabled={busy}
+            label={pending === action ? "Sending…" : label}
+          />
         </div>
-        <p className={styles.hint}>
-          Recipients join only after confirming their email. Links expire in 24 hours.
-        </p>
       </form>
     </Card>
   );
@@ -95,44 +127,63 @@ function InvitationFilter({ filter, busy, apply }: FiltersProps) {
   );
 }
 
-export function Filters({ filter, apply, busy }: FiltersProps) {
+function Search({ filter, apply, busy }: FiltersProps) {
   const [search, setSearch] = useState(filter.search);
-  const update = (patch: Partial<WaitlistSearch>) => apply({ ...filter, ...patch, after: 0 });
+  const [invalid, setInvalid] = useState(false);
   return (
-    <div className={styles.stack}>
-      <Segments<WaitlistSearch["status"]>
-        label="Membership"
+    <form
+      className={styles.search}
+      aria-label="Search addresses"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const next = { ...filter, search: search.trim(), after: 0 };
+        if (isSearch(next)) apply(next);
+        else setInvalid(true);
+      }}
+    >
+      <TextField
+        label="Search by email"
+        type="search"
+        placeholder="Email or part of an address"
+        value={search}
         disabled={busy}
-        options={[
-          { value: "all", label: "All" },
-          { value: "pending", label: "Pending" },
-          { value: "confirmed", label: "Confirmed" },
-        ]}
-        value={filter.status}
-        onChange={(status) => update({ status })}
-      />
-      <form
-        className={styles.row}
-        onSubmit={(event) => {
-          event.preventDefault();
-          update({ search: search.trim() });
+        autoComplete="off"
+        spellCheck={false}
+        maxLength={254}
+        error={invalid ? "Check the email search for spaces or unsupported characters." : undefined}
+        onChange={(event) => {
+          setSearch(event.target.value);
+          setInvalid(false);
         }}
-      >
-        <TextField
-          label="Search by email"
-          type="search"
-          value={search}
+      />
+      <Button type="submit" variant="outline" disabled={busy}>
+        Search
+      </Button>
+    </form>
+  );
+}
+
+export function Filters({ filter, apply, busy }: FiltersProps) {
+  return (
+    <>
+      <div className={styles.directoryHeading}>
+        <h2 className={layout.serviceTitle}>Addresses</h2>
+        <Segments<WaitlistSearch["status"]>
+          label="Membership"
           disabled={busy}
-          autoComplete="off"
-          spellCheck={false}
-          maxLength={254}
-          onChange={(e) => setSearch(e.target.value)}
+          options={[
+            { value: "all", label: "All" },
+            { value: "pending", label: "Pending" },
+            { value: "confirmed", label: "Confirmed" },
+          ]}
+          value={filter.status}
+          onChange={(status) => apply({ ...filter, status, after: 0 })}
         />
-        <Button type="submit" variant="outline" disabled={busy}>
-          Search
-        </Button>
+      </div>
+      <div className={styles.filters}>
+        <Search filter={filter} apply={apply} busy={busy} />
         <InvitationFilter filter={filter} apply={apply} busy={busy} />
-      </form>
-    </div>
+      </div>
+    </>
   );
 }

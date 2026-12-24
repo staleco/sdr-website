@@ -159,6 +159,15 @@ show the compact `BrandLockup` without protected navigation. [Operations](../../
 uses `SplitTileAction` for the Waitlist link and shows the Admin API's own liveness result.
 An available Admin API does not establish mail delivery or waitlist availability.
 
+The [Waitlist](../../apps/admin/src/waitlist/Waitlist.tsx) keeps global totals in two `ledger`
+metrics while search and filters narrow only the address list. At 64rem and below,
+[entries](../../apps/admin/src/waitlist/Entries.tsx) stack with explicit UTC dates. Wider screens
+use [DataTable](../../packages/components/src/display/DataTable.tsx), whose optional `renderDetail`
+places a full-width row immediately below the selected entry. In both layouts, removal focuses
+Cancel. Escape or Cancel returns focus to that entry's Remove button. The
+[management contract](bff-api.md#waitlist-management) supplies resend eligibility. The last
+returned ID is the cursor for the next page.
+
 ## Marketing collection
 
 Import `SiteHeader`, `SiteFooter`, `HeroSection`, `ShowcaseSection`, `SpecimenMosaicSection`,

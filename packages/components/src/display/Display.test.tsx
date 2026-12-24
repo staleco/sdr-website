@@ -46,3 +46,27 @@ it("retains column and row header semantics and exposes a result-free table", ()
   rerender(<DataTable {...props} rows={[]} />);
   expect(screen.getByRole("cell", { name: "No results" })).toHaveAttribute("colspan", "2");
 });
+
+it("places a full-width detail immediately after its row and removes it on collapse", () => {
+  const props = {
+    caption: "Records",
+    rows: ["First", "Second"],
+    rowKey: (row: string) => row,
+    columns: [
+      { id: "name", label: "Name", render: (row: string) => row },
+      { id: "value", label: "Value", render: () => 1 },
+    ],
+  };
+  const { rerender } = render(
+    <DataTable {...props} renderDetail={(row) => row === "First" && "Selected record"} />,
+  );
+  const rows = screen.getAllByRole("row");
+  expect(rows).toHaveLength(4);
+  expect(rows[1]).toHaveTextContent("First");
+  expect(rows[2]).toHaveTextContent("Selected record");
+  expect(rows[3]).toHaveTextContent("Second");
+  expect(screen.getByRole("cell", { name: "Selected record" })).toHaveAttribute("colspan", "2");
+  rerender(<DataTable {...props} />);
+  expect(screen.getAllByRole("row")).toHaveLength(3);
+  expect(screen.queryByText("Selected record")).toBeNull();
+});

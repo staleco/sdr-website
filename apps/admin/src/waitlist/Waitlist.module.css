@@ -1,52 +1,300 @@
 .header,
-.actions,
-.row {
+.options,
+.directoryHeading,
+.summary,
+.confirmation,
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sdr-space-3);
+}
+
+.header,
+.pagination {
+  flex-wrap: wrap;
+}
+
+.totals,
+div.card {
+  background: var(--sdr-bg-card);
+  border: var(--sdr-rule) solid var(--sdr-color-border);
+  border-radius: var(--sdr-radius-card);
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.confirmed {
+  color: var(--sdr-color-accent-ink);
+}
+
+.pending,
+.entries span[data-treatment="outline"] {
+  color: var(--sdr-color-gold-ink);
+}
+
+.form,
+.compose,
+.directory,
+.filters,
+.search,
+.select {
+  display: grid;
+  min-width: 0;
+  gap: var(--sdr-space-3);
+}
+
+.options {
+  gap: var(--sdr-space-2);
+}
+
+.options p {
+  width: min(100%, 30.625rem);
+}
+
+.shortHint {
+  display: none;
+}
+
+.options fieldset,
+.directoryHeading fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 18.125rem);
+  flex-shrink: 0;
+  gap: 0;
+}
+
+.directoryHeading fieldset {
+  grid-template-columns: 102fr 112fr 112fr;
+  width: min(100%, 20.375rem);
+}
+
+.options label,
+.directoryHeading label {
+  padding-inline: var(--sdr-space-1);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.directoryHeading label {
+  font: var(--sdr-type-mono-data-12);
+}
+
+.options label:has(:checked),
+.directoryHeading label:has(:checked) {
+  box-shadow: inset 0 calc(-1 * (var(--sdr-rule) + var(--sdr-rule-strong))) var(--sdr-mint);
+}
+
+.compose,
+.search {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+
+.compose button.send {
+  --tile-size: var(--sdr-space-11);
+  --label-inset: calc(var(--sdr-space-5) + var(--sdr-space-half));
+  width: 13.125rem;
+  max-width: 100%;
+}
+
+.directory,
+.filters {
+  gap: var(--sdr-space-4);
+}
+
+.directory {
+  padding-bottom: var(--sdr-space-4);
+}
+
+.filters {
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  align-items: start;
+}
+
+.search,
+.select {
+  gap: var(--sdr-space-2);
+}
+
+.compose label,
+.filters label {
+  font: var(--sdr-type-label-strong-13);
+  color: var(--sdr-color-text);
+}
+
+.compose input[type="email"],
+.search input[type="search"],
+.select select {
+  min-width: 0;
+  min-height: var(--sdr-space-11);
+  padding-inline: var(--sdr-space-3-5);
+  font: var(--sdr-type-mono-data-13);
+  border-color: var(--sdr-border-strong);
+  border-radius: 0;
+}
+
+.compose input::placeholder,
+.search input::placeholder {
+  color: var(--sdr-color-text-muted);
+}
+
+.select select {
+  color: var(--sdr-ink-primary);
+  background: var(--sdr-bg-input);
+  border: var(--sdr-rule) solid var(--sdr-color-border);
+  border-radius: var(--sdr-radius-card);
+}
+
+.directory button {
+  min-height: var(--sdr-space-11);
+  padding-inline: var(--sdr-space-5);
+}
+
+.search button {
+  min-width: 6.125rem;
+}
+
+.entries table {
+  table-layout: fixed;
+}
+
+.entries thead th {
+  padding: 0 0 var(--sdr-space-2-5);
+}
+
+.entries thead th:first-child {
+  width: 26%;
+}
+
+.entries thead th:nth-child(2) {
+  width: 21%;
+}
+
+.entries thead th:nth-child(3) {
+  width: 12%;
+}
+
+.entries thead th:nth-child(4) {
+  width: 11%;
+}
+
+.entries tbody th,
+.entries tbody td:not([colspan]) {
+  height: 4.5rem;
+  padding: var(--sdr-space-3) var(--sdr-space-2) var(--sdr-space-3) 0;
+}
+
+.entries tbody td:nth-child(4) {
+  font: var(--sdr-type-body-small-12);
+}
+
+.entries span[data-treatment="outline"] {
+  min-height: var(--sdr-space-6);
+  justify-content: center;
+  border-radius: var(--sdr-radius-card);
+  letter-spacing: var(--sdr-tracking-mono-label-11);
+  padding-inline: var(--sdr-space-3);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.entry {
+  display: grid;
+  gap: var(--sdr-space-2-5);
+  padding-block: var(--sdr-space-4);
+  border-top: var(--sdr-rule) solid var(--sdr-color-border);
+  color: var(--sdr-color-text-secondary);
+  font: var(--sdr-type-body-small-13);
+  overflow-wrap: anywhere;
+}
+
+.summary strong,
+.confirmation {
+  color: var(--sdr-color-text);
+  font: var(--sdr-type-label-strong-14);
+}
+
+.timestamp {
+  font: var(--sdr-type-mono-data-11);
+}
+
+.actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--sdr-space-3);
-}
-.header {
-  justify-content: space-between;
-}
-.header h1,
-.hint {
-  margin: 0;
-}
-.hint {
-  color: var(--sdr-ink-secondary);
-  font-size: var(--sdr-text-sm);
-}
-.totals {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-  gap: var(--sdr-space-4);
-}
-.stack,
-.select {
-  display: grid;
-  gap: var(--sdr-space-4);
-}
-.row {
-  align-items: end;
-}
-.row > div {
-  flex: 1 1 15rem;
-  min-width: 0;
-}
-.select {
-  font: var(--sdr-type-label-strong-14);
   gap: var(--sdr-space-2);
 }
-.select select {
-  font: inherit;
-  color: var(--sdr-ink-primary);
-  background: var(--sdr-color-surface);
-  border: var(--sdr-rule) solid var(--sdr-border-strong);
-  padding: var(--sdr-space-3);
+
+.confirmation {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  background: var(--sdr-danger-surface);
+  color: var(--sdr-danger-ink);
+  padding: var(--sdr-space-4);
+  gap: var(--sdr-space-4);
+  overflow-wrap: anywhere;
 }
-@media (max-width: 40rem) {
-  .row > * {
-    width: 100%;
+
+.confirmation .actions {
+  gap: var(--sdr-space-3);
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.pagination {
+  color: var(--sdr-color-text-secondary);
+  font: var(--sdr-type-mono-data-12);
+}
+
+@media (max-width: 64rem) {
+  .longHint {
+    display: none;
+  }
+
+  .shortHint {
+    display: inline;
+  }
+
+  .options p {
+    width: auto;
+  }
+}
+
+@media (width < 48rem) {
+  div.card {
+    padding: var(--sdr-space-4);
+  }
+
+  .compose,
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+
+  .directoryHeading,
+  .options,
+  .confirmation {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .totals div[data-treatment="ledger"] {
+    padding-inline: var(--sdr-space-5) var(--sdr-space-4);
+  }
+}
+
+@media (width < 23rem) {
+  .directory button {
+    padding-inline: var(--sdr-space-3);
   }
 }

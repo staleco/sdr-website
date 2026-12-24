@@ -45,6 +45,10 @@
 .table tr:not(:last-child) {
   border-bottom: var(--sdr-rule) solid var(--sdr-border-subtle);
 }
+.table tbody tr.detail,
+.table tbody tr.detail td {
+  padding: 0;
+}
 .table[data-layout="summary"] tbody th {
   width: 30%;
 }
@@ -71,6 +75,10 @@
   .table tbody,
   .table tbody tr {
     display: grid;
+  }
+  .table tbody tr.detail,
+  .table tbody tr.detail td {
+    display: block;
   }
   .table tbody tr {
     padding-block: var(--sdr-space-3);
