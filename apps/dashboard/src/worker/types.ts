@@ -1,10 +1,11 @@
+import type { ClerkBindings } from "@staleco/sdr-bff-auth";
+
 export interface ServiceFetcher {
   fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
 }
 
-export interface BffEnv {
-  CLERK_SECRET_KEY?: string;
-  CLERK_PUBLISHABLE_KEY?: string;
+export interface BffEnv extends ClerkBindings {
+  DASHBOARD_ORIGIN?: string;
   SDR_API?: ServiceFetcher;
 }
 

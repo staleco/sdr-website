@@ -31,12 +31,24 @@ the dashboard and admin BFFs on `workerd` where the host supports it and falls b
 elsewhere; set `SDR_DEV_RUNTIME=workerd` or `SDR_DEV_RUNTIME=node` to force either. Edits to
 `.env.local` or `.dev.vars` are picked up on the next request without restarting the dev server.
 
-For Dashboard and Admin, set both `CLERK_SECRET_KEY` and `CLERK_PUBLISHABLE_KEY` in the
-Worker environment, including local Node development. Set `CLERK_PUBLISHABLE_KEY` to
-the same value as the browser's `VITE_CLERK_PUBLISHABLE_KEY` and use the secret from
-that Clerk instance. The browser variable does not populate the Worker binding.
-Without either key, [protected requests](../architecture/bff-api.md#protected-browser-requests)
-return `401` even if the browser shows a signed-in user.
+For local Node or Worker development, configure these server settings in each BFF's
+`.dev.vars`. Use one development instance for Accounts, Dashboard and Admin.
+
+| Setting | Local value |
+| --- | --- |
+| `CLERK_SECRET_KEY` | Development instance secret (`sk_test_…`) |
+| `CLERK_PUBLISHABLE_KEY` | Same development key as `VITE_CLERK_PUBLISHABLE_KEY`; Vite does not populate this binding |
+| `CLERK_ISSUER` | Exact HTTPS Frontend API origin for that key, without a trailing slash |
+| `DASHBOARD_ORIGIN` | Dashboard only: `http://localhost:5175` |
+| `ADMIN_ORIGIN` | Admin only: `http://localhost:5176` |
+| `ADMIN_USER_IDS` | Admin only: comma-separated development user IDs |
+
+The [verifier](../architecture/bff-api.md#protected-browser-requests) accepts only the
+receiving app's origin as `azp`. Use the listed localhost ports with test keys. Other
+origins require HTTPS. Supply a single canonical origin without a path, query, fragment,
+wildcard or trailing slash. Missing or inconsistent trust settings return `401` even
+when the browser shows a signed-in user. A missing Admin allowlist denies access with `403`
+after verification. Public health endpoints do not validate these settings.
 
 Conventional Commits and synchronized monorepo versioning use Python Commitizen configured in
 [`.cz.toml`](../../.cz.toml):
@@ -494,6 +506,8 @@ host with `pnpm --filter @staleco/sdr-email exec wrangler types --include-runtim
 - **Worker secrets (never prefix with `VITE_`):**
   - `CLERK_SECRET_KEY` — secret key of the matching Clerk instance.
   - `CLERK_PUBLISHABLE_KEY` — required in every environment and must match the browser build.
+  - `CLERK_ISSUER` — exact HTTPS Frontend API origin for the approved Clerk instance.
+  - `DASHBOARD_ORIGIN` — exact Dashboard origin, also its only authorized party.
 - **Staging scope:** [verify the sign-in fallback](deployment-cloudflare.md#verify-the-dashboard-fallback)
   with `/api/me`. Dashboard has no waitlist access. A future `SDR_API` binding for live
   account, key and usage operations requires a separate review of the deployment checks.
@@ -512,6 +526,8 @@ host with `pnpm --filter @staleco/sdr-email exec wrangler types --include-runtim
   - `CLERK_SECRET_KEY` — private Clerk instance secret
   - `CLERK_PUBLISHABLE_KEY` — same publishable key as the browser, required by
     `authenticateRequest` for session verification
+  - `CLERK_ISSUER` — exact HTTPS Frontend API origin for the approved Clerk instance.
+  - `ADMIN_ORIGIN` — exact Admin origin, also its only authorized party.
   - `ADMIN_USER_IDS` — comma-separated allowlist of authorized Clerk admin user IDs.
 - **Service Bindings:** `WAITLIST_ADMIN` targets the `WaitlistAdmin` named entrypoint on
   `sdr-email` or `sdr-email-staging` for [staging](#waitlist-staging). Limit this capability

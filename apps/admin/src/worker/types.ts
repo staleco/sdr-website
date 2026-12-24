@@ -1,12 +1,12 @@
 import type { ReviewCommand } from "@staleco/sdr-api-client/waitlist";
+import type { ClerkBindings } from "@staleco/sdr-bff-auth";
 
 export interface ServiceFetcher {
   fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
 }
 
-export interface AdminBffEnv {
-  CLERK_SECRET_KEY?: string;
-  CLERK_PUBLISHABLE_KEY?: string;
+export interface AdminBffEnv extends ClerkBindings {
+  ADMIN_ORIGIN?: string;
   ADMIN_USER_IDS?: string;
   SDR_API?: ServiceFetcher;
   WAITLIST_ADMIN?: ReviewService;

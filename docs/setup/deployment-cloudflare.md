@@ -161,7 +161,16 @@ after checking the destinations, authentication and edge policy.
    | --- | --- | --- |
    | `CLERK_SECRET_KEY` | Dashboard and Admin | Secret key from the staging Clerk instance |
    | `CLERK_PUBLISHABLE_KEY` | Dashboard and Admin | Same value as the public key compiled into all three apps |
+   | `CLERK_ISSUER` | Dashboard and Admin | Exact HTTPS Frontend API origin of the approved staging instance, without a trailing slash |
+   | `DASHBOARD_ORIGIN` | Dashboard only | Exact HTTPS origin of the approved staging Dashboard |
+   | `ADMIN_ORIGIN` | Admin only | Exact HTTPS origin of the approved staging Admin portal |
    | `ADMIN_USER_IDS` | Admin only | Comma-separated Clerk user IDs of authorized staging administrators |
+
+   Confirm the values independently of incoming requests. Build validation checks
+   binding names only. Each Worker accepts its own origin as the sole authorized party.
+   If initial or refreshed sessions report a different party, stop the handoff and
+   review the [trust policy](shared-auth-readiness.md#session-and-account-decisions)
+   before changing the allowed origin.
 
 5. Check the [deployment token](#create-the-deployment-token) can publish all three
    Workers. If scoped to existing Workers, provision Accounts without routes first.

@@ -30,7 +30,12 @@ function checkAdminBinding(worker: WorkerConfig) {
 
 function checkStagingBff(app: "dashboard" | "admin", worker: WorkerConfig) {
   const paths = worker.assets?.run_worker_first;
-  const secrets = ["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY"];
+  const secrets = [
+    "CLERK_SECRET_KEY",
+    "CLERK_PUBLISHABLE_KEY",
+    "CLERK_ISSUER",
+    app === "admin" ? "ADMIN_ORIGIN" : "DASHBOARD_ORIGIN",
+  ];
   if (app === "admin") {
     checkAdminBinding(worker);
     secrets.push("ADMIN_USER_IDS");

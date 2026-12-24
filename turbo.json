@@ -14,7 +14,15 @@
     "dev": {
       "cache": false,
       "persistent": true,
-      "env": ["SDR_DEV_RUNTIME", "CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY", "ADMIN_USER_IDS"]
+      "env": [
+        "SDR_DEV_RUNTIME",
+        "CLERK_SECRET_KEY",
+        "CLERK_PUBLISHABLE_KEY",
+        "CLERK_ISSUER",
+        "DASHBOARD_ORIGIN",
+        "ADMIN_ORIGIN",
+        "ADMIN_USER_IDS"
+      ]
     }
   }
 }

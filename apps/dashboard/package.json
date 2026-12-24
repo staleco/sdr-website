@@ -10,9 +10,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@clerk/backend": "3.41.0",
     "@clerk/clerk-react": "^5.25.0",
     "@staleco/sdr-api-client": "workspace:*",
+    "@staleco/sdr-bff-auth": "workspace:*",
     "@staleco/sdr-components": "workspace:*",
     "@staleco/sdr-style": "workspace:*",
     "@tanstack/react-query": "^5.71.0",
@@ -22,6 +22,7 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@clerk/backend": "3.41.0",
     "@cloudflare/vite-plugin": "^1.0.0",
     "@staleco/sdr-dev-runtime": "workspace:*",
     "@tanstack/router-plugin": "^1.114.0",

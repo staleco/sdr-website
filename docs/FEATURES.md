@@ -55,7 +55,8 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [x] Document the [B1 integration review](setup/shared-auth-readiness.md) and [proposed ownership boundaries](decisions/0015-shared-authentication.md)
 - [x] [B2.1](setup/shared-auth-readiness.md#offline-acceptance): check matching Clerk user and session claims in both Workers and return non-cacheable identity responses
 - [x] [B2.2](setup/shared-auth-readiness.md#offline-acceptance): upgrade both Workers to Clerk backend 3.41.0 and verify session-only authentication offline
-- [ ] Verify issuer, authorized parties, key rotation and revocation policy
+- [x] [B2.3](setup/shared-auth-readiness.md#offline-acceptance): require the configured issuer and each Worker's own origin, and reject ambiguous credentials
+- [ ] Verify key rotation and revocation policy
 - [ ] Agree on named destinations, isolated environments and session policy with `staleco/auth`. SDR-specific Clerk DNS activation and authentication Worker provisioning are paused.
 - [ ] Implement and [verify shared sign-in](setup/shared-auth-readiness.md#offline-acceptance), identity management and independent BFF authorization
 - [ ] Validate [staging handoffs](setup/shared-auth-readiness.md#controlled-staging), Admin Access and the environment-matched [waitlist binding](setup/waitlist-readiness.md#staging-authentication)

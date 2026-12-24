@@ -44,6 +44,18 @@ it.each(authApps)("allows only unrouted staging builds of %s", (app) => {
   }
 });
 
+it.each(["admin", "dashboard"] as const)("requires the issuer and own origin on %s", (app) => {
+  const worker = staging[app];
+  const required = worker.secrets?.required ?? [];
+  const origin = app === "admin" ? "ADMIN_ORIGIN" : "DASHBOARD_ORIGIN";
+  for (const missing of ["CLERK_ISSUER", origin]) {
+    const secrets = { required: required.filter((key) => key !== missing) };
+    expect(() => deploymentWorker(app, "staging", () => ({ ...worker, secrets }))).toThrow(
+      "required secrets",
+    );
+  }
+});
+
 it("rejects a staging Admin build wired to production or missing its API protections", () => {
   const check = (override: Partial<typeof staging.admin>) =>
     deploymentWorker("admin", "staging", () => ({ ...staging.admin, ...override }));
@@ -63,6 +75,8 @@ it("isolates the Dashboard sign-in fallback from admin, waitlist and SDR resourc
   expect(staging.dashboard.secrets?.required).toEqual([
     "CLERK_SECRET_KEY",
     "CLERK_PUBLISHABLE_KEY",
+    "CLERK_ISSUER",
+    "DASHBOARD_ORIGIN",
   ]);
   const services = [{ binding: "SDR_API", service: "sdr" }];
   expect(() => checkDashboard({ services })).toThrow("Service Bindings");
@@ -194,7 +208,13 @@ it.each([production, staging])(
     ]);
     expect(admin.assets?.run_worker_first).toContain("/api/*");
     expect(admin.secrets?.required).toEqual(
-      expect.arrayContaining(["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY", "ADMIN_USER_IDS"]),
+      expect.arrayContaining([
+        "CLERK_SECRET_KEY",
+        "CLERK_PUBLISHABLE_KEY",
+        "CLERK_ISSUER",
+        "ADMIN_ORIGIN",
+        "ADMIN_USER_IDS",
+      ]),
     );
     for (const app of [accounts, marketing]) {
       expect(app.services).toEqual([]);

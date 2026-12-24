@@ -4,7 +4,13 @@ import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { type PluginOption, defineConfig } from "vite";
 
-const BFF_ENV_KEYS = ["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY", "ADMIN_USER_IDS"] as const;
+const BFF_ENV_KEYS = [
+  "CLERK_SECRET_KEY",
+  "CLERK_PUBLISHABLE_KEY",
+  "CLERK_ISSUER",
+  "ADMIN_ORIGIN",
+  "ADMIN_USER_IDS",
+] as const;
 
 /**
  * `workerd` cannot run on older macOS releases, so dev falls back to serving the same Hono Worker

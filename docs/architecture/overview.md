@@ -38,6 +38,9 @@ repository.
   app code, Clerk, or `packages/api-client`.
 - **`packages/api-client`:** Shared DTOs, `ApiError`, `createApiClient()` (for `apps/dashboard`),
   and `createAdminApiClient()` (for `apps/admin`) targeting same-origin `/api/*` endpoints.
+- **`packages/bff-auth`:** Web-standard [session verifier](../../packages/bff-auth/src/index.ts)
+  used only by the Dashboard and Admin Workers. Each Worker supplies its own trusted
+  origin and Clerk settings. The package has no product roles or service bindings.
 
 ## Settings and identity management
 
@@ -58,7 +61,8 @@ is a presentation model for active limits or restricted access, supplied by fixt
 SDR contract exists. It does not authorize requests. Missing workspace data shows unavailable
 limits. Deletion is disabled and never calls Clerk user deletion.
 
-Both [BFFs](bff-api.md#protected-browser-requests) check the user and session IDs against
+Both [BFFs](bff-api.md#protected-browser-requests) require one configured issuer and
+their own origin as the authorized party. They check the user and session IDs against
 Clerk's verified claims before returning identity. Admin then checks the user allowlist
 before permitting any waitlist operation. HTTP `no-store` applies to identity responses;
 the [Dashboard session cache](../systems/0006-dashboard-session-isolation.md) still scopes

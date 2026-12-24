@@ -43,6 +43,7 @@ public marketing site, Accounts, Dashboard, and Admin.
 | [`packages/style`](packages/style) | `@staleco/sdr-style` | SDR CSS custom-property tokens, base styles, brand mark, and theme helpers |
 | [`packages/components`](packages/components) | `@staleco/sdr-components` | Shared React primitives and a `/marketing` collection built on SDR styles |
 | [`packages/api-client`](packages/api-client) | `@staleco/sdr-api-client` | Typed HTTP clients and shared DTOs for same-origin `/api/*` BFF calls |
+| [`packages/bff-auth`](packages/bff-auth) | `@staleco/sdr-bff-auth` | Server-only Clerk session verification for Dashboard and Admin, with [per-Worker trust settings](docs/setup/deployment.md#local-commands) |
 | [`packages/dev-runtime`](packages/dev-runtime) | `@staleco/sdr-dev-runtime` | Vite-config helpers that pick the local BFF runtime (`workerd` or Node) for dashboard and admin |
 
 ## Documentation

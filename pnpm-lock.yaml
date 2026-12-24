@@ -230,15 +230,15 @@ importers:
 
   apps/admin:
     dependencies:
-      '@clerk/backend':
-        specifier: 3.41.0
-        version: 3.41.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@clerk/clerk-react':
         specifier: ^5.25.0
         version: 5.61.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@staleco/sdr-api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@staleco/sdr-bff-auth':
+        specifier: workspace:*
+        version: link:../../packages/bff-auth
       '@staleco/sdr-components':
         specifier: workspace:*
         version: link:../../packages/components
@@ -261,6 +261,9 @@ importers:
         specifier: ^19.1.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@clerk/backend':
+        specifier: 3.41.0
+        version: 3.41.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@cloudflare/vite-plugin':
         specifier: ^1.0.0
         version: 1.72.3(@types/node@26.6.12)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0))(workerd@1.20261216.1)(wrangler@4.176.0(@types/node@26.6.12)(vitest@3.2.7(@types/node@26.6.12)(jiti@2.7.0)(jsdom@26.1.0(supports-color@10.2.2))(supports-color@10.2.2)))
@@ -306,15 +309,15 @@ importers:
 
   apps/dashboard:
     dependencies:
-      '@clerk/backend':
-        specifier: 3.41.0
-        version: 3.41.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@clerk/clerk-react':
         specifier: ^5.25.0
         version: 5.61.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@staleco/sdr-api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@staleco/sdr-bff-auth':
+        specifier: workspace:*
+        version: link:../../packages/bff-auth
       '@staleco/sdr-components':
         specifier: workspace:*
         version: link:../../packages/components
@@ -337,6 +340,9 @@ importers:
         specifier: ^19.1.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@clerk/backend':
+        specifier: 3.41.0
+        version: 3.41.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@cloudflare/vite-plugin':
         specifier: ^1.0.0
         version: 1.72.3(@types/node@26.6.12)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0))(workerd@1.20261216.1)(wrangler@4.176.0(@types/node@26.6.12)(vitest@3.2.7(@types/node@26.6.12)(jiti@2.7.0)(jsdom@26.1.0(supports-color@10.2.2))(supports-color@10.2.2)))
@@ -467,6 +473,19 @@ importers:
         version: 3.2.7(@types/node@26.6.12)(jiti@2.7.0)(jsdom@26.1.0(supports-color@10.2.2))(supports-color@10.2.2)
 
   packages/api-client:
+    devDependencies:
+      typescript:
+        specifier: ^5.8.0
+        version: 5.9.3
+      vitest:
+        specifier: ^3.1.0
+        version: 3.2.7(@types/node@26.6.12)(jiti@2.7.0)(jsdom@26.1.0(supports-color@10.2.2))(supports-color@10.2.2)
+
+  packages/bff-auth:
+    dependencies:
+      '@clerk/backend':
+        specifier: 3.41.0
+        version: 3.41.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
       typescript:
         specifier: ^5.8.0

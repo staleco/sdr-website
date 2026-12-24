@@ -20,6 +20,8 @@ const issuer = "clerk.example";
 const env = {
   CLERK_SECRET_KEY: "sk_test_synthetic",
   CLERK_PUBLISHABLE_KEY: `pk_test_${btoa(`${issuer}$`)}`,
+  CLERK_ISSUER: `https://${issuer}`,
+  DASHBOARD_ORIGIN: origin,
 };
 const kid = "synthetic-key";
 const userId = "user_synthetic";
@@ -55,7 +57,7 @@ afterAll(() => {
 async function sign(overrides: Record<string, unknown> = {}, cat = "cl_B7d4PD111AAA") {
   const header = { alg: "RS256", typ: "JWT", kid, cat };
   const claims = {
-    iss: `https://${issuer}`,
+    iss: env.CLERK_ISSUER,
     azp: origin,
     sub: userId,
     sid: "sess_synthetic",
@@ -95,6 +97,13 @@ it("accepts a bearer session without optional status", async () => {
 });
 
 it.each([
+  ["missing issuer", () => sign({ iss: undefined })],
+  ["a different environment's issuer", () => sign({ iss: "https://clerk.staging.example" })],
+  ["a missing authorized party", () => sign({ azp: undefined })],
+  ["an Admin token", () => sign({ azp: "https://admin.example" })],
+  ["an unapproved sign-in origin", () => sign({ azp: "https://auth.example" })],
+  ["a different port", () => sign({ azp: `${origin}:8443` })],
+  ["a future session", () => sign({ nbf: now + 30 })],
   ["expired session", () => sign({ iat: now - 120, nbf: now - 125, exp: now - 60 })],
   ["pending session", () => sign({ sts: "pending" })],
   ["JWT template with session claims", () => sign({}, "cl_B7d4PD222AAA")],
@@ -106,6 +115,15 @@ it.each([
   await expect(response.json()).resolves.toEqual({
     error: { code: "unauthorized", message: "Authentication required" },
   });
+});
+
+it("denies a valid cookie from another party even with a matching current Origin", async () => {
+  const token = await sign({ azp: "https://dashboard.staging.example" });
+  const response = await me({
+    Origin: origin,
+    Cookie: `__session=${token}; __client_uat=${now}; __clerk_db_jwt=test`,
+  });
+  expect(response.status).toBe(401);
 });
 
 it("supports a 3072-bit pinned key independently of the Workers' JWKS configuration", async () => {

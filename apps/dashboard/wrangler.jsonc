@@ -16,11 +16,21 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
+  "secrets": {
+    "required": ["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY", "CLERK_ISSUER", "DASHBOARD_ORIGIN"]
+  },
   "env": {
     "staging": {
       "name": "sdr-dashboard-staging",
       "routes": [],
-      "secrets": { "required": ["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY"] }
+      "secrets": {
+        "required": [
+          "CLERK_SECRET_KEY",
+          "CLERK_PUBLISHABLE_KEY",
+          "CLERK_ISSUER",
+          "DASHBOARD_ORIGIN"
+        ]
+      }
     }
   }
 }

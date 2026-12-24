@@ -12,19 +12,26 @@ handled by each app's thin Web-standard Hono BFF Worker (`apps/dashboard/src/wor
 ## Protected browser requests
 
 The browser sends its Clerk session cookie on same-origin requests. Both Workers accept
-only Clerk session tokens, whether sent by cookie or as a bearer token. API keys, machine
-tokens and JWT templates cannot authenticate a user.
+only Clerk session tokens, sent by cookie **or** `Authorization: Bearer <session-token>`.
+Supplying both, repeating a session cookie name, or sending different sessions under
+plain and suffixed names returns `401`. Identical plain and suffixed copies may coexist.
+API keys, machine tokens and JWT templates cannot authenticate a user.
 
 The Workers pass only session, client timestamp and development browser cookies to
 `@clerk/backend`. They omit refresh and handshake cookies, the query string, fragment,
 referrer and body. Admin validates the original request separately before calling the
 private waitlist service.
 
+- The URL origin and verified `azp` must each equal the configured `DASHBOARD_ORIGIN`
+  or `ADMIN_ORIGIN` for the receiving Worker. The verified `iss` must equal its
+  `CLERK_ISSUER`. No sibling, Accounts or Auth origin is implicitly trusted. Admin
+  separately checks the current `Origin` header on [waitlist POSTs](#waitlist-management).
 - Clerk must report a signed-in user. The nonblank user and session IDs must match the
   verified `sub` and `sid` claims respectively. Session status may be absent. When
   present, it must be `active`.
-- Missing [Worker keys](../setup/deployment.md#local-commands), missing or inconsistent
-  identity, pending sessions, handshakes and verification errors return `401 unauthorized`.
+- Missing or invalid [trust settings](../setup/deployment.md#local-commands), a wrong host,
+  missing or inconsistent claims, pending sessions, handshakes and verification errors
+  return `401 unauthorized` before any private binding call.
   A verified non-admin receives `403 forbidden` on Admin.
   Sign in again after `401`; repeating the same session cannot resolve `403`.
 - `GET /api/me` and `/api/admin/*` responses use `Cache-Control: no-store`, including

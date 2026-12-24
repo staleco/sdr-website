@@ -4,9 +4,11 @@ import worker from "./index";
 const authenticateRequest = vi.hoisted(() => vi.fn<(request: Request) => Promise<unknown>>());
 vi.mock("@clerk/backend", () => ({ createClerkClient: () => ({ authenticateRequest }) }));
 
+const origin = "https://dashboard.example";
+const issuer = "https://clerk.example";
 const userId = "user_test_dashboard";
 const sessionId = "sess_test_dashboard";
-const claims = { sub: userId, sid: sessionId };
+const claims = { sub: userId, sid: sessionId, iss: issuer, azp: origin };
 const identity = { userId, sessionId, sessionStatus: null, sessionClaims: claims };
 const signedIn = {
   status: "signed-in",
@@ -16,7 +18,9 @@ const signedIn = {
 };
 const env = {
   CLERK_SECRET_KEY: "sk_test_synthetic",
-  CLERK_PUBLISHABLE_KEY: "pk_test_synthetic",
+  CLERK_PUBLISHABLE_KEY: `pk_test_${btoa("clerk.example$")}`,
+  CLERK_ISSUER: issuer,
+  DASHBOARD_ORIGIN: origin,
   SDR_API: { fetch: vi.fn() },
 };
 
@@ -52,6 +56,8 @@ it("verifies credentials without query or referral data and returns only the use
   await expect(response.json()).resolves.toEqual({ data: { userId } });
   expect(authenticateRequest).toHaveBeenCalledWith(expect.any(Request), {
     acceptsToken: "session_token",
+    issuer,
+    authorizedParties: [origin],
   });
   const credentials = authenticateRequest.mock.calls[0]?.[0];
   expect(credentials?.url).toBe("https://dashboard.example/api/me");
@@ -76,6 +82,20 @@ it("allows an explicitly active session with matching claims", async () => {
 it("denies unavailable configuration before invoking Clerk", async () => {
   await expectDenied(await worker.fetch(request(), { ...env, CLERK_SECRET_KEY: " " }));
   await expectDenied(await worker.fetch(request(), { ...env, CLERK_PUBLISHABLE_KEY: undefined }));
+  await expectDenied(await worker.fetch(request(), { ...env, CLERK_ISSUER: "" }));
+  await expectDenied(await worker.fetch(request(), { ...env, DASHBOARD_ORIGIN: undefined }));
+  expect(authenticateRequest).not.toHaveBeenCalled();
+});
+
+it("rejects another host even if forwarding headers assert the trusted one", async () => {
+  const other = new Request("https://dashboard.staging.example/api/me", {
+    headers: {
+      Cookie: "__session=synthetic",
+      Origin: origin,
+      "X-Forwarded-Host": "dashboard.example",
+    },
+  });
+  await expectDenied(await worker.fetch(other, env));
   expect(authenticateRequest).not.toHaveBeenCalled();
 });
 
@@ -93,8 +113,11 @@ it("denies an authenticated machine token even with matching user claims", async
 
 it.each([
   ["missing claims", { sessionClaims: null }],
-  ["missing subject", { sessionClaims: { sid: sessionId } }],
-  ["missing session", { sessionId: undefined, sessionClaims: { sub: userId } }],
+  ["missing subject", { sessionClaims: { ...claims, sub: undefined } }],
+  ["missing session", { sessionId: undefined, sessionClaims: { ...claims, sid: undefined } }],
+  ["another issuer", { sessionClaims: { ...claims, iss: "https://clerk.staging.example" } }],
+  ["missing party", { sessionClaims: { ...claims, azp: undefined } }],
+  ["Admin party", { sessionClaims: { ...claims, azp: "https://admin.example" } }],
   ["blank subject", { userId: " ", sessionClaims: { ...claims, sub: " " } }],
   ["non-string session", { sessionId: 1, sessionClaims: { ...claims, sid: 1 } }],
   ["different subject", { sessionClaims: { ...claims, sub: "user_other" } }],

@@ -19,9 +19,10 @@ proposed checks and sequencing. The shared sign-in runtime is still planned.
 | [Dashboard](../../apps/dashboard/src/lib/accounts-url.ts) | The [route guard](../../apps/dashboard/src/lib/session.ts) sends the pathname and selected hashes to Accounts. [Settings](../../apps/dashboard/src/settings/Settings.tsx) links to `/manage` and supports device actions. | Map known destinations, move shared edits and device actions to Auth, retain SDR settings and identity summaries. |
 | [Admin](../../apps/admin/src/lib/accounts-url.ts) | Sign-in targets `/` or `/waitlist`. The [guard](../../apps/admin/src/lib/session.ts) compares `/api/admin/me` with the current user and checks the role. | Separate privileged sign-in entry. Preserve server enforcement, Access and private RPC. |
 | [Marketing](../../apps/marketing/src/lib/accounts-url.ts) | Optional Accounts root and sign-in links. The [workflow](../../.github/workflows/deploy.yml) supplies no Accounts URL to Marketing builds. | Review the [portal link and copy](../../apps/marketing/src/routes/access.tsx) separately from sign-in. Keep Clerk out of Marketing. |
-| [Dashboard BFF](../../apps/dashboard/src/worker/index.ts) and [Admin BFF](../../apps/admin/src/worker/index.ts) | Both check [session status, subject and session ID](../architecture/bff-api.md#protected-browser-requests) and return non-cacheable identity responses. Admin also enforces `ADMIN_USER_IDS`. | Approve explicit issuer and authorized-party checks for each Worker. |
+| [Dashboard BFF](../../apps/dashboard/src/worker/index.ts) and [Admin BFF](../../apps/admin/src/worker/index.ts) | Both enforce [issuer, origin and session checks](../architecture/bff-api.md#protected-browser-requests) and return non-cacheable identity responses. Admin also enforces `ADMIN_USER_IDS`. | Approve actual per-environment values and verify initial and refreshed sessions. |
 
-Both Workers pin `@clerk/backend` 3.41.0. The [lockfile](../../pnpm-lock.yaml) still resolves
+The [shared verifier](../../packages/bff-auth/src/index.ts) pins `@clerk/backend` 3.41.0.
+The [lockfile](../../pnpm-lock.yaml) still resolves
 `@clerk/clerk-react` 5.61.3 for the browser. The Workers require
 [both Clerk keys](deployment.md#local-commands), disable backend SDK telemetry and use
 Clerk's signing-key endpoint (JWKS) rather than a pinned public key. Decide the shared
@@ -62,11 +63,12 @@ and flow separately. Always send an explicit pair for a product return. For exam
 
 ## Session and account decisions
 
-- [ ] **BFF owners:** approve one trusted instance per environment. Configure the accepted
-  host, issuer, keys and minimal authorized parties independently of request data. Require
-  a complete session, valid signature and time bounds, expected `iss`, `sub`, `sid` and
-  allowed `azp`; check `aud` if defined. Reject ambiguous credentials, pending handshakes
-  and missing required claims. Check the current `Origin` separately on browser writes.
+- [ ] **BFF owners:** approve one trusted instance per environment and the exact
+  [Worker settings](deployment-cloudflare.md#prepare-authentication-and-routing).
+  The verifier assumes a direct Clerk Frontend API, matching key modes and no proxy
+  or satellite. Only the destination app's origin is accepted as `azp`. Verify this
+  across sign-in and refresh before enabling traffic. No audience is currently defined;
+  require and check `aud` if the agreed contract adds one.
 - [ ] **SDR backend:** associate accounts with provider, trusted instance and verified
   subject. A session ID scopes temporary state. [GET /api/me](../architecture/bff-api.md#get-apime)
   currently proves identity only. Agree on explicit enrollment and a trusted backend caller
@@ -101,9 +103,13 @@ how the Worker handles a Clerk result. It cannot establish token validity or liv
   signatures and JWT templates. A separate `jwtKey` test verifies pinned-key support.
   Both Worker bundles built successfully. Execution on Cloudflare and compatibility
   with live browser sessions still require [controlled staging](#controlled-staging).
-- [ ] **B2.3:** test explicit issuer and authorized-party enforcement, missing `azp`,
-  wrong-environment and expired sessions, and ambiguous credentials. Require `401` before
-  any private operation.
+- [x] **B2.3 · 2026-12-23:** 29 [verifier](../../packages/bff-auth/src/index.test.ts),
+  41 Dashboard, 35 Admin and 30 deployment tests passed offline. Signed fixtures
+  cover missing and wrong `iss` and `azp`, another environment, expiry and future
+  activation. The Workers reject ambiguous credentials and unexpected hosts with `401`
+  before private operations. Admin still checks the current write origin separately.
+  [Deployment checks](../../apps/email/scripts/environments.test.ts) require the issuer
+  and each app's origin binding. They cannot attest to the values stored in Cloudflare.
 - [ ] **B2.4:** verify key rotation, bounded retries and denial when required session
   freshness or privilege cannot be established. Measure actual revocation delay in staging.
 - [ ] Test Marketing, [Dashboard](../../apps/dashboard/src/DashboardApp.test.tsx) and

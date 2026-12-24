@@ -120,8 +120,10 @@ which instance owns a key or who serves a hostname. Confirm both as part of
 Deploy Dashboard and verify its HTTPS hostname before enabling sign-ins.
 Accounts requires this fallback even for an Admin return. Do not substitute production.
 
-Set `CLERK_SECRET_KEY` and `CLERK_PUBLISHABLE_KEY` on both BFF Workers. Set `ADMIN_USER_IDS`
-only on Admin. Never pass private credentials or admin IDs to Vite. The workflow omits the
+Configure [Worker secrets](deployment-cloudflare.md#prepare-authentication-and-routing)
+in Cloudflare: both Clerk keys and `CLERK_ISSUER` on both Workers, `DASHBOARD_ORIGIN`
+on Dashboard, and `ADMIN_ORIGIN` and `ADMIN_USER_IDS` on Admin. Never pass private
+credentials or admin IDs to Vite. The workflow omits the
 optional account policy links because the published policies cover only the waitlist.
 
 ### Migrate repository settings
