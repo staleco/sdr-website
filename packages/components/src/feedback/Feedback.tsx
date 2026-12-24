@@ -63,13 +63,17 @@ export function AccountAccess({ status, heading, children, actions, footer }: Ac
 export function AccountSummary({
   status,
   heading,
+  detail,
   children,
   footer,
-}: Omit<AccountStateProps, "actions">) {
+}: Omit<AccountStateProps, "actions"> & { detail?: ReactNode }) {
   return (
     <section className={styles.summary}>
       <StatusDial status={status} />
-      <h2>{heading}</h2>
+      <h2>
+        {heading}
+        {detail}
+      </h2>
       <div>{children}</div>
       {footer && <footer>{footer}</footer>}
     </section>

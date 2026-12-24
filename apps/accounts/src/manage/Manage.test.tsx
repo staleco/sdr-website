@@ -47,7 +47,12 @@ const user = {
   primaryEmailAddressId: primary.id,
   primaryEmailAddress: primary,
   emailAddresses: [primary],
-  externalAccounts: [],
+  externalAccounts: [] as {
+    provider: string;
+    verification: { status: string };
+    providerTitle: () => string;
+    accountIdentifier: () => string;
+  }[],
 };
 
 beforeEach(() => {
@@ -55,6 +60,7 @@ beforeEach(() => {
   vi.stubEnv("VITE_DASHBOARD_URL", "https://dashboard.example.com");
   clerk.sessionId = "current";
   user.emailAddresses = [primary];
+  user.externalAccounts = [];
 });
 afterEach(() => {
   cleanup();
@@ -80,6 +86,40 @@ async function click(label: string) {
 async function enter(label: string, value: string) {
   fireEvent.change(await screen.findByLabelText(label), { target: { value } });
 }
+
+it("shows the edited profile guidance only while a name differs and returns to Settings", async () => {
+  await open("profile");
+  await enter("First name", "Jamie");
+  expect(document.body.textContent).toContain("Save your changes");
+  await enter("First name", "Test");
+  expect(document.body.textContent).not.toContain("Save your changes");
+  expect(screen.getByRole("link", { name: "Back to Settings" }).getAttribute("href")).toBe(
+    "https://dashboard.example.com/settings",
+  );
+});
+
+it("shows a verified provider return once and allows subsequent management", async () => {
+  user.externalAccounts.push({
+    provider: "github",
+    verification: { status: "verified" },
+    providerTitle: () => "GitHub",
+    accountIdentifier: () => "test-user",
+  });
+  await open("providers&linked=github");
+  expect(screen.getByRole("heading").textContent).toBe("Account connected");
+  await click("Edit profile");
+  await click("Manage connected accounts");
+  expect(document.activeElement).toBe(screen.getByRole("heading"));
+  expect(screen.getByRole("heading").textContent).toBe("Connected accounts");
+  await click("Disconnect GitHub");
+  expect(screen.getByRole("heading").textContent).toBe("Disconnect GitHub?");
+});
+
+it("does not show a success panel for an unverified provider callback", async () => {
+  await open("providers&linked=github");
+  expect(screen.getByRole("alert").textContent).toContain("Authorization was not completed");
+  expect(screen.getByRole("button", { name: "Connect GitHub" })).toBeTruthy();
+});
 
 it("rejects unsupported images and releases the preview after an explicit upload", async () => {
   const release = vi.fn();
@@ -141,15 +181,25 @@ it("requires verified ownership and confirmation before switching the primary em
   await enter("New email address", secondary.emailAddress);
   await click("Send code");
   expect(secondary.prepareVerification).toHaveBeenCalledWith({ strategy: "email_code" });
+  await enter("Digit 1 of 6", "123");
+  await click("Resend code");
+  expect(screen.getByRole("heading").textContent).toBe("New code sent");
+  expect(screen.getByLabelText<HTMLInputElement>("Digit 1 of 6").value).toBe("");
+  expect(screen.queryByRole("button", { name: "Resend code" })).toBeNull();
   await enter("Digit 1 of 6", "123456");
   await click("Verify email");
   expect(document.querySelector('[role="alert"]')).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Resend code" })).toBeTruthy();
   secondary.verification.status = "verified";
   await click("Verify email");
   await click("Make primary");
   expect(clerk.update).not.toHaveBeenCalled();
   await click("Confirm change");
   expect(clerk.update).toHaveBeenCalledWith({ primaryEmailAddressId: "new" });
+  expect(screen.getByText("Primary").parentElement?.textContent).toContain(secondary.emailAddress);
+  expect(screen.getByRole("group", { name: "Primary email changed" }).textContent).toContain(
+    primary.emailAddress,
+  );
 });
 
 it("keeps the current device signed in and retries failed revocation without exposing errors", async () => {
@@ -172,12 +222,30 @@ it("keeps the current device signed in and retries failed revocation without exp
   await open("sessions");
   expect(document.querySelector('[aria-label="Revoke Current"]')).toBeNull();
   await click("Revoke Other");
+  expect(screen.getByRole("heading").textContent).toBe("Revoke Other session?");
   expect(clerk.revoke).not.toHaveBeenCalled();
   await click("Revoke session");
   expect(document.querySelector('[role="alert"]')?.textContent).toContain("Could not revoke");
   expect(document.body.textContent).not.toContain("sensitive test error");
   await click("Revoke session");
   expect(document.body.textContent).toContain("only on this device");
+});
+
+it("identifies the revoked CLI and counts the sessions returned by Clerk", async () => {
+  const device = { status: "active", lastActiveAt: new Date(0), revoke: clerk.revoke };
+  const current = { ...device, id: "current" };
+  const safari = { ...device, id: "safari", latestActivity: { browserName: "Safari" } };
+  const cli = { ...device, id: "cli", latestActivity: { browserName: "SDR CLI" } };
+  clerk.getSessions
+    .mockResolvedValueOnce([current, safari, cli])
+    .mockResolvedValueOnce([current, safari, { ...cli, status: "ended" }]);
+  await open("sessions");
+  await click("Revoke SDR CLI");
+  expect(screen.getByRole("heading").textContent).toBe("Revoke CLI session?");
+  await click("Revoke session");
+  expect(screen.getByRole("heading").textContent).toBe("CLI session revoked");
+  expect(document.body.textContent).toContain("Two sessions are still active.");
+  expect(screen.getByRole("button", { name: "Revoke Safari" })).toBeTruthy();
 });
 
 it("clears authenticator enrollment and recovery material when leaving the document", async () => {

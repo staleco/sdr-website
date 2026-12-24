@@ -22,7 +22,7 @@ export function sessionName(session: DeviceSession) {
   return [activity?.deviceType, browser].filter(Boolean).join(" · ") || "Unknown device";
 }
 
-function describe(session: DeviceSession, current: boolean, concise: boolean) {
+export function sessionActivity(session: DeviceSession, current = false, concise = false) {
   const { city, country } = session.latestActivity ?? {};
   const location = [city, country].filter(Boolean).join(", ");
   const minutes = Math.max(0, Math.floor((Date.now() - session.lastActiveAt.getTime()) / 60000));
@@ -58,7 +58,7 @@ export function SessionRows<T extends DeviceSession>({
         key={session.id}
         layout="session"
         label={name}
-        description={describe(session, current, concise)}
+        description={sessionActivity(session, current, concise)}
       >
         {current ? (
           <span className={styles.current}>This device</span>

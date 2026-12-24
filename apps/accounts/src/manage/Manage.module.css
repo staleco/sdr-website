@@ -28,12 +28,12 @@ html[data-theme="light"] .stage {
 }
 .card {
   width: min(100%, 27rem);
-  padding: var(--sdr-space-10) var(--sdr-space-10) var(--sdr-space-7);
+  padding: var(--sdr-space-10) var(--sdr-space-10) var(--sdr-space-6);
   gap: var(--sdr-space-6);
 }
 .card h1 {
-  font: 900 2.125rem / 1 var(--sdr-font-sans);
-  letter-spacing: -0.03em;
+  font: var(--sdr-type-display-page-title-34);
+  letter-spacing: var(--sdr-tracking-display-page-title-34);
   margin: 0 0 var(--sdr-space-2);
   color: var(--sdr-ink-primary);
   outline: none;
@@ -47,6 +47,11 @@ html[data-theme="light"] .stage {
 }
 .card > fieldset:empty {
   display: none;
+}
+.card label,
+.card legend,
+.card [data-layout="session"] {
+  line-height: 1.0625rem;
 }
 .card button[type="button"]:not([aria-controls], [data-layout] button),
 .menu button,
@@ -68,7 +73,7 @@ html[data-theme="light"] .stage {
 .card button.danger[type="button"]:not([aria-controls]) {
   color: var(--sdr-danger-ink);
 }
-.card > button[type="submit"],
+.card > button[type="submit"]:not(.destructive),
 .primary {
   display: flex;
   justify-content: center;
@@ -77,7 +82,11 @@ html[data-theme="light"] .stage {
   min-height: 2.875rem;
   font: var(--sdr-type-button-label-14);
 }
+.card > button.destructive {
+  min-height: var(--sdr-space-11);
+}
 .primary {
+  gap: var(--sdr-space-2);
   color: var(--sdr-ink-inverse);
   background: var(--sdr-ink-primary);
   text-decoration: none;
@@ -102,15 +111,15 @@ html[data-theme="light"] .stage {
   flex: 1;
   min-width: 0;
 }
-.detail strong,
-.menu strong {
+.detail strong {
   display: block;
   color: var(--sdr-ink-primary);
   font: var(--sdr-type-label-strong-14);
+  line-height: 1.0625rem;
 }
 .detail small {
   display: block;
-  font: inherit;
+  font: var(--sdr-type-body-reading-14);
 }
 .options {
   display: grid;
@@ -120,6 +129,7 @@ html[data-theme="light"] .stage {
   color: var(--sdr-color-text-secondary);
   justify-content: center;
   font: var(--sdr-type-body-small-12);
+  line-height: var(--sdr-space-5);
   padding-top: var(--sdr-space-5);
 }
 .trigger {
@@ -142,9 +152,8 @@ html[data-theme="light"] .stage {
 }
 .preview,
 .picture .avatar {
-  width: 6rem;
+  width: 5rem;
   margin: auto;
-  font-size: 2rem;
 }
 .preview {
   width: 7.5rem;
@@ -161,15 +170,26 @@ html[data-theme="light"] .stage {
 }
 .card [data-layout="session"] small {
   margin: 0;
-  font: var(--sdr-type-body-small-13);
+  font: var(--sdr-type-body-reading-14);
 }
+.card [data-layout="session"] button {
+  color: var(--sdr-danger-ink);
+}
+.card [data-layout="session"] span,
 .status {
   color: var(--sdr-color-accent-ink);
+  font: var(--sdr-type-label-strong-13);
 }
 .menu {
+  font: var(--sdr-type-body-relaxed-16);
   margin: 4.5rem var(--gutter) auto auto;
-  width: min(19rem, 100% - var(--sdr-space-8));
+  width: 19rem;
+  max-width: calc(100% - var(--sdr-space-8));
   padding: 0;
+}
+.menu strong {
+  color: var(--sdr-ink-primary);
+  font: var(--sdr-type-heading-card-16);
 }
 .menu::backdrop {
   background: var(--sdr-overlay-scrim-dense);
@@ -186,7 +206,7 @@ html[data-theme="light"] .stage {
     gap: var(--sdr-space-4);
   }
   .card h1 {
-    font-size: 1.875rem;
+    font: var(--sdr-type-display-page-title-30);
   }
   .menu {
     margin-top: var(--sdr-space-16);

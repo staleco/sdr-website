@@ -16,7 +16,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-it("closes compact navigation on Escape and restores trigger focus", () => {
+it("restores compact navigation focus on Escape and same-page link activation", () => {
   vi.stubGlobal("matchMedia", () => ({
     matches: true,
     addEventListener: vi.fn(),
@@ -38,6 +38,12 @@ it("closes compact navigation on Escape and restores trigger focus", () => {
   fireEvent.keyDown(link, { key: "Escape" });
   expect(trigger).toHaveFocus();
   expect(trigger).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(trigger);
+  link.focus();
+  link.addEventListener("click", (event) => event.preventDefault(), { once: true });
+  fireEvent.click(link);
+  expect(trigger).toHaveFocus();
+  expect(screen.queryByRole("navigation")).toBeNull();
 });
 
 it("removes the destination and handler from limited-access navigation", () => {

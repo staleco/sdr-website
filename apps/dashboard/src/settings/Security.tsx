@@ -8,7 +8,7 @@ import {
   sessionName,
 } from "@staleco/sdr-components";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { AccountView } from "../lib/accounts-url";
 import { accountKeys } from "../lib/query-keys";
 import type { User } from "./Settings";
@@ -27,7 +27,7 @@ function RevokeDialog({
     await device.revoke();
   });
   const [state, setState] = useState<"idle" | "pending" | "failed">("idle");
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     return () => dialog?.close();
@@ -52,11 +52,11 @@ function RevokeDialog({
       {state === "failed" && (
         <InlineAlert tone="error">Could not revoke this session. Try again.</InlineAlert>
       )}
-      <Button disabled={state === "pending"} variant="destructive" onClick={confirm}>
-        Revoke session
-      </Button>
       <Button variant="outline" onClick={close}>
         Cancel
+      </Button>
+      <Button disabled={state === "pending"} variant="destructive" onClick={confirm}>
+        Revoke session
       </Button>
     </dialog>
   );
@@ -70,6 +70,13 @@ interface Props {
 
 export function Security({ user, currentId, href }: Props) {
   const [selected, setSelected] = useState<Session>();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (selected || !returnFocus.current) return;
+    returnFocus.current.focus();
+    returnFocus.current = null;
+  }, [selected]);
   const devices = useQuery({
     queryKey: accountKeys.sessions(currentId),
     queryFn: async () => (await user.getSessions()).filter((s) => s.status === "active"),
@@ -80,7 +87,9 @@ export function Security({ user, currentId, href }: Props) {
   return (
     <section className={styles.security}>
       <header>
-        <h2>Security &amp; Sessions</h2>
+        <h2 ref={heading} tabIndex={-1}>
+          Security &amp; Sessions
+        </h2>
         <a href={href("security")} aria-label="Manage security">
           {active ? `${active.length} active` : "Security"}
         </a>
@@ -113,7 +122,13 @@ export function Security({ user, currentId, href }: Props) {
         <SessionRows
           sessions={active}
           currentId={currentId}
-          onRevoke={setSelected}
+          onRevoke={(device) => {
+            returnFocus.current =
+              document.activeElement instanceof HTMLButtonElement
+                ? document.activeElement
+                : heading.current;
+            setSelected(device);
+          }}
           disabled={!!selected}
         />
       )}
@@ -121,7 +136,10 @@ export function Security({ user, currentId, href }: Props) {
         <RevokeDialog
           device={selected}
           close={() => setSelected(undefined)}
-          refresh={() => devices.refetch()}
+          refresh={() => {
+            returnFocus.current = heading.current;
+            devices.refetch();
+          }}
         />
       )}
     </section>

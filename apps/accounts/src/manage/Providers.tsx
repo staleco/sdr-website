@@ -13,11 +13,20 @@ function connected(user: User, provider: Provider) {
   );
 }
 
-function canDisconnect(user: User, provider: Provider) {
-  return (
-    (user.passwordEnabled && user.primaryEmailAddress?.verification.status === "verified") ||
-    providers.some((other) => other !== provider && connected(user, other))
-  );
+function remainingMethods(user: User, removed: Provider) {
+  const methods = providers
+    .filter((provider) => provider !== removed && connected(user, provider))
+    .map((provider) => names[provider]);
+  if (user.passwordEnabled && user.primaryEmailAddress?.verification.status === "verified")
+    methods.push("your verified email");
+  return methods;
+}
+
+function disconnectMessage(user: User, removed: Provider) {
+  const methods = remainingMethods(user, removed);
+  return methods.length
+    ? `You can still sign in with ${methods.join(" or ")}.`
+    : "Review the remaining sign-in methods on your account.";
 }
 
 async function connect(user: User, provider: Provider) {
@@ -51,12 +60,12 @@ function Confirmation({
   const { provider, disconnect } = selection;
   const name = names[provider];
   const account = connected(user, provider);
-  const blocked = disconnect && !canDisconnect(user, provider);
+  const blocked = disconnect && !remainingMethods(user, provider).length;
   function confirm() {
     action.run(
       async () => {
         if (!disconnect) return connect(user, provider);
-        if (!account || !canDisconnect(user, provider)) throw new Error("Unavailable");
+        if (!account || !remainingMethods(user, provider).length) throw new Error("Unavailable");
         await account.destroy();
         close(provider);
       },
@@ -112,26 +121,38 @@ export function Providers({
   }
   if (selection) return <Confirmation user={user} selection={selection} close={close} />;
   const linkedAccount = callback && connected(user, callback);
-  const title = removed
-    ? `${names[removed]} disconnected`
-    : linkedAccount
-      ? "Account connected"
-      : "Connected accounts";
+  if (linkedAccount)
+    return (
+      <Panel
+        title="Account connected"
+        description={
+          providers.every((provider) => connected(user, provider))
+            ? "You can use either connected account to sign in."
+            : `You can use ${linkedAccount.providerTitle()} to sign in.`
+        }
+        back="Edit profile"
+        onBack={() => go("profile")}
+      >
+        <InlineAlert tone="success">{linkedAccount.providerTitle()} is connected.</InlineAlert>
+      </Panel>
+    );
+  const title = removed ? `${names[removed]} disconnected` : "Connected accounts";
   return (
     <Panel
       title={title}
-      description="Manage the accounts you use to sign in to SDR."
+      description={
+        removed
+          ? disconnectMessage(user, removed)
+          : "Manage the accounts you use to sign in to SDR."
+      }
       back="Edit profile"
       onBack={() => go("profile")}
     >
-      {callback &&
-        (linkedAccount ? (
-          <InlineAlert tone="success">{names[callback]} is connected.</InlineAlert>
-        ) : (
-          <InlineAlert tone="error">
-            Authorization was not completed. Try connecting again.
-          </InlineAlert>
-        ))}
+      {callback && (
+        <InlineAlert tone="error">
+          Authorization was not completed. Try connecting again.
+        </InlineAlert>
+      )}
       {providers.map((provider) => {
         const account = connected(user, provider);
         const label = account ? "Disconnect" : "Connect";

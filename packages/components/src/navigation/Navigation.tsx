@@ -120,7 +120,9 @@ function CompactMenu({
         hidden={!open}
         onKeyDown={closeOnEscape}
         onClick={(event) => {
-          if (event.target instanceof Element && event.target.closest("a[href]")) setOpen(false);
+          if (!(event.target instanceof Element && event.target.closest("a[href]"))) return;
+          if (event.currentTarget.contains(document.activeElement)) trigger.current?.focus();
+          setOpen(false);
         }}
       >
         {children}

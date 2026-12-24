@@ -117,6 +117,7 @@
   }
   .keys[data-empty="true"] {
     min-height: 14.375rem;
+    padding-bottom: var(--sdr-space-3-5);
   }
   .heading {
     font: var(--sdr-type-mono-micro-10);

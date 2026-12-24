@@ -1,5 +1,5 @@
 import { TextField, VerificationCode } from "@staleco/sdr-components";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./Manage.module.css";
 import { Detail, Panel, useAction } from "./Panel";
 import type { PageProps, User } from "./account";
@@ -8,7 +8,8 @@ type Email = User["emailAddresses"][number];
 type Step =
   | { type: "list" | "add" }
   | { type: "verify" | "primary" | "remove" | "verified"; email: Email }
-  | { type: "changed" | "removed"; address: string };
+  | { type: "changed"; primary: Email; previous?: Email }
+  | { type: "removed"; address: string };
 type Navigate = (step: Step) => void;
 type Props = { user: User; next: Navigate };
 
@@ -16,6 +17,18 @@ function canRemove(user: User, email: Email) {
   const primary = user.primaryEmailAddress;
   return (
     primary?.verification.status === "verified" && primary.id !== email.id && !email.linkedTo.length
+  );
+}
+
+function PrimaryAddress({ email }: { email?: Email | null }) {
+  if (!email) return null;
+  return (
+    <Detail
+      title={email.emailAddress}
+      detail={email.verification.status === "verified" ? "Verified" : "Unverified"}
+    >
+      <span className={styles.status}>Primary</span>
+    </Detail>
   );
 }
 
@@ -112,16 +125,22 @@ function AddEmail({ user, next }: Props) {
 
 function Verify({ email, next }: { email: Email; next: Navigate }) {
   const [code, setCode] = useState("");
-  const [resent, setResent] = useState(false);
+  const [delivery, setDelivery] = useState<"initial" | "resent" | "retry">("initial");
+  useEffect(() => {
+    if (delivery !== "resent") return;
+    const timer = window.setTimeout(() => setDelivery("retry"), 30_000);
+    return () => window.clearTimeout(timer);
+  }, [delivery]);
   const action = useAction();
   function resend() {
     action.run(async () => {
       await email.prepareVerification({ strategy: "email_code" });
       setCode("");
-      setResent(true);
+      setDelivery("resent");
     }, "Could not resend the code. Try again later.");
   }
   function verify() {
+    if (delivery === "resent") setDelivery("retry");
     action.run(async () => {
       const result = await email.attemptVerification({ code });
       if (result.verification.status !== "verified") throw new Error("Not verified");
@@ -130,8 +149,12 @@ function Verify({ email, next }: { email: Email; next: Navigate }) {
   }
   return (
     <Panel
-      title={resent ? "New code sent" : "Verify your email"}
-      description={`Enter the six-digit code sent to ${email.emailAddress}.`}
+      title={delivery === "initial" ? "Verify your email" : "New code sent"}
+      description={
+        delivery === "initial"
+          ? `Enter the six-digit code sent to ${email.emailAddress}.`
+          : `Use the latest code sent to ${email.emailAddress}.`
+      }
       action={action}
       submit="Verify email"
       onSubmit={verify}
@@ -139,9 +162,11 @@ function Verify({ email, next }: { email: Email; next: Navigate }) {
       onBack={() => next({ type: "list" })}
     >
       <VerificationCode value={code} onChange={setCode} />
-      <button type="button" onClick={resend}>
-        Resend code
-      </button>
+      {delivery !== "resent" && (
+        <button type="button" onClick={resend}>
+          Resend code
+        </button>
+      )}
     </Panel>
   );
 }
@@ -154,11 +179,15 @@ function Confirm({ user, step, next }: Props & { step: Extract<Step, { email: Em
     action.run(async () => {
       const address = user.emailAddresses.find((a) => a.id === email.id);
       if (!address || address.id === user.primaryEmailAddressId) throw new Error("Invalid address");
-      if (remove && canRemove(user, address)) await address.destroy();
-      else if (!remove && address.verification.status === "verified")
-        await user.update({ primaryEmailAddressId: address.id });
-      else throw new Error("Address unavailable");
-      next({ type: remove ? "removed" : "changed", address: email.emailAddress });
+      if (remove) {
+        if (!canRemove(user, address)) throw new Error("Address unavailable");
+        await address.destroy();
+        return next({ type: "removed", address: address.emailAddress });
+      }
+      if (address.verification.status !== "verified") throw new Error("Address unavailable");
+      const previous = user.primaryEmailAddress ?? undefined;
+      await user.update({ primaryEmailAddressId: address.id });
+      next({ type: "changed", primary: address, previous });
     }, "Could not update this address. Review your email addresses and try again.");
   }
   return (
@@ -178,7 +207,15 @@ function Confirm({ user, step, next }: Props & { step: Extract<Step, { email: Em
       {!remove && (
         <Detail title="Current primary" detail={user.primaryEmailAddress?.emailAddress} />
       )}
-      <Detail title={remove ? "Secondary address" : "New primary"} detail={email.emailAddress} />
+      {remove ? (
+        <Detail title={email.emailAddress} detail="Secondary address" />
+      ) : (
+        <Detail title="New primary" detail={email.emailAddress}>
+          {email.verification.status === "verified" && (
+            <span className={styles.status}>Verified</span>
+          )}
+        </Detail>
+      )}
     </Panel>
   );
 }
@@ -204,10 +241,7 @@ export function Emails({ user, go }: PageProps) {
           onSubmit={() => next({ type: "primary", email: step.email })}
           onBack={() => next({ type: "list" })}
         >
-          <Detail
-            title={user.primaryEmailAddress?.emailAddress ?? "Current email"}
-            detail="Primary"
-          />
+          <PrimaryAddress email={user.primaryEmailAddress} />
           <Detail title={step.email.emailAddress} detail="Verified">
             {canRemove(user, step.email) && (
               <button
@@ -228,16 +262,23 @@ export function Emails({ user, go }: PageProps) {
           title={step.type === "changed" ? "Primary email changed" : "Email removed"}
           description={
             step.type === "changed"
-              ? `Future account emails will go to ${step.address}.`
-              : `${step.address} was removed.`
+              ? `Future account emails will go to ${step.primary.emailAddress}.`
+              : user.primaryEmailAddress
+                ? `Your primary address is still ${user.primaryEmailAddress.emailAddress}.`
+                : `${step.address} was removed.`
           }
           back="Manage email addresses"
           onBack={() => next({ type: "list" })}
         >
-          <Detail
-            title={user.primaryEmailAddress?.emailAddress ?? "Current email"}
-            detail="Primary"
+          <PrimaryAddress
+            email={step.type === "changed" ? step.primary : user.primaryEmailAddress}
           />
+          {step.type === "changed" && step.previous && (
+            <Detail
+              title={step.previous.emailAddress}
+              detail={step.previous.verification.status === "verified" ? "Verified" : "Unverified"}
+            />
+          )}
         </Panel>
       );
   }

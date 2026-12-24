@@ -100,12 +100,17 @@ function Primary({ submit, disabled, danger, onSubmit }: Props) {
   if (!onSubmit)
     return (
       <a href={settingsUrl()} className={styles.primary}>
-        Return to Settings →
+        Return to Settings <Icon name="arrow-right" size={16} />
       </a>
     );
   if (danger)
     return (
-      <Button type="submit" disabled={disabled} variant="destructive">
+      <Button
+        type="submit"
+        className={styles.destructive}
+        disabled={disabled}
+        variant="destructive"
+      >
         {submit}
       </Button>
     );

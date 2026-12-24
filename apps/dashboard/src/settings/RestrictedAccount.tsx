@@ -17,10 +17,6 @@ const contact = `mailto:${support}`;
 const states = {
   waitlisted: {
     title: "You’re on the waitlist.",
-    short:
-      "Your SDR account is registered as early access rolls out in waves. We’ll email you when your workspace opens.",
-    description:
-      "Your SDR account is registered, and early access is rolling out in small waves. We’ll email you when your workspace opens for API keys, CLI sync, and Remote MCP access.",
     hint: "While you wait, all public System Design Records and CLI reference guides remain open to browse.",
     rows: [
       ["API Keys", "Unlocks on invite"],
@@ -33,7 +29,7 @@ const states = {
   inactive: {
     title: "Workspace inactive.",
     short:
-      "This workspace is paused. Existing API keys are disabled until your account is reactivated.",
+      "This workspace is currently paused. Existing API keys are disabled until your account is reactivated.",
     description:
       "This workspace is currently paused. Existing API keys are disabled and cannot authenticate against the SDR CLI, HTTP API, or Remote MCP server until your account is reactivated.",
     hint: "Your account profile and workspace preferences remain preserved while access is paused.",
@@ -48,17 +44,16 @@ const states = {
   suspended: {
     title: "Access suspended.",
     short:
-      "API key provisioning and query access are suspended. Contact support to review the hold and restore access.",
+      "API key provisioning and query access are suspended for this workspace. Contact support to review the hold and restore access.",
     description:
       "API key provisioning and query access have been suspended for this workspace. Reach out to our team to review the hold and restore access.",
-    hint: "Contact support from your account email so our team can locate your workspace quickly.",
+    hint: "Include your account email when reaching out so our team can locate your workspace quickly.",
     rows: [
       ["API Access", "Disabled"],
       ["Support", support],
     ],
     next: "Resolving a hold",
-    detail:
-      "Contact support for an account review. API access remains disabled until the workspace is cleared.",
+    detail: `Contact ${support} for a review. API access stays disabled until cleared.`,
   },
 } as const;
 
@@ -109,9 +104,23 @@ function AccessActions({ status, onSignOut }: Omit<Props, "email">) {
   );
 }
 
+function description(status: AccountStatus, email: string, compact: boolean) {
+  const state = states[status];
+  if ("short" in state) return compact ? state.short : state.description;
+  const recipient = email || "you";
+  return compact
+    ? `Your SDR account is registered as early access rolls out in waves. We’ll email ${recipient} when your workspace opens.`
+    : `Your SDR account is registered, and early access is rolling out in small waves. We’ll email ${recipient} the moment your workspace opens for API keys, CLI sync, and Remote MCP access.`;
+}
+
 export function RestrictedAccount({ status, email, onSignOut }: Props) {
   const copy = states[status];
   const compact = useMediaQuery("(max-width: 47.99rem)");
+  const desktop = useMediaQuery("(min-width: 75rem)");
+  const hint =
+    status === "suspended" && email
+      ? `Include your account email (${email}) when reaching out so our team can locate your workspace quickly.`
+      : copy.hint;
   return (
     <div className={styles.page} data-state={status}>
       <header>
@@ -121,14 +130,15 @@ export function RestrictedAccount({ status, email, onSignOut }: Props) {
         <AccountAccess
           status={status}
           heading={copy.title}
-          footer={!compact && copy.hint}
+          footer={!compact && hint}
           actions={<AccessActions status={status} onSignOut={onSignOut} />}
         >
-          {compact ? copy.short : copy.description}
+          {description(status, email, compact)}
         </AccountAccess>
         <AccountSummary
           status={status}
           heading="Account Summary"
+          detail={compact && email && <small className={styles.email}>{email}</small>}
           footer={
             <>
               <strong>{copy.next}</strong>
@@ -136,7 +146,9 @@ export function RestrictedAccount({ status, email, onSignOut }: Props) {
             </>
           }
         >
-          <DataRow label="Account">{email || "No primary email"}</DataRow>
+          <DataRow label="Account" strong>
+            {email || "No primary email"}
+          </DataRow>
           <DataRow label="Status">
             <span className={styles.status}>{status}</span>
           </DataRow>
@@ -148,7 +160,8 @@ export function RestrictedAccount({ status, email, onSignOut }: Props) {
         </AccountSummary>
       </div>
       <footer>
-        Public docs remain browsable in Documentation.<a href={contact}>{support}</a>
+        Public {desktop ? "System Design Records" : "docs"} remain browsable in Documentation.
+        <a href={contact}>{support}</a>
       </footer>
     </div>
   );

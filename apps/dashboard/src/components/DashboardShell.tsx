@@ -9,7 +9,7 @@ import {
   useTheme,
 } from "@staleco/sdr-components";
 import { Link, useLinkProps, useLocation } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { documentationUrl } from "../lib/accounts-url";
 import styles from "./DashboardShell.module.css";
 import "@staleco/sdr-style/surfaces.css";
@@ -142,8 +142,15 @@ export function DashboardShell({
   const desktop = useMediaQuery("(min-width: 75rem)");
   const mobile = useMediaQuery("(max-width: 47.99rem)");
   const wide = useMediaQuery("(min-width: 100rem)");
-  const path = useLocation({ select: (location) => location.pathname });
-  const usage = !restricted && path === "/usage";
+  const { pathname: path, hash } = useLocation();
+  const previousPath = useRef(path);
+  const content = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (previousPath.current === path) return;
+    previousPath.current = path;
+    if (!hash) content.current?.focus({ preventScroll: true });
+  }, [path, hash]);
+  const standardRail = restricted || path === "/usage";
   const actions = <AccountActions onSignOut={onSignOut} />;
   const footer = (
     <AccountFooter name={name} detail={detail}>
@@ -152,12 +159,17 @@ export function DashboardShell({
   );
   const nav = <Navigation count={keyCount} tablet={!mobile && !desktop} restricted={restricted} />;
   return (
-    <div className={styles.shell} data-usage={usage} data-sdr-artwork="" id="overview">
+    <div
+      className={styles.shell}
+      data-standard-rail={standardRail}
+      data-sdr-artwork=""
+      id="overview"
+    >
       <a className={styles.skip} href="#content">
         Skip to content
       </a>
       {desktop ? (
-        <NavigationRail label="Dashboard" wide={wide && !usage} actions={footer}>
+        <NavigationRail label="Dashboard" wide={wide && !standardRail} actions={footer}>
           {nav}
         </NavigationRail>
       ) : (
@@ -170,7 +182,7 @@ export function DashboardShell({
           {mobile && footer}
         </TopBar>
       )}
-      <main id="content" tabIndex={-1}>
+      <main id="content" ref={content} tabIndex={-1}>
         {children}
       </main>
     </div>

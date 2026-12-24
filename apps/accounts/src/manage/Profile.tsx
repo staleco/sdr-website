@@ -86,6 +86,7 @@ export function Profile({ user, go }: PageProps) {
   const [first, setFirst] = useState(user.firstName ?? "");
   const [last, setLast] = useState(user.lastName ?? "");
   const [step, setStep] = useState<"edit" | "picture" | "saved" | "uploaded">("edit");
+  const edited = first !== (user.firstName ?? "") || last !== (user.lastName ?? "");
   const action = useAction();
   const providers = user.externalAccounts
     .filter((a) => a.verification?.status === "verified")
@@ -117,7 +118,11 @@ export function Profile({ user, go }: PageProps) {
   return (
     <Panel
       title="Edit profile"
-      description="Choose how your name and picture appear in SDR."
+      description={
+        edited
+          ? "Save your changes to update your display name."
+          : "Choose how your name and picture appear in SDR."
+      }
       action={action}
       submit="Save changes"
       onSubmit={save}

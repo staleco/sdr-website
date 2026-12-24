@@ -31,7 +31,7 @@ export function Security({ user, go }: PageProps) {
         title="Active sessions"
         detail={
           sessions.devices
-            ? `${sessions.devices.length} active`
+            ? `${sessions.devices.length} ${sessions.devices.length === 1 ? "session" : "sessions"}`
             : sessions.failed
               ? "Unavailable"
               : "Loading…"
@@ -198,8 +198,6 @@ export function Authenticator({ user, go }: PageProps) {
         submit="Set up authenticator"
         action={action}
         onSubmit={start}
-        onBack={() => go("security")}
-        back="Manage security"
       >
         <Detail title="Authenticator app" detail="Not configured" />
       </Panel>

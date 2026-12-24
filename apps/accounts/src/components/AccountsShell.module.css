@@ -63,11 +63,13 @@ html[data-theme="light"] .shell {
 }
 
 .nav {
+  --nav-gap: var(--sdr-space-6);
+  gap: var(--nav-gap);
   font: 0.6875rem var(--sdr-font-mono);
 }
 
-.nav > a:last-of-type {
-  padding-right: var(--sdr-space-6);
+.nav > a:last-of-type:not(:has(+ button[aria-haspopup="dialog"])) {
+  padding-right: var(--nav-gap);
   border-right: 1px solid var(--sdr-color-border);
   line-height: var(--sdr-space-5);
 }
@@ -109,11 +111,7 @@ html[data-theme="light"] .shell {
   }
 
   .nav {
-    gap: var(--sdr-space-4);
-  }
-
-  .nav > a:last-of-type {
-    padding-right: var(--sdr-space-4);
+    --nav-gap: var(--sdr-space-4);
   }
 
   .footer {
@@ -132,11 +130,7 @@ html[data-theme="light"] .shell {
   }
 
   .nav {
-    gap: var(--sdr-space-2);
-  }
-
-  .nav > a:last-of-type {
-    padding-right: var(--sdr-space-2);
+    --nav-gap: var(--sdr-space-2);
   }
 
   .footer {

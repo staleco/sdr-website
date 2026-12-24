@@ -123,6 +123,10 @@ function Screen({
 export function Manage({ user, currentId, initial, linked }: Props) {
   const [view, go] = useState(initial);
   const [generation, reset] = useState(0);
+  function navigate(next: View) {
+    reset((value) => value + 1);
+    go(next);
+  }
   useEffect(() => {
     function clear() {
       // Clear sensitive fields before the browser can freeze this document in the back cache.
@@ -135,25 +139,15 @@ export function Manage({ user, currentId, initial, linked }: Props) {
     return () => window.removeEventListener("pagehide", clear);
   }, []);
   return (
-    <AccountsShell
-      accountMenu={
-        <AccountMenu
-          user={user}
-          go={(next) => {
-            reset((value) => value + 1);
-            go(next);
-          }}
-        />
-      }
-    >
+    <AccountsShell accountMenu={<AccountMenu user={user} go={navigate} />}>
       <div className={styles.stage} data-sdr-artwork="">
         <Screen
           key={`${generation}:${view}`}
           view={view}
           currentId={currentId}
-          linked={view === initial ? linked : undefined}
+          linked={generation === 0 && view === initial ? linked : undefined}
           user={user}
-          go={go}
+          go={navigate}
         />
       </div>
     </AccountsShell>

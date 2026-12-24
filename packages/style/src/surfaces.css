@@ -2,6 +2,8 @@
 [data-sdr-artwork] {
   --sdr-studio: url("./assets/studio-desktop-dark.svg");
   --sdr-celadon: url("./assets/celadon-desktop-dark.svg");
+  --sdr-grid-lines: linear-gradient(var(--sdr-color-mm-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sdr-color-mm-grid) 1px, transparent 1px);
   /* Keep the 16px pitch and fourth-line emphasis at intermediate widths. */
   --sdr-mesh-lines: linear-gradient(var(--sdr-mask-mesh-minor) 1px, transparent 1px),
     linear-gradient(90deg, var(--sdr-mask-mesh-minor) 1px, transparent 1px),

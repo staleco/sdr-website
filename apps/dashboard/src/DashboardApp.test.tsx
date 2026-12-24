@@ -71,11 +71,21 @@ function withWorkspace(workspace: Workspace) {
   );
 }
 
+function wideScreen() {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("min-width"),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+}
+
 it.each(["waitlisted", "inactive", "suspended"] as const)(
   "replaces protected content for %s access",
   async (status) => {
+    wideScreen();
     withWorkspace({ status });
     expect(await screen.findByRole("img", { name: status })).toBeVisible();
+    expect(screen.getByRole("complementary")).toHaveAttribute("data-wide", "false");
     for (const name of ["Settings", "Usage", "API Keys"]) {
       expect(screen.getByRole("link", { name })).not.toHaveAttribute("href");
     }
@@ -121,12 +131,18 @@ it("confirms a remote session before revoking and refreshes only the device list
     },
   });
   withWorkspace({ status: "active", tier: "Free", dailyQuota: 1000, maxKeys: 5, expiryDays: 30 });
-  fireEvent.click(await screen.findByRole("button", { name: "Revoke Other" }));
+  const trigger = await screen.findByRole("button", { name: "Revoke Other" });
+  trigger.focus();
+  fireEvent.click(trigger);
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(trigger).toHaveFocus();
+  fireEvent.click(trigger);
   expect(screen.queryByRole("button", { name: "Revoke Current" })).toBeNull();
   expect(screen.getByText("1,000 req / day")).toBeVisible();
   expect(revoke).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Revoke session" }));
   expect(await screen.findByText("1 active")).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Security & Sessions" })).toHaveFocus();
   expect(revoke).toHaveBeenCalledTimes(1);
   expect(request).toHaveBeenCalledTimes(1);
 });
@@ -189,24 +205,30 @@ it("guards deep links and navigates between unavailable key screens without requ
     await screen.findByText(/inventory, creation and revocation are unavailable/),
   ).toBeVisible();
   expect(screen.queryByRole("table")).toBeNull();
+  expect(screen.getByRole("main")).toHaveFocus();
   fireEvent.click(screen.getByRole("link", { name: "Mint API Key" }));
   expect(await screen.findByRole("heading", { name: "Mint API Key" })).toBeVisible();
+  expect(screen.getByRole("main")).toHaveFocus();
   expect(request).toHaveBeenCalledTimes(1);
   expect(request).toHaveBeenCalledWith("/api/me", expect.anything());
 });
 
 it("guards the Usage deep link and routes back from Overview without fetching telemetry", async () => {
+  wideScreen();
   history.replaceState(null, "", "/usage");
   request.mockImplementation(async () => me("user_a"));
   render(<DashboardApp />);
   expect(await screen.findByRole("heading", { name: "Usage" })).toBeVisible();
+  expect(screen.getByRole("complementary")).toHaveAttribute("data-wide", "false");
   expect(screen.getByRole("link", { name: "Usage" })).toHaveAttribute("aria-current", "page");
   expect(screen.getByRole("radio", { name: "30d" })).toBeDisabled();
   expect(screen.getByRole("radio", { name: "CLI" })).toBeDisabled();
   expect(screen.queryByRole("meter")).toBeNull();
   expect(screen.queryByText(/No requests|Mint First Key/)).toBeNull();
   fireEvent.click(screen.getByRole("link", { name: "Overview" }));
-  fireEvent.click(await screen.findByRole("link", { name: "Request Volume" }));
+  const volume = await screen.findByRole("link", { name: "Request Volume" });
+  expect(screen.getByRole("complementary")).toHaveAttribute("data-wide", "true");
+  fireEvent.click(volume);
   expect(await screen.findByText("Per-key usage is unavailable.")).toBeVisible();
   expect(request).toHaveBeenCalledTimes(1);
   expect(request).toHaveBeenCalledWith("/api/me", expect.anything());

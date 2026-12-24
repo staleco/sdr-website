@@ -56,7 +56,12 @@ export {
 } from "./controls/Selection";
 export { Avatar } from "./display/Avatar";
 export { DataTable, type DataTableProps, type TableColumn } from "./display/DataTable";
-export { SessionRows, sessionName, type DeviceSession } from "./display/SessionRows";
+export {
+  SessionRows,
+  sessionName,
+  sessionActivity,
+  type DeviceSession,
+} from "./display/SessionRows";
 export {
   Badge,
   type BadgeProps,

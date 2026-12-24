@@ -99,9 +99,14 @@ Never put a secret in a URL, storage, logs, or an example.
 ## Dashboard Overview, API Keys and Usage
 
 The [shell](../../apps/dashboard/src/components/DashboardShell.tsx) uses `NavigationRail` at
-75rem and above and `TopBar` below it, with the `menu-lines` disclosure under 48rem. Import
-`@staleco/sdr-style/surfaces.css` alongside the tokens to use the responsive Studio, Celadon,
-mesh and registration-mark properties on `[data-sdr-artwork]`. The mesh keeps its pitch when
+75rem and above and `TopBar` below it, with the `menu-lines` disclosure under 48rem. At
+100rem the rail grows from 240px to 264px except on Usage and restricted workspace screens.
+Escape and same-page selection return focus to the disclosure. Changing pages moves focus to
+the main region unless the destination includes a fragment.
+
+Import `@staleco/sdr-style/surfaces.css` alongside the tokens to use responsive Studio, Celadon,
+mesh and registration-mark properties on `[data-sdr-artwork]`. Use `--sdr-grid-lines` for a
+uniform grid or `--sdr-mesh-lines` for the emphasized major lines. The mesh keeps its pitch when
 panels resize. These assets and primitives are shared across apps.
 
 [Overview](../../apps/dashboard/src/overview/Overview.tsx) composes `MetricCard` with the `ledger`
@@ -137,7 +142,14 @@ key identities and scope badges. Only a confirmed first-key state offers onboard
 columns below 75rem and switches to a single column below 48rem. `AccountAccess` and
 `AccountSummary` present waitlisted, inactive and suspended workspaces. `SessionRows` takes
 device descriptions, a current ID and a revocation callback. The `concise` variant fits the
-[Accounts cards](../../apps/accounts/src/manage/Panel.tsx). Clerk and routing stay in the apps.
+[Accounts cards](../../apps/accounts/src/manage/Panel.tsx). `sessionActivity` formats the same
+location and activity details in confirmation prompts. In Dashboard, canceling device revocation
+restores focus to the initiating control; successful revocation focuses the security heading.
+
+Accounts clears the previous verification code after a successful resend. The resend control
+returns after 30 seconds or when the user tries to verify the new code. Provider confirmation
+requires a verified connection and appears only on the initial callback view. Clerk and routing
+stay in the apps.
 
 ## Marketing collection
 

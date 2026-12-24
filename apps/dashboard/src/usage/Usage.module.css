@@ -1,8 +1,6 @@
 .page {
   --edge: var(--sdr-space-12);
   --track: var(--sdr-space-9);
-  --mesh: linear-gradient(var(--sdr-color-mm-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--sdr-color-mm-grid) 1px, transparent 1px);
   --pitch: var(--sdr-space-6) var(--sdr-space-6);
   background: color-mix(in srgb, var(--sdr-color-bg) 80%, transparent);
 }
@@ -12,6 +10,11 @@
 }
 .page > header h1 {
   margin-bottom: var(--sdr-space-half);
+}
+@media (min-width: 75rem) {
+  .page > header {
+    padding-top: calc(var(--sdr-space-5) + var(--sdr-space-half));
+  }
 }
 .page fieldset[data-treatment="range"] label:has(:checked) {
   box-shadow: inset 0 var(--sdr-rule-strong) var(--sdr-mint);
@@ -85,7 +88,7 @@
 }
 .volume {
   padding-inline: var(--edge);
-  background-image: var(--mesh), var(--sdr-gradient-pink-mist);
+  background-image: var(--sdr-grid-lines), var(--sdr-gradient-pink-mist);
   --sdr-plot-height: 15.625rem;
   --sdr-bar-width: 62%;
 }
@@ -110,7 +113,7 @@
   position: relative;
   padding-inline: var(--track);
   border-left: var(--rule);
-  background-image: var(--mesh);
+  background-image: var(--sdr-grid-lines);
 }
 .quota .heading::before {
   content: "";
@@ -197,6 +200,7 @@
   }
   .page > header {
     min-height: 6.5rem;
+    padding-top: var(--sdr-space-3);
   }
   .page h2 {
     font: var(--sdr-type-heading-section-17);
@@ -263,6 +267,8 @@
   }
   .page > header {
     min-height: 8.375rem;
+    padding-top: var(--sdr-space-5);
+    padding-bottom: var(--sdr-space-4-5);
     font: var(--sdr-type-nav-default-12);
   }
   .page > header h1 {

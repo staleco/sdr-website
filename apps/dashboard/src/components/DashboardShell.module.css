@@ -93,7 +93,7 @@
     --inner: var(--sdr-space-12);
     grid-template-columns: 16.5rem minmax(0, 1fr);
   }
-  .shell[data-usage="true"] {
+  .shell[data-standard-rail="true"] {
     grid-template-columns: 15rem minmax(0, 1fr);
   }
   .shell > aside[data-wide="true"] {
