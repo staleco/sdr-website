@@ -105,10 +105,13 @@ it("keeps searches in memory, resets pagination and hides results on loss of acc
   await waitFor(() => expect(screen.getByText("Next")).toBeEnabled());
   fireEvent.click(screen.getByText("Next"));
   await screen.findByText("Page 2");
+  const directory = screen.getByRole("region", { name: "Waitlist addresses" });
+  expect(directory).toHaveFocus();
   expect(search.mock.calls.at(-1)?.[0]).toMatchObject({ search: "reader", after: 48 });
   search.mockResolvedValueOnce(firstPage);
   fireEvent.click(screen.getByText("Previous"));
   await waitFor(() => expect(screen.getByText("Next")).toBeEnabled());
+  expect(directory).toHaveFocus();
   expect(search.mock.calls.at(-1)?.[0]).toMatchObject({ search: "reader", after: 0 });
   fireEvent.click(screen.getByText("Next"));
   await screen.findByText("Page 2");
@@ -168,10 +171,20 @@ it("stacks UTC details, respects resend eligibility and restores the right trigg
 it("rejects invalid inputs and keeps global totals when a membership filter has no matches", async () => {
   const { search, change } = setup();
   await screen.findByText(email);
-  fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "no@domain" } });
-  fireEvent.click(screen.getByRole("button", { name: "Send verification" }));
-  expect(screen.getByLabelText("Email address")).toBeInvalid();
+  const recipient = screen.getByLabelText("Email address");
+  const send = screen.getByRole("button", { name: "Send verification" });
+  fireEvent.change(recipient, { target: { value: "no@domain" } });
+  fireEvent.click(send);
+  expect(recipient).toBeInvalid();
+  expect(recipient).toHaveFocus();
+  expect(recipient).toHaveAccessibleDescription("Check the email address and try again.");
+  send.focus();
+  fireEvent.click(send);
+  expect(recipient).toHaveFocus();
   expect(change).not.toHaveBeenCalled();
+  fireEvent.change(recipient, { target: { value: "valid@example.test" } });
+  expect(recipient).toBeValid();
+  expect(screen.queryByRole("alert")).toBeNull();
   const box = screen.getByRole("searchbox");
   fireEvent.change(box, { target: { value: "invalid search" } });
   fireEvent.click(screen.getByText("Search"));
@@ -219,6 +232,10 @@ it.each([
   fireEvent.change(input, { target: { value: "new@example.test" } });
   fireEvent.click(screen.getByRole("button", { name: "Send verification" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(message);
+  if (status === 400) {
+    expect(input).toHaveFocus();
+    expect(input).toHaveAccessibleDescription(message);
+  }
   expect(screen.queryByText(/private/)).toBeNull();
   expect(input).toHaveValue("new@example.test");
   expect(change).toHaveBeenCalledTimes(1);

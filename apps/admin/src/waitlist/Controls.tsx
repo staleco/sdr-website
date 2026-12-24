@@ -5,7 +5,7 @@ import {
   isSearch,
 } from "@staleco/sdr-api-client/waitlist";
 import { Button, Card, Segments, SplitTileAction, TextField } from "@staleco/sdr-components";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import layout from "../routes/index.module.css";
 import styles from "./Waitlist.module.css";
 
@@ -22,6 +22,8 @@ export const invitationLabels: Record<Invitation, string> = {
 interface Actions {
   pending?: WaitlistChange["action"];
   change: (input: WaitlistChange, onSuccess: () => void) => void;
+  errorId?: string;
+  onValidityChange: (invalid: boolean) => void;
 }
 
 type Message = "add" | "invite";
@@ -53,7 +55,46 @@ function MessageOptions({
   );
 }
 
-export function AddAddress({ pending, change }: Actions) {
+function Recipient({
+  value,
+  onChange,
+  pending,
+  errorId,
+  onValidityChange,
+}: Omit<Actions, "change"> & { value: string; onChange: (value: string) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (errorId) input.current?.focus();
+  }, [errorId]);
+  return (
+    <TextField
+      ref={input}
+      label="Email address"
+      type="email"
+      placeholder="name@example.test"
+      pattern=".+@.+\..+"
+      autoComplete="off"
+      spellCheck={false}
+      required
+      disabled={pending !== undefined}
+      value={value}
+      maxLength={254}
+      aria-invalid={errorId ? true : undefined}
+      aria-describedby={errorId}
+      onInvalid={(event) => {
+        event.preventDefault();
+        if (errorId) event.currentTarget.focus();
+        else onValidityChange(true);
+      }}
+      onChange={(event) => {
+        if (errorId) onValidityChange(false);
+        onChange(event.target.value);
+      }}
+    />
+  );
+}
+
+export function AddAddress({ pending, change, ...validation }: Actions) {
   const [email, setEmail] = useState("");
   const [action, setAction] = useState<Message>("add");
   const busy = pending !== undefined;
@@ -70,19 +111,7 @@ export function AddAddress({ pending, change }: Actions) {
       >
         <MessageOptions action={action} setAction={setAction} busy={busy} />
         <div className={styles.compose}>
-          <TextField
-            label="Email address"
-            type="email"
-            placeholder="name@example.test"
-            pattern=".+@.+\..+"
-            autoComplete="off"
-            spellCheck={false}
-            required
-            disabled={busy}
-            value={email}
-            maxLength={254}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+          <Recipient value={email} onChange={setEmail} pending={pending} {...validation} />
           <SplitTileAction
             type="submit"
             treatment="split"

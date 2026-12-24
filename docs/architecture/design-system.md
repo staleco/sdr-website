@@ -168,6 +168,10 @@ Cancel. Escape or Cancel returns focus to that entry's Remove button. The
 [management contract](bff-api.md#waitlist-management) supplies resend eligibility. The last
 returned ID is the cursor for the next page.
 
+Previous and Next move focus to the address directory so keyboard users can reach the new
+results without traversing the header and email form. Submitting an invalid address focuses
+the email field and links it to the inline error. Editing the address clears the error.
+
 ## Marketing collection
 
 Import `SiteHeader`, `SiteFooter`, `HeroSection`, `ShowcaseSection`, `SpecimenMosaicSection`,
