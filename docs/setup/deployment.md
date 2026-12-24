@@ -31,6 +31,13 @@ the dashboard and admin BFFs on `workerd` where the host supports it and falls b
 elsewhere; set `SDR_DEV_RUNTIME=workerd` or `SDR_DEV_RUNTIME=node` to force either. Edits to
 `.env.local` or `.dev.vars` are picked up on the next request without restarting the dev server.
 
+For Dashboard and Admin, set both `CLERK_SECRET_KEY` and `CLERK_PUBLISHABLE_KEY` in the
+Worker environment, including local Node development. Set `CLERK_PUBLISHABLE_KEY` to
+the same value as the browser's `VITE_CLERK_PUBLISHABLE_KEY` and use the secret from
+that Clerk instance. The browser variable does not populate the Worker binding.
+Without either key, [protected requests](../architecture/bff-api.md#protected-browser-requests)
+return `401` even if the browser shows a signed-in user.
+
 Conventional Commits and synchronized monorepo versioning use Python Commitizen configured in
 [`.cz.toml`](../../.cz.toml):
 
@@ -486,7 +493,7 @@ host with `pnpm --filter @staleco/sdr-email exec wrangler types --include-runtim
   - `VITE_MARKETING_URL` (required by the staging workflow for the `/capabilities` link)
 - **Worker secrets (never prefix with `VITE_`):**
   - `CLERK_SECRET_KEY` — secret key of the matching Clerk instance.
-  - `CLERK_PUBLISHABLE_KEY` — required in staging and must match the browser build.
+  - `CLERK_PUBLISHABLE_KEY` — required in every environment and must match the browser build.
 - **Staging scope:** [verify the sign-in fallback](deployment-cloudflare.md#verify-the-dashboard-fallback)
   with `/api/me`. Dashboard has no waitlist access. A future `SDR_API` binding for live
   account, key and usage operations requires a separate review of the deployment checks.

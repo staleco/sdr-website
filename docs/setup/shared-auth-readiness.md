@@ -19,14 +19,14 @@ proposed checks and sequencing. The shared sign-in runtime is still planned.
 | [Dashboard](../../apps/dashboard/src/lib/accounts-url.ts) | The [route guard](../../apps/dashboard/src/lib/session.ts) sends the pathname and selected hashes to Accounts. [Settings](../../apps/dashboard/src/settings/Settings.tsx) links to `/manage` and supports device actions. | Map known destinations, move shared edits and device actions to Auth, retain SDR settings and identity summaries. |
 | [Admin](../../apps/admin/src/lib/accounts-url.ts) | Sign-in targets `/` or `/waitlist`. The [guard](../../apps/admin/src/lib/session.ts) compares `/api/admin/me` with the current user and checks the role. | Separate privileged sign-in entry. Preserve server enforcement, Access and private RPC. |
 | [Marketing](../../apps/marketing/src/lib/accounts-url.ts) | Optional Accounts root and sign-in links. The [workflow](../../.github/workflows/deploy.yml) supplies no Accounts URL to Marketing builds. | Review the [portal link and copy](../../apps/marketing/src/routes/access.tsx) separately from sign-in. Keep Clerk out of Marketing. |
-| [Dashboard BFF](../../apps/dashboard/src/worker/index.ts) and [Admin BFF](../../apps/admin/src/worker/index.ts) | Both check [session status, subject and session ID](../architecture/bff-api.md#protected-browser-requests) and return non-cacheable identity responses. Admin also enforces `ADMIN_USER_IDS`. | Upgrade the backend SDK and approve explicit issuer and authorized-party checks for each Worker. |
+| [Dashboard BFF](../../apps/dashboard/src/worker/index.ts) and [Admin BFF](../../apps/admin/src/worker/index.ts) | Both check [session status, subject and session ID](../architecture/bff-api.md#protected-browser-requests) and return non-cacheable identity responses. Admin also enforces `ADMIN_USER_IDS`. | Approve explicit issuer and authorized-party checks for each Worker. |
 
-The [lockfile](../../pnpm-lock.yaml) resolves `@clerk/clerk-react` 5.61.3 and `@clerk/backend`
-1.34.0. The Workers currently supply a secret key to Clerk and do not pin a public key.
-Backend 1.x cannot verify 3072-bit signing keys through the pinned `jwtKey` option.
-Review the target SDK's initialization, handshake credentials and rotation support before
-choosing pinned keys or provider key discovery. Keep SDR builds independent of the Auth
-checkout and preserve local ports `5173`–`5176`.
+Both Workers pin `@clerk/backend` 3.41.0. The [lockfile](../../pnpm-lock.yaml) still resolves
+`@clerk/clerk-react` 5.61.3 for the browser. The Workers require
+[both Clerk keys](deployment.md#local-commands), disable backend SDK telemetry and use
+Clerk's signing-key endpoint (JWKS) rather than a pinned public key. Decide the shared
+verifier's key source and rotation policy before cutover. Keep SDR builds independent
+of the Auth checkout and preserve local ports `5173`–`5176`.
 
 ## Proposed navigation
 
@@ -93,8 +93,14 @@ how the Worker handles a Clerk result. It cannot establish token validity or liv
   exercise the Worker through HTTP requests. They cover matching IDs, optional status,
   denial of incomplete and pending sessions, `no-store`, sanitized failures and isolation
   of the private binding. The original Admin request still undergoes command validation.
-- [ ] **B2.2:** verify the selected SDK's Worker and Node compatibility, session-only
-  authentication and supported signing keys. Repeat the entrypoint checks after upgrading.
+- [x] **B2.2 · 2026-12-23:** 29 Dashboard and 29 Admin tests passed in Node. Both
+  entrypoints require session tokens and omit exchange credentials. The
+  [Dashboard SDK tests](../../apps/dashboard/src/worker/clerk-compatibility.test.ts)
+  use an ephemeral 3072-bit RSA key and a local JWKS response. The real SDK accepts
+  cookie and bearer sessions and rejects expired or pending sessions, invalid
+  signatures and JWT templates. A separate `jwtKey` test verifies pinned-key support.
+  Both Worker bundles built successfully. Execution on Cloudflare and compatibility
+  with live browser sessions still require [controlled staging](#controlled-staging).
 - [ ] **B2.3:** test explicit issuer and authorized-party enforcement, missing `azp`,
   wrong-environment and expired sessions, and ambiguous credentials. Require `401` before
   any private operation.

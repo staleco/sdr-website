@@ -9,10 +9,16 @@ const userId = "user_test_admin";
 const sessionId = "sess_test_admin";
 const claims = { sub: userId, sid: sessionId, sts: "active" };
 const identity = { userId, sessionId, sessionStatus: "active", sessionClaims: claims };
-const signedIn = { status: "signed-in", isSignedIn: true, toAuth: () => identity };
+const signedIn = {
+  status: "signed-in",
+  isAuthenticated: true,
+  tokenType: "session_token",
+  toAuth: () => identity,
+};
 const review = vi.fn();
 const env = {
   CLERK_SECRET_KEY: "sk_test_synthetic",
+  CLERK_PUBLISHABLE_KEY: "pk_test_synthetic",
   ADMIN_USER_IDS: userId,
   WAITLIST_ADMIN: { review },
   SDR_API: { fetch: vi.fn() },
@@ -30,7 +36,8 @@ function post(query = "") {
     headers: {
       Origin: origin,
       "Content-Type": "application/json",
-      Cookie: "__session=synthetic",
+      Cookie:
+        "__session_abc=synthetic; __client_uat_abc=1; __clerk_handshake=private; other=private",
       Referer: `${origin}/waitlist?private=example`,
       "X-User-Id": "user_other",
     },
@@ -54,10 +61,13 @@ it("keeps the original body for the authorized operation and derives the actor f
   authenticateRequest.mockResolvedValueOnce(signedIn);
   const response = await worker.fetch(post(), env);
   expect(response.status).toBe(200);
+  expect(authenticateRequest).toHaveBeenCalledWith(expect.any(Request), {
+    acceptsToken: "session_token",
+  });
   const credentials = authenticateRequest.mock.calls[0]?.[0];
   expect(credentials?.method).toBe("POST");
   expect(credentials?.body).toBeNull();
-  expect(credentials?.headers.get("cookie")).toBe("__session=synthetic");
+  expect(credentials?.headers.get("cookie")).toBe("__session_abc=synthetic; __client_uat_abc=1");
   expect(credentials?.headers.has("referer")).toBe(false);
   expect(credentials?.headers.has("x-user-id")).toBe(false);
   expect(review).toHaveBeenCalledExactlyOnceWith({
@@ -94,16 +104,22 @@ it("checks the current allowlist even when Clerk omits optional session status",
   await expectDenied(await worker.fetch(me(), { ...env, ADMIN_USER_IDS: "" }), 403);
 });
 
-it("never calls Clerk or the private binding without a secret", async () => {
+it("never calls Clerk or the private binding without both keys", async () => {
   await expectDenied(await worker.fetch(post(), { ...env, CLERK_SECRET_KEY: undefined }));
+  await expectDenied(await worker.fetch(post(), { ...env, CLERK_PUBLISHABLE_KEY: " " }));
   expect(authenticateRequest).not.toHaveBeenCalled();
 });
 
 it.each(["signed-out", "handshake"])("denies %s before reading the body", async (status) => {
-  authenticateRequest.mockResolvedValueOnce({ ...signedIn, status, isSignedIn: false });
+  authenticateRequest.mockResolvedValueOnce({ ...signedIn, status, isAuthenticated: false });
   const request = post();
   await expectDenied(await worker.fetch(request, env));
   expect(request.bodyUsed).toBe(false);
+});
+
+it("denies an authenticated API key even with an allowlisted user ID", async () => {
+  authenticateRequest.mockResolvedValueOnce({ ...signedIn, tokenType: "api_key" });
+  await expectDenied(await worker.fetch(post(), env));
 });
 
 it.each([

@@ -1,0 +1,117 @@
+import { verifyToken } from "@clerk/backend";
+import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
+import worker from "./index";
+
+// Clerk captures fetch at import time. Never fall through to the network.
+const provider = vi.hoisted(() => {
+  const requests: string[] = [];
+  const keys: (JsonWebKey & { kid: string })[] = [];
+  vi.stubGlobal("fetch", async (url: string) => {
+    requests.push(url);
+    if (url !== "https://api.clerk.com/v1/jwks") throw new Error("Unexpected SDK request");
+    return Response.json({ keys });
+  });
+  return { requests, keys };
+});
+
+const now = 1_800_000_000;
+const origin = "https://dashboard.example";
+const issuer = "clerk.example";
+const env = {
+  CLERK_SECRET_KEY: "sk_test_synthetic",
+  CLERK_PUBLISHABLE_KEY: `pk_test_${btoa(`${issuer}$`)}`,
+};
+const kid = "synthetic-key";
+const userId = "user_synthetic";
+const algorithm = "RSASSA-PKCS1-v1_5";
+let keys: CryptoKeyPair;
+
+beforeAll(async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: now * 1000 });
+  keys = await crypto.subtle.generateKey(
+    {
+      name: algorithm,
+      modulusLength: 3072,
+      publicExponent: new Uint8Array([1, 0, 1]),
+      hash: "SHA-256",
+    },
+    false,
+    ["sign", "verify"],
+  );
+  const jwk = await crypto.subtle.exportKey("jwk", keys.publicKey);
+  provider.keys.push({ ...jwk, kid, use: "sig" });
+});
+
+afterEach(() => {
+  for (const url of provider.requests.splice(0)) expect(url).toBe("https://api.clerk.com/v1/jwks");
+});
+
+afterAll(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+// Clerk 3.41 distinguishes session tokens from JWT templates using the signed cat header.
+async function sign(overrides: Record<string, unknown> = {}, cat = "cl_B7d4PD111AAA") {
+  const header = { alg: "RS256", typ: "JWT", kid, cat };
+  const claims = {
+    iss: `https://${issuer}`,
+    azp: origin,
+    sub: userId,
+    sid: "sess_synthetic",
+    iat: now,
+    nbf: now - 5,
+    exp: now + 60,
+    ...overrides,
+  };
+  const input = [header, claims]
+    .map((value) => Buffer.from(JSON.stringify(value)).toString("base64url"))
+    .join(".");
+  const signature = await crypto.subtle.sign(
+    algorithm,
+    keys.privateKey,
+    new TextEncoder().encode(input),
+  );
+  return `${input}.${Buffer.from(signature).toString("base64url")}`;
+}
+
+function me(headers: HeadersInit) {
+  return worker.fetch(new Request(`${origin}/api/me`, { headers }), env);
+}
+
+it("accepts an active cookie session without exchanging other cookies", async () => {
+  const token = await sign({ sts: "active" });
+  const response = await me({
+    Cookie: `__session=${token}; __client_uat=${now}; __clerk_db_jwt=test; __clerk_handshake_nonce=test`,
+  });
+  expect(response.status).toBe(200);
+  await expect(response.json()).resolves.toEqual({ data: { userId } });
+});
+
+it("accepts a bearer session without optional status", async () => {
+  const response = await me({ Authorization: `Bearer ${await sign()}` });
+  expect(response.status).toBe(200);
+  await expect(response.json()).resolves.toEqual({ data: { userId } });
+});
+
+it.each([
+  ["expired session", () => sign({ iat: now - 120, nbf: now - 125, exp: now - 60 })],
+  ["pending session", () => sign({ sts: "pending" })],
+  ["JWT template with session claims", () => sign({}, "cl_B7d4PD222AAA")],
+  ["invalid signature", async () => (await sign()).replace(/[^.]+$/, (s) => "A".repeat(s.length))],
+] as const)("denies %s", async (_, token) => {
+  const response = await me({ Authorization: `Bearer ${await token()}` });
+  expect(response.status).toBe(401);
+  expect(response.headers.get("Cache-Control")).toBe("no-store");
+  await expect(response.json()).resolves.toEqual({
+    error: { code: "unauthorized", message: "Authentication required" },
+  });
+});
+
+it("supports a 3072-bit pinned key independently of the Workers' JWKS configuration", async () => {
+  const spki = await crypto.subtle.exportKey("spki", keys.publicKey);
+  const body = Buffer.from(spki).toString("base64");
+  const jwtKey = `-----BEGIN PUBLIC KEY-----\n${body}\n-----END PUBLIC KEY-----`;
+  await expect(verifyToken(await sign(), { jwtKey })).resolves.toMatchObject({ sub: userId });
+  expect(provider.requests).toHaveLength(0);
+});

@@ -91,7 +91,7 @@ intact. SDR-specific Clerk DNS activation and authentication Worker provisioning
 | Phase | Outcome and dependency |
 | --- | --- |
 | B1 — Contract review | [SDR inventory and candidate returns](setup/shared-auth-readiness.md) documented. Registry entries, session policy and domains still need agreement. |
-| B2 — Server verification | [B2.1 verified offline](setup/shared-auth-readiness.md#offline-acceptance): both Workers check session claims and prevent HTTP caching of identity responses. Next: SDK upgrade, explicit issuer and authorized parties, then rotation and revocation checks. |
+| B2 — Server verification | [B2.1 and B2.2 verified offline](setup/shared-auth-readiness.md#offline-acceptance): both Workers require Clerk session tokens, check claims and prevent identity caching. Next: explicit issuer and authorized parties, then rotation and revocation checks. |
 | B3 — Dashboard and Admin | Implement named sign-in links and session isolation. Require the SDR backend contract for membership and resource checks before exposing product data. |
 | B4 — Settings and Marketing | Link shared identity actions to Auth and retain SDR workspace settings. Keep Marketing static and waitlist operations independent of sign-in. |
 | B5 — Staging | Align deployment checks with approved origins. After [offline acceptance](setup/shared-auth-readiness.md#offline-acceptance), verify [Dashboard, Admin and Marketing in order](setup/shared-auth-readiness.md#controlled-staging). |

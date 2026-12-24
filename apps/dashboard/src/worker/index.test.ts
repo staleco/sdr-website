@@ -8,8 +8,17 @@ const userId = "user_test_dashboard";
 const sessionId = "sess_test_dashboard";
 const claims = { sub: userId, sid: sessionId };
 const identity = { userId, sessionId, sessionStatus: null, sessionClaims: claims };
-const signedIn = { status: "signed-in", isSignedIn: true, toAuth: () => identity };
-const env = { CLERK_SECRET_KEY: "sk_test_synthetic", SDR_API: { fetch: vi.fn() } };
+const signedIn = {
+  status: "signed-in",
+  isAuthenticated: true,
+  tokenType: "session_token",
+  toAuth: () => identity,
+};
+const env = {
+  CLERK_SECRET_KEY: "sk_test_synthetic",
+  CLERK_PUBLISHABLE_KEY: "pk_test_synthetic",
+  SDR_API: { fetch: vi.fn() },
+};
 
 beforeEach(() => {
   authenticateRequest.mockReset();
@@ -19,7 +28,7 @@ beforeEach(() => {
 function request() {
   return new Request("https://dashboard.example/api/me?userId=user_other", {
     headers: {
-      Cookie: "__session=synthetic",
+      Cookie: "__session=synthetic; __refresh_abc=private; __clerk_handshake_nonce=private",
       Referer: "https://dashboard.example/settings?private=example",
       "X-User-Id": "user_other",
     },
@@ -41,6 +50,9 @@ it("verifies credentials without query or referral data and returns only the use
   expect(response.status).toBe(200);
   expect(response.headers.get("Cache-Control")).toBe("no-store");
   await expect(response.json()).resolves.toEqual({ data: { userId } });
+  expect(authenticateRequest).toHaveBeenCalledWith(expect.any(Request), {
+    acceptsToken: "session_token",
+  });
   const credentials = authenticateRequest.mock.calls[0]?.[0];
   expect(credentials?.url).toBe("https://dashboard.example/api/me");
   expect(credentials?.headers.get("cookie")).toBe("__session=synthetic");
@@ -63,14 +75,20 @@ it("allows an explicitly active session with matching claims", async () => {
 
 it("denies unavailable configuration before invoking Clerk", async () => {
   await expectDenied(await worker.fetch(request(), { ...env, CLERK_SECRET_KEY: " " }));
+  await expectDenied(await worker.fetch(request(), { ...env, CLERK_PUBLISHABLE_KEY: undefined }));
   expect(authenticateRequest).not.toHaveBeenCalled();
 });
 
 it.each(["signed-out", "handshake"])("rejects %s without consuming an identity", async (status) => {
   const toAuth = vi.fn(() => identity);
-  authenticateRequest.mockResolvedValueOnce({ status, isSignedIn: false, toAuth });
+  authenticateRequest.mockResolvedValueOnce({ status, isAuthenticated: false, toAuth });
   await expectDenied(await worker.fetch(request(), env));
   expect(toAuth).not.toHaveBeenCalled();
+});
+
+it("denies an authenticated machine token even with matching user claims", async () => {
+  authenticateRequest.mockResolvedValueOnce({ ...signedIn, tokenType: "m2m_token" });
+  await expectDenied(await worker.fetch(request(), env));
 });
 
 it.each([
