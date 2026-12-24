@@ -138,4 +138,20 @@ describe("waitlist challenge", () => {
     expect(widget.render).not.toHaveBeenCalled();
     expect(signup).not.toHaveBeenCalled();
   });
+
+  it("completes signup independently when sign-in is unavailable in production", async () => {
+    vi.stubEnv("DEV", false);
+    vi.stubEnv("VITE_WAITLIST_ORIGIN", "https://sdr.staleco.com");
+    vi.stubEnv("VITE_ACCOUNTS_URL", "");
+    vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "0x4AAAAAAA00000000000000");
+    vi.stubGlobal("location", new URL("https://sdr.staleco.com"));
+    const widget = mockWidget();
+    const { button } = await form();
+    expect(screen.queryByRole("link", { name: /sign in/i })).toBeNull();
+    fireEvent.click(button);
+    await waitFor(() => expect(widget.render).toHaveBeenCalledOnce());
+    act(() => widget.render.mock.calls[0]?.[1].callback("synthetic-challenge"));
+    expect(await screen.findByText(/check your inbox/i)).toBeInTheDocument();
+    expect(signup).toHaveBeenCalledOnce();
+  });
 });

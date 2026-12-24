@@ -159,6 +159,8 @@ it.each([
   ["different subject", { sessionClaims: { ...claims, sub: "user_other" } }],
   ["different session", { sessionClaims: { ...claims, sid: "sess_other" } }],
   ["pending session", { sessionStatus: "pending" }],
+  ["revoked session", { sessionStatus: "revoked" }],
+  ["expired session", { sessionStatus: "expired" }],
   ["pending claim", { sessionClaims: { ...claims, sts: "pending" } }],
 ])("rejects an allowlisted ID with %s before dispatch", async (_, overrides) => {
   authenticateRequest.mockResolvedValueOnce({

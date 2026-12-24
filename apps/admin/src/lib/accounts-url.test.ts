@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 import { buildAdminSignInUrl, resolveAccountsUrl } from "./accounts-url";
 
@@ -19,4 +20,15 @@ it("rejects local and insecure accounts destinations in deployed Admin builds", 
   }
   vi.stubEnv("VITE_ACCOUNTS_URL", "https://accounts.staging.example");
   expect(buildAdminSignInUrl()).toBe("https://accounts.staging.example/sign-in");
+  expect(buildAdminSignInUrl("/")).toBe(
+    `https://accounts.staging.example/sign-in?redirect_url=${encodeURIComponent(`${window.location.origin}/`)}`,
+  );
+  expect(buildAdminSignInUrl("/waitlist")).toBe(
+    `https://accounts.staging.example/sign-in?redirect_url=${encodeURIComponent(`${window.location.origin}/waitlist`)}`,
+  );
+  for (const path of ["/users", "//other.example", "/waitlist?private=1#frag"]) {
+    expect(buildAdminSignInUrl(path)).toBe(
+      `https://accounts.staging.example/sign-in?redirect_url=${encodeURIComponent(`${window.location.origin}/`)}`,
+    );
+  }
 });

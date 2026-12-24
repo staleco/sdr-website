@@ -60,6 +60,26 @@ it("rejects a staging Admin build wired to production or missing its API protect
   const check = (override: Partial<typeof staging.admin>) =>
     deploymentWorker("admin", "staging", () => ({ ...staging.admin, ...override }));
   expect(() => check({ services: production.admin.services })).toThrow("WAITLIST_ADMIN");
+  expect(() =>
+    check({
+      services: [
+        {
+          binding: "WAITLIST_ADMIN",
+          service: "sdr-email-staging",
+          entrypoint: "WaitlistAdmin",
+          environment: "staging",
+        },
+      ],
+    }),
+  ).toThrow("WAITLIST_ADMIN");
+  expect(() =>
+    check({
+      services: [
+        { binding: "WAITLIST_ADMIN", service: "sdr-email-staging", entrypoint: "WaitlistAdmin" },
+        { binding: "SDR_API", service: "sdr" },
+      ],
+    }),
+  ).toThrow("WAITLIST_ADMIN");
   expect(() => check({ services: [] })).toThrow("WAITLIST_ADMIN");
   expect(() => check({ services: undefined })).toThrow("WAITLIST_ADMIN");
   expect(() => check({ assets: staging.accounts.assets })).toThrow("API routing");
@@ -116,10 +136,29 @@ it.each([
   ["dashboard", "VITE_ACCOUNTS_URL"],
   ["dashboard", "VITE_MARKETING_URL"],
   ["admin", "VITE_ACCOUNTS_URL"],
-])("checks the exact staging origin for %s %s", (app, key) => {
-  for (const value of [undefined, "https://sdr.staleco.com", `https://${stagingHost}.example`]) {
+] as const)("checks the exact staging origin for %s %s", (app, key) => {
+  for (const value of [
+    undefined,
+    "https://sdr.staleco.com",
+    `${authInputs[key]}/`,
+    authInputs[key].replace("https://", "http://"),
+    `https://${stagingHost}.example`,
+  ]) {
     expect(() => checkAuthBuild(app, { ...authInputs, [key]: value })).toThrow(key);
   }
+});
+
+it("requires the staging waitlist database without accepting production or placeholder IDs", () => {
+  const checkStagingEmail = (id: string, name = "sdr-waitlist-staging") =>
+    deploymentWorker("email", "staging", () => ({
+      ...staging.email,
+      d1_databases: [{ binding: "WAITLIST_DB", database_name: name, database_id: id }],
+    }));
+  expect(() => checkStagingEmail("00000000-0000-0000-0000-000000000000")).toThrow("D1 database");
+  expect(() => checkStagingEmail("76f01496-92d6-42e4-b238-359cfa239f54", "sdr-waitlist")).toThrow(
+    "sdr-waitlist-staging D1 database",
+  );
+  expect(checkStagingEmail("76f01496-92d6-42e4-b238-359cfa239f54")).toBe("sdr-email-staging");
 });
 
 it("requires the waitlist database, independently of the Email Worker name", () => {

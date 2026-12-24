@@ -181,4 +181,45 @@ describe("accounts routes", () => {
       signUpUrl: "/sign-up",
     });
   });
+
+  it.each([
+    [`${dashboard}/`, `${dashboard}/`],
+    [`${dashboard}/settings`, `${dashboard}/settings`],
+    [`${dashboard}/keys`, `${dashboard}/keys`],
+    [`${dashboard}/usage`, `${dashboard}/usage`],
+    [`${admin}/`, `${admin}/`],
+    [`${admin}/waitlist`, `${admin}/waitlist`],
+  ])(
+    "preserves approved table destination %s across sign-in and sign-up",
+    async (target, expected) => {
+      const query = new URLSearchParams({ redirect_url: target });
+      await renderPage(`/sign-in?${query}`);
+      expect(clerk.SignIn.mock.calls[0]?.[0]).toMatchObject({
+        forceRedirectUrl: expected,
+        signUpForceRedirectUrl: expected,
+        signUpUrl: `/sign-up?${query}`,
+      });
+      await renderPage(`/sign-up?${query}`);
+      expect(clerk.SignUp.mock.calls[0]?.[0]).toMatchObject({
+        forceRedirectUrl: expected,
+        signInForceRedirectUrl: expected,
+        signInUrl: `/sign-in?${query}`,
+      });
+    },
+  );
+
+  it.each([
+    "//evil.example",
+    "\\\\evil.example",
+    "https://evil.example/keys",
+    "javascript:alert(1)",
+  ])("falls back to Dashboard on invalid or unknown origin %s", async (badTarget) => {
+    const query = new URLSearchParams({ redirect_url: badTarget });
+    await renderPage(`/sign-in?${query}`);
+    expect(clerk.SignIn.mock.calls[0]?.[0]).toMatchObject({
+      forceRedirectUrl: dashboard,
+      signUpForceRedirectUrl: dashboard,
+      signUpUrl: `/sign-up?${new URLSearchParams({ redirect_url: dashboard })}`,
+    });
+  });
 });

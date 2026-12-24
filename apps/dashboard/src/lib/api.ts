@@ -5,6 +5,8 @@ export const apiClient = createApiClient({
     fetch(input, {
       ...init,
       cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
+      signal: init?.signal
+        ? AbortSignal.any([init.signal, AbortSignal.timeout(10_000)])
+        : AbortSignal.timeout(10_000),
     }),
 });

@@ -110,19 +110,30 @@ how the Worker handles a Clerk result. It cannot establish token validity or liv
   before private operations. Admin still checks the current write origin separately.
   [Deployment checks](../../apps/email/scripts/environments.test.ts) require the issuer
   and each app's origin binding. They cannot attest to the values stored in Cloudflare.
-- [ ] **B2.4:** verify key rotation, bounded retries and denial when required session
-  freshness or privilege cannot be established. Measure actual revocation delay in staging.
-- [ ] Test Marketing, [Dashboard](../../apps/dashboard/src/DashboardApp.test.tsx) and
-  [Admin](../../apps/admin/src/lib/accounts-url.test.ts) links against their table rows.
-  Cover unknown paths, conflicting input, invalid origins and sign-in switching to sign-up.
-  Verify a valid non-member or suspended user sees no protected data or login loop.
-- [ ] Replace a session, including for the same user, during a pending request. Discard
-  stale results, clear private route, form and query state and reject mismatched identities.
-  Verify that [Admin operations](../../apps/admin/src/worker/waitlist.test.ts) still enforce
-  same-origin requests and forward only the server-derived actor.
-- [ ] Extend [deployment checks](../../apps/email/scripts/environments.test.ts) to reject
-  mixed environments, missing inputs and incorrect bindings. Verify Marketing signup,
-  confirmation and removal work independently of Auth, including when sign-in is unavailable.
+- [x] **B2.4 (offline) · 2026-12-24:** 17 [SDK compatibility tests](../../apps/dashboard/src/worker/clerk-compatibility.test.ts),
+  23 [Admin entrypoint tests](../../apps/admin/src/worker/index.test.ts), 17 [Dashboard app tests](../../apps/dashboard/src/DashboardApp.test.tsx)
+  and 10 [Admin app tests](../../apps/admin/src/AdminApp.test.tsx) passed offline.
+  Tests cover JWKS rotation on new `kid`, rejection of retired or unknown keys,
+  bounded 5-attempt JWKS retries on `503`, bounded Dashboard client retries on `503` (zero Admin retries),
+  and `401`/`403` denial on expired, revoked or pending sessions and missing privilege.
+  Measuring actual revocation delay remains open in [controlled staging](#controlled-staging).
+- [x] **Link contracts & gating · 2026-12-24:** [Dashboard URL tests](../../apps/dashboard/src/lib/accounts-url.test.ts),
+  [Dashboard app tests](../../apps/dashboard/src/DashboardApp.test.tsx),
+  [Admin URL tests](../../apps/admin/src/lib/accounts-url.test.ts),
+  [Accounts route tests](../../apps/accounts/src/routes/auth.test.tsx) (34 tests) and
+  [Marketing access tests](../../apps/marketing/src/routes/access.test.tsx) cover the
+  table destinations, unknown paths, conflicting inputs, invalid origins, sign-in/sign-up switching,
+  and non-member or suspended access without protected data or login loops.
+- [x] **Pending session replacement & Admin writes · 2026-12-24:** [Dashboard](../../apps/dashboard/src/DashboardApp.test.tsx)
+  and [Admin](../../apps/admin/src/AdminApp.test.tsx) abort in-flight verification and waitlist queries
+  when a session is replaced—including for the same user—clearing search and form inputs and rejecting
+  mismatched subjects. [Admin waitlist route tests](../../apps/admin/src/worker/waitlist.test.ts)
+  enforce same-origin requests across all five endpoints and forward only the server-derived actor.
+- [x] **Deployment checks & Marketing independence · 2026-12-24:** 31 [deployment checks](../../apps/email/scripts/environments.test.ts)
+  reject mixed origins, invalid keys, incorrect `WAITLIST_ADMIN` bindings and mismatched D1 databases;
+  30 [waitlist flow tests](../../apps/marketing/src/routes/waitlist.test.tsx) ([verify](../../apps/marketing/src/routes/verify.test.tsx),
+  [unsubscribe](../../apps/marketing/src/routes/unsubscribe.test.tsx)) confirm signup, confirmation
+  and removal succeed when sign-in is unavailable in production.
 
 ## Controlled staging
 

@@ -20,8 +20,8 @@ export interface DashboardRouterContext {
 export function sessionQuery({ userId, sessionId }: Session) {
   return queryOptions({
     queryKey: accountKeys.me(sessionId),
-    queryFn: async () => {
-      const identity = await apiClient.getMe();
+    queryFn: async ({ signal }) => {
+      const identity = await apiClient.getMe(signal);
       if (!identity?.userId || identity.userId !== userId) {
         throw new ApiError(401, "session_mismatch", "Session could not be verified");
       }

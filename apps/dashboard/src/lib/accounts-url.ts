@@ -12,12 +12,25 @@ function publicUrl(rawValue?: string) {
   }
 }
 
+function deployedUrl(rawValue?: string) {
+  const parsed = publicUrl(rawValue);
+  if (!parsed) return;
+  if (
+    !import.meta.env.DEV &&
+    (parsed.protocol !== "https:" ||
+      !/\.[a-z]{2,}$/.test(parsed.hostname) ||
+      parsed.hostname.endsWith(".localhost"))
+  ) {
+    return;
+  }
+  return parsed;
+}
+
 export function resolveAccountsUrl(
   rawValue: string | undefined = import.meta.env.VITE_ACCOUNTS_URL,
 ) {
-  const parsed = publicUrl(rawValue);
+  const parsed = deployedUrl(rawValue);
   if (!parsed) return import.meta.env.DEV ? "http://localhost:5174" : undefined;
-  if (!import.meta.env.DEV && parsed.protocol !== "https:") return;
   return parsed.origin + parsed.pathname.replace(/\/+$/, "");
 }
 
@@ -46,7 +59,7 @@ export function dashboardSignInUrl(pathname: string, hash: string) {
 export function documentationUrl() {
   const base =
     import.meta.env.VITE_MARKETING_URL || (import.meta.env.DEV ? "http://localhost:5173" : "");
-  const url = publicUrl(base);
+  const url = deployedUrl(base);
   return url && new URL("/capabilities", url).href;
 }
 

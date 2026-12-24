@@ -44,9 +44,21 @@ it.each(["search", "add", "invite", "remove", "resend"])(
   },
 );
 
-it("rejects cross-origin, oversized, ambiguous and forged requests before dispatch", async () => {
+it("rejects cross-origin, missing-origin, oversized, ambiguous and forged requests before dispatch", async () => {
   const { post, review } = setup();
-  expect((await post("invite", { email }, { Origin: "https://other.example" })).status).toBe(403);
+  for (const action of ["search", "add", "invite", "resend", "remove"] as const) {
+    const body =
+      action === "search"
+        ? filter
+        : action === "add" || action === "invite"
+          ? { email }
+          : { id: 1 };
+    expect((await post(action, body, { Origin: "" })).status).toBe(403);
+    expect(
+      (await post(action, body, { Origin: "https://other.example", Referer: `${origin}/waitlist` }))
+        .status,
+    ).toBe(403);
+  }
   expect((await post("invite", { email }, { "Content-Type": "text/plain" })).status).toBe(415);
   expect((await post("invite", { actor: "other", email })).status).toBe(400);
   expect((await post("add", { action: "invite", email })).status).toBe(400);

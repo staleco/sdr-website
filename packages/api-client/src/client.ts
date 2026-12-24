@@ -78,7 +78,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
   return {
     getHealth: () => request<HealthResponse>("/api/health"),
-    getMe: () => request<AccountSessionResponse>("/api/me"),
+    getMe: (signal?: AbortSignal) => request<AccountSessionResponse>("/api/me", { signal }),
   };
 }
 
@@ -101,10 +101,12 @@ export function createAdminApiClient(options: ApiClientOptions = {}) {
 
   return {
     getHealth: () => request<HealthResponse>("/api/health"),
-    getAdminMe: () =>
+    getAdminMe: (signal?: AbortSignal) =>
       request<AdminSessionResponse>("/api/admin/me", {
         cache: "no-store",
-        signal: AbortSignal.timeout(8000),
+        signal: signal
+          ? AbortSignal.any([signal, AbortSignal.timeout(8000)])
+          : AbortSignal.timeout(8000),
       }),
     searchWaitlist: async (filter: WaitlistSearch, signal?: AbortSignal) => {
       const data = await post<unknown>("search", filter, signal);

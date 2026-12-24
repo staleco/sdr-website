@@ -145,3 +145,75 @@ it("does not report another service's successful probe as Admin availability", a
   render(<AdminApp />);
   expect(await screen.findByText("Unavailable")).toBeVisible();
 });
+
+it("clears form state and aborts pending waitlist queries when replacing a session for the same admin", async () => {
+  history.replaceState(null, "", "/waitlist");
+  let searchSignal: AbortSignal | undefined;
+  let finishSearch!: () => void;
+  vi.mocked(adminApiClient.searchWaitlist)
+    .mockResolvedValueOnce({
+      totals: { pending: 1, confirmed: 0 },
+      entries: [
+        {
+          id: 1,
+          email: "first@example.test",
+          date: "2026-12-24 00:00:00",
+          status: "pending",
+          invitation: "none",
+          canResend: true,
+        },
+      ],
+      hasMore: false,
+    })
+    .mockImplementationOnce(async (_filter, signal) => {
+      searchSignal = signal;
+      await new Promise<void>((resolve) => {
+        finishSearch = resolve;
+      });
+      return { totals: { pending: 0, confirmed: 0 }, entries: [], hasMore: false };
+    })
+    .mockResolvedValueOnce({ totals: { pending: 0, confirmed: 0 }, entries: [], hasMore: false });
+
+  const view = render(<AdminApp />);
+  expect(await screen.findByText("first@example.test")).toBeVisible();
+
+  const searchInput = screen.getByLabelText("Search by email");
+  const emailInput = screen.getByLabelText("Email address");
+  fireEvent.change(emailInput, { target: { value: "unsent@example.test" } });
+  fireEvent.change(searchInput, { target: { value: "pending-filter" } });
+  fireEvent.click(screen.getByRole("button", { name: "Search" }));
+  await waitFor(() => expect(adminApiClient.searchWaitlist).toHaveBeenCalledTimes(2));
+  expect(searchSignal?.aborted).toBe(false);
+  const verifiedCalls = vi.mocked(adminApiClient.getAdminMe).mock.calls.length;
+
+  clerk.auth.sessionId = "session_b";
+  view.rerender(<AdminApp />);
+  expect(searchSignal?.aborted).toBe(true);
+  finishSearch();
+
+  await waitFor(() =>
+    expect(vi.mocked(adminApiClient.getAdminMe).mock.calls.length).toBeGreaterThan(verifiedCalls),
+  );
+  expect(await screen.findByText("No addresses match these filters.")).toBeVisible();
+  expect(screen.queryByText("first@example.test")).toBeNull();
+  expect(screen.getByLabelText("Search by email")).toHaveValue("");
+  expect(screen.getByLabelText("Email address")).toHaveValue("");
+});
+
+it("does not retry admin verification failures and rejects mismatched session subjects", async () => {
+  vi.mocked(adminApiClient.getAdminMe).mockRejectedValueOnce(
+    new ApiError(503, "unavailable", "private"),
+  );
+  const view = render(<AdminApp />);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Session unavailable");
+  expect(adminApiClient.getAdminMe).toHaveBeenCalledTimes(1);
+
+  clerk.auth.sessionId = "session_b";
+  vi.mocked(adminApiClient.getAdminMe).mockResolvedValueOnce({
+    userId: "user_other",
+    role: "admin",
+  });
+  view.rerender(<AdminApp />);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Admin access required");
+  expect(adminApiClient.searchWaitlist).not.toHaveBeenCalled();
+});

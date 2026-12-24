@@ -16,8 +16,8 @@ export function identityQuery(userId: string | null) {
     retry: false,
     staleTime: 15000,
     refetchOnWindowFocus: "always",
-    queryFn: async () => {
-      const identity = await adminApiClient.getAdminMe();
+    queryFn: async ({ signal }) => {
+      const identity = await adminApiClient.getAdminMe(signal);
       if (!userId || identity?.userId !== userId || identity.role !== "admin") {
         throw new ApiError(403, "forbidden", "Admin access required");
       }

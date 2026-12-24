@@ -99,4 +99,17 @@ describe("waitlist removal", () => {
     expect(receive.mock.calls[1]?.[1]?.signal?.aborted).toBe(true);
     expect(receive).toHaveBeenCalledTimes(2);
   });
+
+  it("removes membership independently when sign-in is unavailable", async () => {
+    vi.stubEnv("DEV", false);
+    vi.stubEnv("VITE_WAITLIST_ORIGIN", "https://sdr.staleco.com");
+    vi.stubEnv("VITE_ACCOUNTS_URL", "");
+    vi.stubGlobal("location", new URL("https://sdr.staleco.com/unsubscribe"));
+    receive.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    await openLink(`#${token}`);
+    expect(screen.queryByRole("link", { name: /sign in/i })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Unsubscribe" }));
+    expect(await screen.findByRole("heading", { name: "You're off the waitlist." })).toBeVisible();
+    expect(receive).toHaveBeenCalledOnce();
+  });
 });

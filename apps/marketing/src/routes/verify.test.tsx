@@ -244,4 +244,18 @@ describe("email confirmation", () => {
     await act(async () => finish());
     expect(receive).toHaveBeenCalledOnce();
   });
+
+  it("confirms membership independently when sign-in is unavailable", async () => {
+    vi.stubEnv("DEV", false);
+    vi.stubEnv("VITE_WAITLIST_ORIGIN", "https://sdr.staleco.com");
+    vi.stubEnv("VITE_ACCOUNTS_URL", "");
+    vi.stubGlobal("location", new URL("https://sdr.staleco.com/verify"));
+    receive.mockResolvedValueOnce(result("joined"));
+    await openLink();
+    expect(screen.queryByRole("link", { name: /sign in/i })).toBeNull();
+    vi.useFakeTimers();
+    fireEvent.click(confirm());
+    await advance(1_000);
+    expect(screen.getByRole("heading", { name: "You're on the SDR waitlist." })).toBeVisible();
+  });
 });

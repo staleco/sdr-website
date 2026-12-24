@@ -59,8 +59,8 @@ it("rejects missing and unsafe production sign-in destinations", () => {
   expect(resolveAccountsUrl("http://accounts.example.com")).toBeUndefined();
 });
 
-function withWorkspace(workspace: Workspace) {
-  history.replaceState(null, "", "/settings");
+function withWorkspace(workspace: Workspace, pathname = "/settings") {
+  history.replaceState(null, "", pathname);
   request.mockImplementation(async () => me("user_a"));
   const queryClient = new QueryClient();
   const router = createDashboardRouter({ queryClient, session: clerk.auth, workspace });
@@ -277,4 +277,52 @@ it("recovers from rate limiting and reports sign-out failures without losing the
   expect(clerk.signOut).toHaveBeenCalledWith({
     redirectUrl: "https://accounts.example.com/sign-in",
   });
+});
+
+it(
+  "bounds 503 retries and keeps non-member routes out of login loops",
+  { timeout: 10_000 },
+  async () => {
+    request.mockResolvedValue(new Response(null, { status: 503 }));
+    render(<DashboardApp />);
+    expect(await screen.findByRole("alert", {}, { timeout: 5_000 })).toHaveTextContent(
+      "Dashboard is unavailable.",
+    );
+    expect(request).toHaveBeenCalledTimes(3);
+
+    cleanup();
+    request.mockReset();
+    wideScreen();
+    withWorkspace({ status: "waitlisted" }, "/keys");
+    expect(await screen.findByRole("img", { name: "waitlisted" })).toBeVisible();
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(clerk.signOut).not.toHaveBeenCalled();
+    expect(location.pathname).toBe("/keys");
+  },
+);
+
+it("aborts a pending verification and discards stale data when replacing a session for the same user", async () => {
+  let finishFirst!: (response: Response) => void;
+  let firstSignal: AbortSignal | undefined;
+  request
+    .mockImplementationOnce(
+      (_input, init) =>
+        new Promise<Response>((resolve) => {
+          firstSignal = init?.signal ?? undefined;
+          finishFirst = resolve;
+        }),
+    )
+    .mockResolvedValueOnce(me("user_a"));
+
+  const view = render(<DashboardApp />);
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(firstSignal?.aborted).toBe(false);
+
+  clerk.auth.sessionId = "session_b";
+  view.rerender(<DashboardApp />);
+  expect(firstSignal?.aborted).toBe(true);
+  finishFirst(me("user_other"));
+
+  expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(2);
 });

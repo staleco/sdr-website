@@ -6,12 +6,20 @@ import worker from "./index";
 const provider = vi.hoisted(() => {
   const requests: string[] = [];
   const keys: (JsonWebKey & { kid: string })[] = [];
+  let status = 200;
   vi.stubGlobal("fetch", async (url: string) => {
     requests.push(url);
     if (url !== "https://api.clerk.com/v1/jwks") throw new Error("Unexpected SDK request");
+    if (status !== 200) return new Response(null, { status });
     return Response.json({ keys });
   });
-  return { requests, keys };
+  return {
+    requests,
+    keys,
+    setStatus(next: number) {
+      status = next;
+    },
+  };
 });
 
 const now = 1_800_000_000;
@@ -54,8 +62,12 @@ afterAll(() => {
 });
 
 // Clerk 3.41 distinguishes session tokens from JWT templates using the signed cat header.
-async function sign(overrides: Record<string, unknown> = {}, cat = "cl_B7d4PD111AAA") {
-  const header = { alg: "RS256", typ: "JWT", kid, cat };
+async function sign(
+  overrides: Record<string, unknown> = {},
+  cat = "cl_B7d4PD111AAA",
+  signing: { kid: string; key: CryptoKey } = { kid, key: keys.privateKey },
+) {
+  const header = { alg: "RS256", typ: "JWT", kid: signing.kid, cat };
   const claims = {
     iss: env.CLERK_ISSUER,
     azp: origin,
@@ -71,7 +83,7 @@ async function sign(overrides: Record<string, unknown> = {}, cat = "cl_B7d4PD111
     .join(".");
   const signature = await crypto.subtle.sign(
     algorithm,
-    keys.privateKey,
+    signing.key,
     new TextEncoder().encode(input),
   );
   return `${input}.${Buffer.from(signature).toString("base64url")}`;
@@ -132,4 +144,58 @@ it("supports a 3072-bit pinned key independently of the Workers' JWKS configurat
   const jwtKey = `-----BEGIN PUBLIC KEY-----\n${body}\n-----END PUBLIC KEY-----`;
   await expect(verifyToken(await sign(), { jwtKey })).resolves.toMatchObject({ sub: userId });
   expect(provider.requests).toHaveLength(0);
+});
+
+it("refreshes JWKS on key rotation and rejects retired or unknown key IDs", async () => {
+  const rotated = await crypto.subtle.generateKey(
+    {
+      name: algorithm,
+      modulusLength: 3072,
+      publicExponent: new Uint8Array([1, 0, 1]),
+      hash: "SHA-256",
+    },
+    false,
+    ["sign", "verify"],
+  );
+  const rotatedJwk = await crypto.subtle.exportKey("jwk", rotated.publicKey);
+  provider.keys.splice(0, provider.keys.length, { ...rotatedJwk, kid: "rotated-key", use: "sig" });
+
+  const rotatedToken = await sign({}, "cl_B7d4PD111AAA", {
+    kid: "rotated-key",
+    key: rotated.privateKey,
+  });
+  expect((await me({ Authorization: `Bearer ${rotatedToken}` })).status).toBe(200);
+  expect(provider.requests).toHaveLength(1);
+  provider.requests.splice(0);
+
+  expect((await me({ Authorization: `Bearer ${rotatedToken}` })).status).toBe(200);
+  expect(provider.requests).toHaveLength(0);
+
+  const unknown = await sign({}, "cl_B7d4PD111AAA", {
+    kid: "unknown-key",
+    key: keys.privateKey,
+  });
+  const rejected = await me({ Authorization: `Bearer ${unknown}` });
+  expect(rejected.status).toBe(401);
+  expect(rejected.headers.get("Cache-Control")).toBe("no-store");
+  expect(provider.requests).toHaveLength(1);
+});
+
+it("bounds JWKS retries on upstream errors and fails closed", { timeout: 15_000 }, async () => {
+  provider.setStatus(503);
+  try {
+    const token = await sign({}, "cl_B7d4PD111AAA", {
+      kid: "outage-key",
+      key: keys.privateKey,
+    });
+    const response = await me({ Authorization: `Bearer ${token}` });
+    expect(response.status).toBe(401);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    await expect(response.json()).resolves.toEqual({
+      error: { code: "unauthorized", message: "Authentication required" },
+    });
+    expect(provider.requests).toHaveLength(5);
+  } finally {
+    provider.setStatus(200);
+  }
 });
