@@ -58,6 +58,15 @@ is a presentation model for active limits or restricted access, supplied by fixt
 SDR contract exists. It does not authorize requests. Missing workspace data shows unavailable
 limits. Deletion is disabled and never calls Clerk user deletion.
 
+### Proposed shared authentication
+
+[ADR-0015](../decisions/0015-shared-authentication.md) proposes moving sign-in and identity
+management to `staleco/auth`. The current Accounts SPA still handles both. The proposed
+handoff uses [named destinations](../setup/shared-auth-readiness.md#proposed-navigation)
+for Dashboard and Admin. Each BFF would verify its own sessions. SDR would still decide
+membership and permissions. Marketing could link to sign-in without depending on Clerk
+for public waitlist operations.
+
 ## Transactional email
 
 The [Email Worker](../../apps/email/src/index.ts) exposes only three public waitlist POSTs.

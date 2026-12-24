@@ -37,6 +37,7 @@ before switching documents.
 ## Decisions (`docs/decisions/`)
 
 - [Architecture Decision Records (ADRs)](decisions/README.md) — durable rationale, alternatives considered, and consequences
+- [Proposed shared authentication](decisions/0015-shared-authentication.md) — Stale Co. identity and SDR product access
 
 ## Setup & Operations (`docs/setup/`)
 
@@ -45,6 +46,7 @@ before switching documents.
 - [Deploy from GitHub Actions](setup/deployment-github.md) — GitHub Environments, manual Marketing and Email deployments, and troubleshooting
 - [Waitlist troubleshooting](setup/waitlist-troubleshooting.md) — browser symptoms, response codes, Siteverify, D1 and missing mail
 - [Waitlist readiness](setup/waitlist-readiness.md) — dated staging evidence, controlled testing and production prerequisites
+- [Shared authentication readiness](setup/shared-auth-readiness.md) — proposed web returns, session checks, migration and rollback
 
 ## Planning
 

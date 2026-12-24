@@ -21,6 +21,7 @@ This directory records the durable architectural decisions made for **SDR Websit
 | [0012](0012-waitlist-email-verification.md)                      | Require email confirmation before joining the waitlist                                 | Superseded in part by 0013 | 2026-12-22 |
 | [0013](0013-public-waitlist-administration.md)                   | Keep public signup independent of optional admin invitations                            | Accepted | 2026-12-22 |
 | [0014](0014-transactional-email.md)                              | Share transactional email delivery while isolating waitlist state                       | Accepted | 2026-12-22 |
+| [0015](0015-shared-authentication.md)                           | Use Stale Co. Auth for sign-in and identity management                                  | Proposed | 2026-12-23 |
 
 ## Adding or superseding a decision
 

@@ -52,8 +52,11 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [ ] Verify live identity changes, reverification and OAuth returns; connect SDR account deletion after the backend contract is available
 - [x] [Admin waitlist management](architecture/overview.md#waitlist-administration) with server-side authorization, optional invitations, double opt-in and removal
 - [x] [Manual staging workflow](setup/deployment-github.md#deployment-choices) for Accounts, Dashboard and Admin with origin checks and generated Worker validation for both BFFs
-- [ ] Agree on the [shared authentication contract](roadmap.md#shared-authentication-migration) with `staleco/auth`. SDR-specific Clerk DNS activation and authentication Worker provisioning are paused.
-- [ ] Validate [staging authentication](setup/waitlist-readiness.md#staging-authentication) with the Dashboard fallback, Clerk sessions, Admin Access and the environment-matched `WAITLIST_ADMIN` binding before retiring `apps/accounts`
+- [x] Document the [B1 integration review](setup/shared-auth-readiness.md) and [proposed ownership boundaries](decisions/0015-shared-authentication.md)
+- [ ] Agree on named destinations, isolated environments and session policy with `staleco/auth`. SDR-specific Clerk DNS activation and authentication Worker provisioning are paused.
+- [ ] Implement and [verify shared sign-in](setup/shared-auth-readiness.md#offline-acceptance), identity management and independent BFF authorization
+- [ ] Validate [staging handoffs](setup/shared-auth-readiness.md#controlled-staging), Admin Access and the environment-matched [waitlist binding](setup/waitlist-readiness.md#staging-authentication)
+- [ ] Complete [production migration and rollback checks](setup/shared-auth-readiness.md#production-and-retirement) before retiring `apps/accounts`
 - [ ] Verify Cloudflare Access and private waitlist binding in production; implement account status controls separately
 
 ## `v0.3` — SDR API Keys & Usage Telemetry (`apps/dashboard`, Proposed in [ADR-0006](decisions/0006-accounts-dashboard-scope-and-modules.md))

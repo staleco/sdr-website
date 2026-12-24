@@ -84,25 +84,19 @@
 
 ### Shared authentication migration
 
-**Planned, pending agreement with `staleco/auth`.** The [current architecture](decisions/0007-split-accounts-dashboard-and-admin-apps.md)
-uses `apps/accounts`. The [staging workflow](setup/deployment-github.md#deployment-choices)
-supports Accounts, Dashboard and Admin, but [build validation](../apps/email/scripts/deployment.ts)
-requires SDR-specific origins. Pause Clerk DNS activation and authentication Worker
-provisioning while the shared contract is under review.
+[ADR-0015](decisions/0015-shared-authentication.md) proposes using `staleco/auth` for
+identity while SDR retains product authorization. Keep [Accounts](decisions/0007-split-accounts-dashboard-and-admin-apps.md)
+intact. SDR-specific Clerk DNS activation and authentication Worker provisioning are paused.
 
-1. **Agree on the contract.** `staleco/auth` will own the Stale Co. sign-in UI backed by
-   Clerk. `auth.staleco.com` and `clerk.staleco.com` are proposed production hosts.
-   Decide staging hostnames, cookie isolation from production, callbacks, allowed return
-   origins, session verification and sign-out behavior before changing any destinations.
-2. **Phase B — integrate and verify.** Adapt reusable Accounts behavior in the shared
-   project. Update SDR callers and deployment validation together. Verify Dashboard fallback,
-   deep links, session changes, [Admin Access and private RPC](setup/waitlist-readiness.md#staging-authentication).
-   A shared identity grants no product access. SDR owns membership, provisioning, roles,
-   billing, administration and product data. Marketing and public waitlist operations stay
-   independent of sign-in and the SDR API.
-3. **Phase C — retire Accounts.** Keep `apps/accounts` intact until the replacement,
-   existing return paths and rollback have been verified. Retire the SPA and its deployment
-   settings only after the migration is accepted.
+| Phase | Outcome and dependency |
+| --- | --- |
+| B1 — Contract review | [SDR inventory and candidate returns](setup/shared-auth-readiness.md) documented. Registry entries, session policy and domains still need agreement. |
+| B2 — Server verification | Review SDK compatibility and harden both BFFs against the agreed [session policy](setup/shared-auth-readiness.md#session-and-account-decisions). |
+| B3 — Dashboard and Admin | Implement named sign-in links and session isolation. Require the SDR backend contract for membership and resource checks before exposing product data. |
+| B4 — Settings and Marketing | Link shared identity actions to Auth and retain SDR workspace settings. Keep Marketing static and waitlist operations independent of sign-in. |
+| B5 — Staging | Align deployment checks with approved origins. After [offline acceptance](setup/shared-auth-readiness.md#offline-acceptance), verify [Dashboard, Admin and Marketing in order](setup/shared-auth-readiness.md#controlled-staging). |
+| B6 — Production | Rehearse rollback and coordinate an explicitly approved release with Auth. |
+| C — Accounts retirement | Require [migration evidence and recovery without Accounts](setup/shared-auth-readiness.md#production-and-retirement) before separately approving removal. |
 
 ## Phase 4 — SDR API Keys & Usage Telemetry (In Progress)
 

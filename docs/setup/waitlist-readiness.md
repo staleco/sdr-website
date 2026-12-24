@@ -235,26 +235,19 @@ and [Turnstile tests](../../apps/email/src/waitlist/turnstile.test.ts) used simu
 
 ### Staging authentication
 
-**Paused pending the [shared authentication plan](../roadmap.md#shared-authentication-migration).**
+**Paused pending [shared authentication readiness](shared-auth-readiness.md).**
 The production instance of the `SDR Staging` Clerk application was created for
-`staging.sdr.staleco.com`. DNS, TLS, OAuth and cross-product session handoff still
-need verification. Hold SDR-specific Clerk
-DNS activation and provisioning of Accounts, Dashboard and Admin. The existing setup
-guides describe the current SDR-specific configuration.
+`staging.sdr.staleco.com`. Hold SDR-specific Clerk DNS activation and provisioning of
+Accounts, Dashboard and Admin. The [existing setup guide](deployment-cloudflare.md#stage-authentication)
+describes SDR-specific destinations. Shared staging hosts have not been selected.
 
 - [x] Add [staging-only workflow selections](deployment-github.md#deployment-choices)
   for Accounts, Dashboard and Admin.
-- [ ] Resolve the hosted Account Portal conflict with the Accounts SPA. Confirm staging
-  cookie isolation, approved origins, OAuth callbacks and the controlled Dashboard fallback.
-  Reconcile the [staging sign-in settings](deployment-github.md#staging-sign-in-settings)
-  and [build checks](../../apps/email/scripts/deployment.ts) with the approved contract.
-  [Configure both BFFs and protect Admin before routing](deployment-cloudflare.md#stage-authentication).
-- [ ] Once authorized, verify the Dashboard and sign-in deployments separately.
-  [Check fallback and deep-link sign-in](deployment-cloudflare.md#verify-the-dashboard-fallback),
-  including disallowed redirects, `/api/me` denial and success, and session changes.
-  Verify Dashboard has no D1 or Service Bindings.
-- [ ] Publish Admin and verify the [sign-in round trip](deployment-cloudflare.md#verify-the-admin-handoff)
-  from `/waitlist`, rejection of unapproved redirects and denial outside Access.
+- [ ] Once authorized, complete the [staging prerequisites and Dashboard checks](shared-auth-readiness.md#controlled-staging).
+  Verify `/api/me` denial and success. The current staging Dashboard must have no D1
+  or Service Bindings.
+- [ ] Protect the entire Admin hostname with Access before routing. Verify the sign-in
+  round trip from `/waitlist`, rejection of unapproved redirects and denial outside Access.
 - [ ] Verify `WAITLIST_ADMIN` calls `WaitlistAdmin` on `sdr-email-staging`. After Access,
   expect `401` without a valid Clerk session, `403` for a non-admin and successful
   same-origin operations for an allowlisted admin. Check state isolation on sign-out.
