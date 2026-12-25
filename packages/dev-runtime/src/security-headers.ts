@@ -110,7 +110,7 @@ export function renderAssetHeaders(
   ];
 
   if (app === "marketing") {
-    for (const route of ["/verify", "/unsubscribe"]) {
+    for (const route of ["/verify", "/verify/*", "/unsubscribe", "/unsubscribe/*"]) {
       lines.push("", route, "  ! Referrer-Policy", "  Referrer-Policy: no-referrer");
     }
   }

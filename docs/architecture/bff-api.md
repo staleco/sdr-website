@@ -125,7 +125,7 @@ backend repository.
   strings (`400`) and any upstream key row containing unexpected fields (`502`).
 - **`POST /api/keys`** (`201`): Requires a matching `Origin` (`403`),
   uncompressed `application/json` (`415`), no query string (`400`), and `<= 1,024`
-  bytes matching `{ name, scopes, expiration }`:
+  bytes (`413`) matching `{ name, scopes, expiration }`:
   - `name`: nonblank string, 1–64 characters without control newlines.
   - `scopes`: 1–3 unique values from `cli:read`, `api:read`, `mcp:connect`.
   - `expiration`: `30d`, `90d`, `180d`, `366d`, or `never`.
@@ -138,7 +138,7 @@ backend repository.
 - **`POST /api/analytics`** (`204`): Optional opt-in telemetry relay implemented in
   [`analytics.ts`](../../apps/dashboard/src/worker/analytics.ts). Requires a verified
   session (`401`), matching `Origin` (`403`), uncompressed `application/json` `<= 1,024`
-  bytes (`415`/`400`), no query string (`400`), and an allowlisted event
+  bytes (`415`/`413`/`400`), no query string (`400`), and an allowlisted event
   (`quick_connect_viewed`, `quick_connect_selected`, or `experiment_exposed`). When
   `SDR_API` is bound, denies non-active or unenrolled accounts (`403`). Derives an
   opaque HMAC-SHA256 `distinct_id` (`ANALYTICS_ID_SECRET`) and forwards only when

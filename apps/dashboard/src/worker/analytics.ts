@@ -1,64 +1,18 @@
 import type { DashboardAnalyticsEvent } from "@staleco/sdr-api-client";
-import { isAccountMembership, isDashboardAnalyticsEvent } from "@staleco/sdr-api-client/dashboard";
-import { handleAccountMe } from "./sdr-api";
+import { isDashboardAnalyticsEvent } from "@staleco/sdr-api-client/dashboard";
+import { NO_STORE, createDeadline, jsonError, readJsonBody } from "./http";
+import { fetchAccountMembership } from "./sdr-api";
 import type { AnalyticsDeliveryConfig, ServiceFetcher } from "./types";
 
 const MAX_ANALYTICS_BYTES = 1024;
 const SEND_TIMEOUT_MS = 5000;
-const NO_STORE = { "Cache-Control": "no-store" } as const;
 const POSTHOG_ENDPOINTS = {
   eu: "https://eu.i.posthog.com/i/v0/e/",
   us: "https://us.i.posthog.com/i/v0/e/",
 } as const;
 
-function failure(status: 400 | 403 | 415 | 503, code: string, message: string) {
-  return Response.json({ error: { code, message } }, { status, headers: NO_STORE });
-}
-
 function noContent() {
   return new Response(null, { status: 204, headers: NO_STORE });
-}
-
-function createDeadline(requestSignal: AbortSignal) {
-  const controller = new AbortController();
-  const cancel = () => controller.abort();
-  const timeout = setTimeout(cancel, SEND_TIMEOUT_MS);
-  if (requestSignal.aborted) cancel();
-  else requestSignal.addEventListener("abort", cancel, { once: true });
-  return {
-    signal: controller.signal,
-    cleanup() {
-      clearTimeout(timeout);
-      requestSignal.removeEventListener("abort", cancel);
-    },
-  };
-}
-
-async function readBody(request: Request, signal: AbortSignal): Promise<unknown> {
-  const reader = request.body?.getReader();
-  if (!reader) return;
-  const cancel = () => void reader.cancel().catch(() => {});
-  signal.addEventListener("abort", cancel, { once: true });
-  try {
-    const bytes = new Uint8Array(MAX_ANALYTICS_BYTES);
-    let offset = 0;
-    while (!signal.aborted) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (offset + value.length > bytes.length) {
-        cancel();
-        return;
-      }
-      bytes.set(value, offset);
-      offset += value.length;
-    }
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, offset)));
-  } catch {
-    return;
-  } finally {
-    signal.removeEventListener("abort", cancel);
-    reader.releaseLock();
-  }
 }
 
 export async function deriveOpaqueAnalyticsId(userId: string, secret: string): Promise<string> {
@@ -102,14 +56,10 @@ function validDeliveryConfig(config?: AnalyticsDeliveryConfig) {
 
 async function requireActiveAccount(request: Request, userId: string, sdrApi?: ServiceFetcher) {
   if (!sdrApi) return null;
-  const response = await handleAccountMe(request, userId, sdrApi);
-  if (!response.ok) return response;
-  const payload = (await response.json().catch(() => null)) as {
-    data?: { account?: unknown };
-  } | null;
-  const account = payload?.data?.account;
-  if (!isAccountMembership(account) || account.status !== "active") {
-    return failure(403, "forbidden", "Active account required");
+  const result = await fetchAccountMembership(request, userId, sdrApi);
+  if (!result.ok) return result.response;
+  if (result.data.status !== "active") {
+    return jsonError(403, "forbidden", "Active account required");
   }
   return null;
 }
@@ -122,27 +72,28 @@ export async function handleAnalyticsEvent(
 ): Promise<Response> {
   const url = new URL(request.url);
   if (request.headers.get("Origin") !== url.origin) {
-    return failure(403, "forbidden", "Same origin required");
+    return jsonError(403, "forbidden", "Same origin required");
   }
   const type = request.headers.get("Content-Type")?.split(";")[0]?.trim().toLowerCase();
   if (type !== "application/json" || request.headers.has("Content-Encoding")) {
-    return failure(415, "unsupported_type", "Expected uncompressed JSON");
+    return jsonError(415, "unsupported_type", "Expected uncompressed JSON");
   }
   if (url.search) {
-    return failure(400, "invalid_request", "Unexpected query");
+    return jsonError(400, "invalid_request", "Unexpected query");
   }
 
-  const readDeadline = createDeadline(request.signal);
-  let input: unknown;
+  const readDeadline = createDeadline(request.signal, SEND_TIMEOUT_MS);
+  let body: Awaited<ReturnType<typeof readJsonBody>>;
   try {
-    if (readDeadline.signal.aborted) return failure(503, "unavailable", "Request aborted");
-    input = await readBody(request, readDeadline.signal);
-    if (readDeadline.signal.aborted) return failure(503, "unavailable", "Request aborted");
+    if (readDeadline.signal.aborted) return jsonError(503, "unavailable", "Request aborted");
+    body = await readJsonBody(request, MAX_ANALYTICS_BYTES, readDeadline.signal);
+    if (readDeadline.signal.aborted) return jsonError(503, "unavailable", "Request aborted");
   } finally {
     readDeadline.cleanup();
   }
-  if (!isDashboardAnalyticsEvent(input)) {
-    return failure(400, "invalid_request", "Invalid analytics event");
+  if (body.status === 413) return jsonError(413, "too_large", "Request too large");
+  if (body.status === 400 || !isDashboardAnalyticsEvent(body.value)) {
+    return jsonError(400, "invalid_request", "Invalid analytics event");
   }
 
   const denied = await requireActiveAccount(request, userId, sdrApi);
@@ -151,7 +102,7 @@ export async function handleAnalyticsEvent(
   const delivery = validDeliveryConfig(config);
   if (!delivery) return noContent();
 
-  const sendDeadline = createDeadline(request.signal);
+  const sendDeadline = createDeadline(request.signal, SEND_TIMEOUT_MS);
   try {
     const distinctId = await deriveOpaqueAnalyticsId(userId, delivery.idSecret);
     if (sendDeadline.signal.aborted) return noContent();
@@ -166,16 +117,16 @@ export async function handleAnalyticsEvent(
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           api_key: delivery.projectToken,
-          event: input.name,
+          event: body.value.name,
           distinct_id: distinctId,
-          timestamp: input.occurredAt,
+          timestamp: body.value.occurredAt,
           properties: {
             $process_person_profile: false,
             $geoip_disable: true,
             $ip: null,
             schema_version: 1,
             source: "dashboard",
-            ...eventProperties(input),
+            ...eventProperties(body.value),
           },
         }),
       })

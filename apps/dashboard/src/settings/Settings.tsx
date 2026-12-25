@@ -163,7 +163,9 @@ function Preferences({ workspace }: { workspace?: Limits }) {
             <DataRow label="Active Key Cap" strong>
               {workspace.maxKeys} active keys
             </DataRow>
-            <DataRow label="Default Expiry">{workspace.expiryDays} days</DataRow>
+            {workspace.expiryDays !== undefined && (
+              <DataRow label="Default Expiry">{workspace.expiryDays} days</DataRow>
+            )}
           </>
         ) : (
           <p>Workspace status and limits are unavailable.</p>

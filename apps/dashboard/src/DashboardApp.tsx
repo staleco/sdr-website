@@ -1,7 +1,7 @@
 import { useAuth } from "@clerk/clerk-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
-import { type MutableRefObject, useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { DashboardAnalyticsProvider } from "./components/DashboardAnalytics";
 import { SessionNotice } from "./components/SessionNotice";
 import { createDashboardRouter } from "./lib/router";
@@ -15,7 +15,7 @@ function SessionRouter({
 }: {
   session: Session | null;
   sessionKey: string;
-  active: MutableRefObject<{ key: string; client: QueryClient } | null>;
+  active: RefObject<{ key: string; client: QueryClient } | null>;
 }) {
   const [queryClient] = useState(
     () =>

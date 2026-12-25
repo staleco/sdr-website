@@ -130,7 +130,7 @@ export function deploymentWorker(
   return worker.name;
 }
 
-export function checkAssetHeaders(contents: string) {
+export function checkAssetHeaders(contents: string, app?: "marketing" | AuthApp) {
   if (
     !contents.includes("Content-Security-Policy:") ||
     !contents.includes("X-Content-Type-Options: nosniff") ||
@@ -142,6 +142,23 @@ export function checkAssetHeaders(contents: string) {
   if (contents.includes("unsafe-eval") || contents.includes("clerk.accounts.dev")) {
     throw new Error("Built _headers contains disallowed development CSP directives");
   }
+  if (app === "accounts" || app === "dashboard" || app === "admin") {
+    const fapiMatch =
+      /script-src 'self' (https:\/\/[a-z0-9.-]+) https:\/\/challenges\.cloudflare\.com/.exec(
+        contents,
+      );
+    const fapiOrigin = fapiMatch?.[1];
+    if (!fapiOrigin || !contents.includes(`connect-src 'self' ${fapiOrigin} `)) {
+      throw new Error(`Built ${app} _headers is missing an explicit Clerk FAPI origin in CSP`);
+    }
+  }
+  if (app === "marketing") {
+    for (const route of ["/verify", "/verify/*", "/unsubscribe", "/unsubscribe/*"]) {
+      if (!contents.includes(`${route}\n  ! Referrer-Policy\n  Referrer-Policy: no-referrer`)) {
+        throw new Error(`Built marketing _headers is missing no-referrer rule for ${route}`);
+      }
+    }
+  }
 }
 
 function main() {
@@ -150,12 +167,19 @@ function main() {
     if (DEPLOY_TARGET !== "staging") throw new Error("Expected staging auth build");
     return checkAuthBuild(APPLICATION, process.env);
   }
+  if (process.argv[2] === "--check-static-headers") {
+    if (APPLICATION !== "marketing" && APPLICATION !== "accounts") {
+      throw new Error("Expected static SPA build");
+    }
+    const headersPath = resolve(import.meta.dirname, `../../${APPLICATION}/dist/_headers`);
+    return checkAssetHeaders(readFileSync(headersPath, "utf8"), APPLICATION);
+  }
   if (process.argv[2] === "--check-bff-build") {
     if (APPLICATION !== "admin" && APPLICATION !== "dashboard") {
       throw new Error("Expected BFF build");
     }
     const headersPath = resolve(import.meta.dirname, `../../${APPLICATION}/dist/client/_headers`);
-    checkAssetHeaders(readFileSync(headersPath, "utf8"));
+    checkAssetHeaders(readFileSync(headersPath, "utf8"), APPLICATION);
     const config = resolve(
       import.meta.dirname,
       `../../${APPLICATION}/dist/sdr_${APPLICATION}/wrangler.json`,

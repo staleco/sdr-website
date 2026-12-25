@@ -46,8 +46,9 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [x] Thin Web-standard Hono BFF Workers (`apps/dashboard` `GET /api/health` & `/api/me`; `apps/admin` `GET /api/health` & `/api/admin/me`)
 - [x] Clerk sign-in, sign-up, and signed-in account menu in `apps/accounts`
 - [x] [Dashboard root guard](../apps/dashboard/src/routes/__root.tsx) checks the Clerk session before loading protected routes
-- [x] `GET /api/me` integration with `SDR_API` over Cloudflare Service Binding (`userId`, `account`: `status`, `tier`, `limits`) implemented offline (returns `{ userId }` while `SDR_API` is unbound in staging; confirm upstream `SDR` contract)
-- [x] Fail-closed non-active account gates in `apps/dashboard` (`waitlisted`, `inactive`, `suspended`) wired to live `GET /api/me` membership offline; confirm upstream `SDR` contract
+- [x] `GET /api/me` integration with `SDR_API` over Cloudflare Service Binding (offline): enriches `{ userId, account }` when bound and returns `{ userId }` while unbound in staging
+- [x] Fail-closed non-active account gates in `apps/dashboard` (offline): gates `waitlisted`, `inactive`, and `suspended` accounts from `GET /api/me` before child routes
+- [ ] Confirm upstream `SDR` backend `/internal/accounts/me` contract and verify live `SDR_API` membership gating in staging/production
 - [x] [Dashboard Settings and Accounts identity management](architecture/overview.md#settings-and-identity-management) screens
 - [ ] Verify live identity changes, reverification and OAuth returns; connect SDR account deletion after the backend contract is available
 - [x] [Admin waitlist management](architecture/overview.md#waitlist-administration) with server-side authorization, optional invitations, double opt-in and removal
@@ -65,15 +66,16 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 
 ## `v0.3` — SDR API Keys & Usage Telemetry (`apps/dashboard`, Proposed in [ADR-0006](decisions/0006-accounts-dashboard-scope-and-modules.md))
 
-- [ ] **Access & Quota Strip:** Overview and Usage surfaces wired via `GET /api/usage` (`503` fallback while `SDR_API` is unbound); confirm upstream `SDR` contract
-- [x] **API Key Inventory (`GET /api/keys`):** BFF route, `api-client` validation, and `/keys` session-scoped TanStack Query wiring implemented offline (`503` fallback while `SDR_API` is unbound); confirm upstream `SDR` contract
-- [x] **Mint Scoped Key (`POST /api/keys`):**
-  - BFF route, `api-client` validation, and `/keys/new` mutation implemented offline (`cli:read`, `api:read`, `mcp:connect`; `30d`, `90d`, `180d`, `366d`, `never`; `no-store` one-time secret response); confirm upstream `SDR` contract
+- [x] **Access & Quota Strip (offline):** Overview, Usage, and Settings surfaces wired to `GET /api/me` and `GET /api/usage` (`503` fallback while `SDR_API` is unbound)
+- [x] **API Key Inventory (`GET /api/keys`, offline):** BFF route, `api-client` validation, and `/keys` session-scoped TanStack Query wiring (`503` fallback while `SDR_API` is unbound)
+- [x] **Mint Scoped Key (`POST /api/keys`, offline):**
+  - BFF route, `api-client` validation, and `/keys/new` non-blocking invalidation (`cli:read`, `api:read`, `mcp:connect`; `30d`, `90d`, `180d`, `366d`, `never`; `no-store` one-time secret response)
   - One-time in-memory secret reveal via component state only (never persisted to TanStack Query cache, `localStorage`, `sessionStorage`, cookies, or logs)
-- [x] **Revoke Key (`DELETE /api/keys/:id`):** BFF route, `api-client` validation, and `/keys` revocation dialog + `apiKeyKeys` / `usageKeys` query invalidation implemented offline; confirm upstream `SDR` contract
-- [x] **Usage Telemetry (`GET /api/usage?window=24h|7d|30d`):** BFF route, `api-client` validation, and `/usage` + Overview window-switching queries implemented offline (`24h`/`7d`/`30d` series, surface breakdown, quota, per-key totals); confirm upstream `SDR` contract
+- [x] **Revoke Key (`DELETE /api/keys/:id`, offline):** BFF route, `api-client` validation, and `/keys` revocation dialog + `apiKeyKeys` / `usageKeys` query invalidation
+- [x] **Usage Telemetry (`GET /api/usage?window=24h|7d|30d`, offline):** BFF route, `api-client` validation, and `/usage` + Overview window-switching queries (`24h`/`7d`/`30d` series, surface breakdown, quota, per-key totals)
 - [x] **In-Flow Quick Connect:** copyable Go CLI login and MCP server (`POST /mcp`) configuration snippets with placeholder tokens (wired on Overview and key creation screens)
-- [x] **Dashboard Analytics, Feature Flags & Experiments (offline):** opt-in consent store, `Settings` controls (`VITE_DASHBOARD_ANALYTICS="true"`, off by default), `QuickConnect` events, and `POST /api/analytics` BFF relay with opaque HMAC-SHA256 IDs per [ADR-0008](decisions/0008-posthog-analytics-and-data-policy.md); live PostHog activation and [data platform safeguards](architecture/data-platform.md) review remain open
+- [x] **Dashboard Analytics, Feature Flags & Experiments (offline):** opt-in consent store, `Settings` controls (`VITE_DASHBOARD_ANALYTICS="true"`, off by default), `QuickConnect` events, and `POST /api/analytics` BFF relay with opaque HMAC-SHA256 IDs per [ADR-0008](decisions/0008-posthog-analytics-and-data-policy.md)
+- [ ] Confirm upstream `SDR` backend `/internal/keys` and `/internal/usage` contracts, live `SDR_API` Service Binding, and PostHog [data platform safeguards](architecture/data-platform.md) before `v0.3` activation
 
 ## `v1.0` — Production Hardening
 

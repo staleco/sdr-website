@@ -103,11 +103,10 @@ describe("security-headers", () => {
     }
 
     const marketingHeaders = renderAssetHeaders("marketing");
-    expect(marketingHeaders).toContain(
-      "/verify\n  ! Referrer-Policy\n  Referrer-Policy: no-referrer",
-    );
-    expect(marketingHeaders).toContain(
-      "/unsubscribe\n  ! Referrer-Policy\n  Referrer-Policy: no-referrer",
-    );
+    for (const route of ["/verify", "/verify/*", "/unsubscribe", "/unsubscribe/*"]) {
+      expect(marketingHeaders).toContain(
+        `${route}\n  ! Referrer-Policy\n  Referrer-Policy: no-referrer`,
+      );
+    }
   });
 });

@@ -95,8 +95,11 @@ async function sign(
   return `${input}.${Buffer.from(signature).toString("base64url")}`;
 }
 
-function me(headers: HeadersInit) {
-  return worker.fetch(new Request(`${origin}/api/me`, { headers }), env);
+function me(headers: HeadersInit, secretKey = env.CLERK_SECRET_KEY) {
+  return worker.fetch(new Request(`${origin}/api/me`, { headers }), {
+    ...env,
+    CLERK_SECRET_KEY: secretKey,
+  });
 }
 
 it("accepts an active cookie session without exchanging other cookies", async () => {
@@ -153,6 +156,8 @@ it("supports a 3072-bit pinned key independently of the Workers' JWKS configurat
 });
 
 it("refreshes JWKS on key rotation and rejects retired or unknown key IDs", async () => {
+  const scopeKey = "sk_test_synthetic_rotation";
+  const initialKeys = [...provider.keys];
   const rotated = await crypto.subtle.generateKey(
     {
       name: algorithm,
@@ -164,30 +169,39 @@ it("refreshes JWKS on key rotation and rejects retired or unknown key IDs", asyn
     ["sign", "verify"],
   );
   const rotatedJwk = await crypto.subtle.exportKey("jwk", rotated.publicKey);
-  provider.keys.splice(0, provider.keys.length, { ...rotatedJwk, kid: "rotated-key", use: "sig" });
+  try {
+    provider.keys.splice(0, provider.keys.length, {
+      ...rotatedJwk,
+      kid: "rotated-key",
+      use: "sig",
+    });
 
-  const rotatedToken = await sign({}, "cl_B7d4PD111AAA", {
-    kid: "rotated-key",
-    key: rotated.privateKey,
-  });
-  expect((await me({ Authorization: `Bearer ${rotatedToken}` })).status).toBe(200);
-  expect(provider.requests).toHaveLength(1);
-  provider.requests.splice(0);
+    const rotatedToken = await sign({}, "cl_B7d4PD111AAA", {
+      kid: "rotated-key",
+      key: rotated.privateKey,
+    });
+    expect((await me({ Authorization: `Bearer ${rotatedToken}` }, scopeKey)).status).toBe(200);
+    expect(provider.requests).toHaveLength(1);
+    provider.requests.splice(0);
 
-  expect((await me({ Authorization: `Bearer ${rotatedToken}` })).status).toBe(200);
-  expect(provider.requests).toHaveLength(0);
+    expect((await me({ Authorization: `Bearer ${rotatedToken}` }, scopeKey)).status).toBe(200);
+    expect(provider.requests).toHaveLength(0);
 
-  const unknown = await sign({}, "cl_B7d4PD111AAA", {
-    kid: "unknown-key",
-    key: keys.privateKey,
-  });
-  const rejected = await me({ Authorization: `Bearer ${unknown}` });
-  expect(rejected.status).toBe(401);
-  expect(rejected.headers.get("Cache-Control")).toBe("no-store");
-  expect(provider.requests).toHaveLength(1);
+    const unknown = await sign({}, "cl_B7d4PD111AAA", {
+      kid: "unknown-key",
+      key: keys.privateKey,
+    });
+    const rejected = await me({ Authorization: `Bearer ${unknown}` }, scopeKey);
+    expect(rejected.status).toBe(401);
+    expect(rejected.headers.get("Cache-Control")).toBe("no-store");
+    expect(provider.requests).toHaveLength(1);
+  } finally {
+    provider.keys.splice(0, provider.keys.length, ...initialKeys);
+  }
 });
 
 it("supports overlapping keys during rotation and rejects retired keys after cache expiry", async () => {
+  const scopeKey = "sk_test_synthetic_overlap";
   const initialJwk = await crypto.subtle.exportKey("jwk", keys.publicKey);
   const nextKeys = await crypto.subtle.generateKey(
     {
@@ -207,28 +221,27 @@ it("supports overlapping keys during rotation and rejects retired keys after cac
       { ...initialJwk, kid, use: "sig" },
       { ...nextJwk, kid: "overlap-key", use: "sig" },
     );
-    vi.advanceTimersByTime(5 * 60 * 1000);
     provider.requests.splice(0);
 
-    expect((await me({ Authorization: `Bearer ${await sign()}` })).status).toBe(200);
+    expect((await me({ Authorization: `Bearer ${await sign()}` }, scopeKey)).status).toBe(200);
     const overlapToken = await sign({}, "cl_B7d4PD111AAA", {
       kid: "overlap-key",
       key: nextKeys.privateKey,
     });
-    expect((await me({ Authorization: `Bearer ${overlapToken}` })).status).toBe(200);
+    expect((await me({ Authorization: `Bearer ${overlapToken}` }, scopeKey)).status).toBe(200);
     expect(provider.requests).toHaveLength(1);
 
     provider.keys.splice(0, provider.keys.length, { ...nextJwk, kid: "overlap-key", use: "sig" });
     vi.advanceTimersByTime(5 * 60 * 1000);
     provider.requests.splice(0);
 
-    expect((await me({ Authorization: `Bearer ${await sign()}` })).status).toBe(401);
+    expect((await me({ Authorization: `Bearer ${await sign()}` }, scopeKey)).status).toBe(401);
     expect(provider.requests).toHaveLength(1);
     const freshOverlap = await sign({}, "cl_B7d4PD111AAA", {
       kid: "overlap-key",
       key: nextKeys.privateKey,
     });
-    expect((await me({ Authorization: `Bearer ${freshOverlap}` })).status).toBe(200);
+    expect((await me({ Authorization: `Bearer ${freshOverlap}` }, scopeKey)).status).toBe(200);
   } finally {
     vi.setSystemTime(now * 1000);
     provider.keys.splice(0, provider.keys.length, { ...initialJwk, kid, use: "sig" });
@@ -239,6 +252,7 @@ it(
   "fails closed when JWKS returns an empty key set, malformed JSON, or network error",
   { timeout: 15_000 },
   async () => {
+    const scopeKey = "sk_test_synthetic_jwks_errors";
     const initialKeys = [...provider.keys];
     try {
       provider.keys.splice(0);
@@ -246,7 +260,7 @@ it(
         kid: "empty-set-key",
         key: keys.privateKey,
       });
-      const emptyRes = await me({ Authorization: `Bearer ${missingKeyToken}` });
+      const emptyRes = await me({ Authorization: `Bearer ${missingKeyToken}` }, scopeKey);
       expect(emptyRes.status).toBe(401);
       expect(emptyRes.headers.get("Cache-Control")).toBe("no-store");
       expect(provider.requests.splice(0)).toHaveLength(1);
@@ -256,7 +270,7 @@ it(
         kid: "malformed-jwks-key",
         key: keys.privateKey,
       });
-      const malformedRes = await me({ Authorization: `Bearer ${malformedToken}` });
+      const malformedRes = await me({ Authorization: `Bearer ${malformedToken}` }, scopeKey);
       expect(malformedRes.status).toBe(401);
       expect(malformedRes.headers.get("Cache-Control")).toBe("no-store");
       expect(provider.requests.splice(0)).toHaveLength(5);
@@ -268,7 +282,7 @@ it(
         kid: "network-error-key",
         key: keys.privateKey,
       });
-      const networkRes = await me({ Authorization: `Bearer ${networkToken}` });
+      const networkRes = await me({ Authorization: `Bearer ${networkToken}` }, scopeKey);
       expect(networkRes.status).toBe(401);
       expect(networkRes.headers.get("Cache-Control")).toBe("no-store");
       expect(provider.requests.splice(0)).toHaveLength(5);
@@ -280,13 +294,14 @@ it(
 );
 
 it("bounds JWKS retries on upstream errors and fails closed", { timeout: 15_000 }, async () => {
+  const scopeKey = "sk_test_synthetic_jwks_503";
   provider.setStatus(503);
   try {
     const token = await sign({}, "cl_B7d4PD111AAA", {
       kid: "outage-key",
       key: keys.privateKey,
     });
-    const response = await me({ Authorization: `Bearer ${token}` });
+    const response = await me({ Authorization: `Bearer ${token}` }, scopeKey);
     expect(response.status).toBe(401);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     await expect(response.json()).resolves.toEqual({

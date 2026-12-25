@@ -288,18 +288,56 @@ it.each([production.email, staging.email])(
   },
 );
 
-it("validates built static asset security headers and rejects dev CSP rules", () => {
-  const valid = [
+it("validates built static asset security headers and rejects dev or incomplete CSP rules", () => {
+  const validClerk = [
     "/*",
-    "  Content-Security-Policy: default-src 'self'; script-src 'self' https://clerk.staging.sdr.staleco.com",
+    "  Content-Security-Policy: default-src 'self'; script-src 'self' https://clerk.staging.sdr.staleco.com https://challenges.cloudflare.com https://*.protect.clerk.com; connect-src 'self' https://clerk.staging.sdr.staleco.com https://*.protect.clerk.com:*",
     "  X-Content-Type-Options: nosniff",
     "  X-Frame-Options: DENY",
     "  Referrer-Policy: strict-origin-when-cross-origin",
   ].join("\n");
-  expect(() => checkAssetHeaders(valid)).not.toThrow();
+  const missingFapi = [
+    "/*",
+    "  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://*.protect.clerk.com; connect-src 'self' https://*.protect.clerk.com:*",
+    "  X-Content-Type-Options: nosniff",
+    "  X-Frame-Options: DENY",
+    "  Referrer-Policy: strict-origin-when-cross-origin",
+  ].join("\n");
+  const validMarketing = [
+    "/*",
+    "  Content-Security-Policy: default-src 'self'; script-src 'self'",
+    "  X-Content-Type-Options: nosniff",
+    "  X-Frame-Options: DENY",
+    "  Referrer-Policy: strict-origin-when-cross-origin",
+    "",
+    "/verify",
+    "  ! Referrer-Policy",
+    "  Referrer-Policy: no-referrer",
+    "",
+    "/verify/*",
+    "  ! Referrer-Policy",
+    "  Referrer-Policy: no-referrer",
+    "",
+    "/unsubscribe",
+    "  ! Referrer-Policy",
+    "  Referrer-Policy: no-referrer",
+    "",
+    "/unsubscribe/*",
+    "  ! Referrer-Policy",
+    "  Referrer-Policy: no-referrer",
+  ].join("\n");
+
+  expect(() => checkAssetHeaders(validClerk, "dashboard")).not.toThrow();
+  expect(() => checkAssetHeaders(validClerk, "admin")).not.toThrow();
+  expect(() => checkAssetHeaders(validClerk, "accounts")).not.toThrow();
+  expect(() => checkAssetHeaders(validMarketing, "marketing")).not.toThrow();
+  expect(() => checkAssetHeaders(missingFapi, "dashboard")).toThrow("Clerk FAPI origin");
+  expect(() => checkAssetHeaders(validClerk, "marketing")).toThrow("no-referrer rule");
   expect(() => checkAssetHeaders("/*\n  X-Frame-Options: DENY\n")).toThrow("required security");
-  expect(() => checkAssetHeaders(`${valid} 'unsafe-eval'`)).toThrow("disallowed development");
-  expect(() => checkAssetHeaders(`${valid} https://foo.clerk.accounts.dev`)).toThrow(
+  expect(() => checkAssetHeaders(`${validClerk} 'unsafe-eval'`, "dashboard")).toThrow(
+    "disallowed development",
+  );
+  expect(() => checkAssetHeaders(`${validClerk} https://foo.clerk.accounts.dev`, "admin")).toThrow(
     "disallowed development",
   );
 });

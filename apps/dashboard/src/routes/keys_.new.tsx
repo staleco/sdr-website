@@ -23,7 +23,8 @@ function CreateKeyRoute() {
       throw new Error("Invalid key configuration");
     }
     const created = await apiClient.createKey(draft, signal);
-    await Promise.all([
+    // Refresh inventory and usage in the background so the one-time secret renders immediately.
+    void Promise.all([
       queryClient.invalidateQueries({ queryKey: apiKeyKeys.all() }),
       queryClient.invalidateQueries({ queryKey: usageKeys.all() }),
     ]);

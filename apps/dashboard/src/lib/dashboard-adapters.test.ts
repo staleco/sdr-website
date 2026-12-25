@@ -110,18 +110,46 @@ describe("dashboard adapters", () => {
   });
 
   it("maps usage telemetry and overview snapshots without retaining revoked keys in active overview", () => {
-    const usageSnap = toUsageSnapshot(usage, nowMs);
+    const usageSnap = toUsageSnapshot(usage, { nowMs });
     expect(usageSnap.firstKey).toBe(false);
     expect(usageSnap.windows["30D"].maximum).toBe(100);
     expect(usageSnap.windows["30D"].rows[0]?.tone).toBe("mint");
 
-    const overviewSnap = toOverviewSnapshot(inventory, usage, "Personal workspace", nowMs);
+    const quietUsage: UsageTelemetryResponse = {
+      ...usage,
+      window: "24h",
+      quota: { used: 0, limit: 1000, resetsAt: "2026-12-25T00:00:00Z" },
+      totals: {
+        requests: 0,
+        cli: 0,
+        mcp: 0,
+        http: 0,
+        rateLimited: 0,
+        authErrors: 0,
+        successRate: null,
+        latencyMs: null,
+      },
+      series: [],
+      byKey: [],
+    };
+    expect(toUsageSnapshot(quietUsage, { nowMs }).firstKey).toBe(false);
+    expect(toUsageSnapshot(quietUsage, { firstKey: true, nowMs }).firstKey).toBe(true);
+
+    const overviewSnap = toOverviewSnapshot(inventory, usage, {
+      workspaceLabel: "Personal workspace",
+      selectedUsage: quietUsage,
+      displayRange: "24H",
+      nowMs,
+    });
     expect(overviewSnap.keys).toHaveLength(1);
     expect(overviewSnap.keys[0]?.id).toBe("k_active");
+    expect(overviewSnap.requests).toBe(100);
     expect(overviewSnap.surfaces).toEqual({ CLI: 55, MCP: 35, HTTP: 10 });
+    expect(overviewSnap.volume["24H"].points).toEqual([]);
+    expect(overviewSnap.volume["30D"].points).toHaveLength(1);
   });
 
-  it("maps account membership to Workspace access and limits", () => {
+  it("maps account membership to Workspace access and limits without fabricating expiryDays", () => {
     expect(toWorkspace(undefined)).toBeUndefined();
     expect(
       toWorkspace({
@@ -141,7 +169,6 @@ describe("dashboard adapters", () => {
       tier: "Pro",
       dailyQuota: 5000,
       maxKeys: 10,
-      expiryDays: 30,
     });
   });
 });

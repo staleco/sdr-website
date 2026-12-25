@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toOverviewSnapshot, toWorkspace } from "../lib/dashboard-adapters";
@@ -16,14 +16,27 @@ function OverviewRoute() {
   const [range, setRange] = useState<Range>("30D");
   const identity = useQuery(sessionQuery(session));
   const keys = useQuery(keysQuery(session.sessionId));
-  const usage = useQuery(usageQuery(session.sessionId, range));
+  const baselineUsage = useQuery(usageQuery(session.sessionId, "30D"));
+  const selectedUsage = useQuery({
+    ...usageQuery(session.sessionId, range),
+    enabled: range !== "30D",
+    placeholderData: keepPreviousData,
+  });
   const resolvedWorkspace = workspace ?? toWorkspace(identity.data?.account);
   const workspaceLabel =
     resolvedWorkspace?.status === "active"
       ? `Personal workspace · ${resolvedWorkspace.tier} tier`
       : "Personal workspace";
+  const volumeUsage =
+    range === "30D" ? baselineUsage.data : (selectedUsage.data ?? baselineUsage.data);
   const snapshot =
-    keys.data && usage.data ? toOverviewSnapshot(keys.data, usage.data, workspaceLabel) : null;
+    keys.data && baselineUsage.data
+      ? toOverviewSnapshot(keys.data, baselineUsage.data, {
+          workspaceLabel,
+          selectedUsage: volumeUsage,
+          displayRange: range,
+        })
+      : null;
 
   return <Overview snapshot={snapshot} range={range} onRangeChange={setRange} />;
 }

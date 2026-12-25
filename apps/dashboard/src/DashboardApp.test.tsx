@@ -439,6 +439,12 @@ it("renders live keys, mints with one-time reveal, revokes, and switches usage w
   expect(await within(usageMetrics).findByText("300")).toBeVisible();
   fireEvent.click(screen.getByRole("radio", { name: "24h" }));
   expect(await within(usageMetrics).findByText("50")).toBeVisible();
+
+  fireEvent.click(screen.getByRole("link", { name: "Overview" }));
+  const overviewMetrics = await screen.findByRole("region", { name: "Workspace metrics" });
+  expect(await within(overviewMetrics).findByText("300")).toBeVisible();
+  fireEvent.click(screen.getByRole("radio", { name: "24H" }));
+  expect(within(overviewMetrics).getByText("300")).toBeVisible();
 });
 
 it("gates non-active GET /api/me accounts before key queries and surfaces active limits in Settings", async () => {

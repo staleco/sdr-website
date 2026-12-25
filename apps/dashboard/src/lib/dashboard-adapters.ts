@@ -111,7 +111,6 @@ export function toWorkspace(account?: AccountMembership): Workspace | undefined 
     tier: account.tier,
     dailyQuota: account.limits.requestsPerDay,
     maxKeys: account.limits.maxActiveKeys,
-    expiryDays: 30,
   };
 }
 
@@ -212,9 +211,10 @@ function windowToRange(window: UsageTelemetryResponse["window"]): Range {
 
 export function toUsageSnapshot(
   telemetry: UsageTelemetryResponse,
-  nowMs = Date.now(),
+  options: { firstKey?: boolean; displayRange?: Range; nowMs?: number } = {},
 ): UsageSnapshot {
-  const activeRange = windowToRange(telemetry.window);
+  const nowMs = options.nowMs ?? Date.now();
+  const activeRange = options.displayRange ?? windowToRange(telemetry.window);
   const mapped = mapUsageWindow(telemetry, nowMs);
   const { totals, quota } = telemetry;
 
@@ -225,7 +225,7 @@ export function toUsageSnapshot(
       reset: formatUtcDate(quota.resetsAt),
       surfaces: { CLI: totals.cli, MCP: totals.mcp, HTTP: totals.http },
     },
-    firstKey: quota.used === 0 && telemetry.byKey.length === 0 && totals.requests === 0,
+    firstKey: options.firstKey ?? false,
     windows: {
       "24H": activeRange === "24H" ? mapped : emptyUsageWindow(),
       "7D": activeRange === "7D" ? mapped : emptyUsageWindow(),
@@ -236,43 +236,53 @@ export function toUsageSnapshot(
 
 export function toOverviewSnapshot(
   inventory: ApiKeyInventoryResponse,
-  usage: UsageTelemetryResponse,
-  workspaceLabel = "Personal workspace",
-  nowMs = Date.now(),
+  baselineUsage: UsageTelemetryResponse,
+  options: {
+    workspaceLabel?: string;
+    selectedUsage?: UsageTelemetryResponse;
+    displayRange?: Range;
+    nowMs?: number;
+  } = {},
 ): OverviewSnapshot {
+  const nowMs = options.nowMs ?? Date.now();
   const keySnapshot = toKeySnapshot(inventory, nowMs);
   const activeKeys = keySnapshot.rows.filter((row) => !row.ended);
-  const usageWindow = mapUsageWindow(usage, nowMs);
-  const activeRange = windowToRange(usage.window);
-  const volumeSeries = {
-    points: usageWindow.points,
-    compact: usageWindow.points.slice(-7),
-    maximum: usageWindow.maximum,
-  };
-  const totalRequests = usage.totals.requests;
+  const baselineWindow = mapUsageWindow(baselineUsage, nowMs);
+  const volumeSource = options.selectedUsage ?? baselineUsage;
+  const volumeWindow =
+    volumeSource === baselineUsage ? baselineWindow : mapUsageWindow(volumeSource, nowMs);
+  const selectedRange = options.displayRange ?? windowToRange(volumeSource.window);
+  const toVolume = (win: UsageWindow) => ({
+    points: win.points,
+    compact: win.points.slice(-7),
+    maximum: win.maximum,
+  });
+  const baselineSeries = toVolume(baselineWindow);
+  const selectedSeries = toVolume(volumeWindow);
+  const totalRequests = baselineUsage.totals.requests;
 
   return {
-    workspace: workspaceLabel,
+    workspace: options.workspaceLabel ?? "Personal workspace",
     keys: activeKeys,
     keyLimit: inventory.limits.maxActiveKeys,
     keyPolicy: KEY_POLICY,
     quota: {
-      used: usage.quota.used,
-      limit: usage.quota.limit,
-      reset: formatUtcDate(usage.quota.resetsAt),
+      used: baselineUsage.quota.used,
+      limit: baselineUsage.quota.limit,
+      reset: formatUtcDate(baselineUsage.quota.resetsAt),
     },
     surfaces: {
-      CLI: percentage(usage.totals.cli, totalRequests),
-      MCP: percentage(usage.totals.mcp, totalRequests),
-      HTTP: percentage(usage.totals.http, totalRequests),
+      CLI: percentage(baselineUsage.totals.cli, totalRequests),
+      MCP: percentage(baselineUsage.totals.mcp, totalRequests),
+      HTTP: percentage(baselineUsage.totals.http, totalRequests),
     },
     requests: totalRequests,
-    successRate: usage.totals.successRate,
-    latency: usage.totals.latencyMs,
+    successRate: baselineUsage.totals.successRate,
+    latency: baselineUsage.totals.latencyMs,
     volume: {
-      "24H": activeRange === "24H" ? volumeSeries : { points: [], compact: [], maximum: 100 },
-      "7D": activeRange === "7D" ? volumeSeries : { points: [], compact: [], maximum: 100 },
-      "30D": activeRange === "30D" ? volumeSeries : { points: [], compact: [], maximum: 100 },
+      "24H": selectedRange === "24H" ? selectedSeries : { points: [], compact: [], maximum: 100 },
+      "7D": selectedRange === "7D" ? selectedSeries : { points: [], compact: [], maximum: 100 },
+      "30D": selectedRange === "30D" ? selectedSeries : baselineSeries,
     },
     connect: QUICK_CONNECT,
   };

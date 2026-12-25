@@ -106,6 +106,7 @@ jobs:
             exit 1
           fi
           pnpm build --mode staging
+          node ../email/scripts/deployment.ts --check-static-headers
 
       - name: Build production Marketing
         if: inputs.application == 'marketing' && inputs.target == 'production'
@@ -115,7 +116,9 @@ jobs:
           VITE_WAITLIST_INTAKE: "false"
           VITE_TURNSTILE_SITE_KEY: ""
           VITE_WAITLIST_ANALYTICS: "false"
-        run: pnpm build
+        run: |
+          pnpm build
+          node ../email/scripts/deployment.ts --check-static-headers
 
       - name: Build Email
         if: inputs.application == 'email'
@@ -133,6 +136,7 @@ jobs:
         run: |
           node ../email/scripts/deployment.ts --check-auth
           pnpm build --mode staging
+          node ../email/scripts/deployment.ts --check-static-headers
 
       - name: Build staging Dashboard and verify the generated Worker
         if: inputs.application == 'dashboard' && inputs.target == 'staging'

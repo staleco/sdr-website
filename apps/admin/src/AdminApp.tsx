@@ -2,7 +2,7 @@ import { useAuth } from "@clerk/clerk-react";
 import { ApiError } from "@staleco/sdr-api-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
-import { type MutableRefObject, useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { AdminAccess } from "./AdminAccess";
 import type { AdminContext } from "./lib/session";
 import { routeTree } from "./routeTree.gen";
@@ -24,7 +24,7 @@ function SessionRouter({
 }: {
   userId: string | null;
   sessionKey: string;
-  active: MutableRefObject<{ key: string; client: QueryClient } | null>;
+  active: RefObject<{ key: string; client: QueryClient } | null>;
 }) {
   const [queryClient] = useState(
     () =>

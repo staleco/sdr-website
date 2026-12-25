@@ -147,7 +147,7 @@ describe("dashboard BFF SDR_API routes", () => {
           body: JSON.stringify({ name: "x".repeat(2048), scopes: ["cli:read"], expiration: "30d" }),
         })
       ).status,
-    ).toBe(400);
+    ).toBe(413);
     expect(
       (
         await app.request(`${origin}/api/keys`, {
