@@ -78,7 +78,11 @@ and flow separately. Always send an explicit pair for a product return. For exam
   skew, recent-factor requirements and authoritative status checks for reads, writes and
   Admin separately. Block affected operations when required freshness cannot be established.
   Agree on sign-out scope, device revocation and the distinction between leaving SDR and
-  closing a shared identity.
+  closing a shared identity. Proposed starting bounds before B2.4.2 enforcement: 60-second
+  token lifetime plus 5-second clock skew for Dashboard identity; authoritative session checks
+  and reverification for sensitive Dashboard actions and Admin operations; fail closed when
+  verification is unavailable; controlled overlap for planned key rotation and immediate
+  key removal on compromise.
 - [ ] **Migration owner:** inventory existing associations before any issuer change.
   Resolve duplicates with an approved mapping, assess password and MFA continuity, reapprove
   admin IDs and plan reauthentication. Never merge by email, import waitlist members as
@@ -110,13 +114,15 @@ how the Worker handles a Clerk result. It cannot establish token validity or liv
   before private operations. Admin still checks the current write origin separately.
   [Deployment checks](../../apps/email/scripts/environments.test.ts) require the issuer
   and each app's origin binding. They cannot attest to the values stored in Cloudflare.
-- [x] **B2.4 (offline) · 2026-12-24:** 17 [SDK compatibility tests](../../apps/dashboard/src/worker/clerk-compatibility.test.ts),
-  23 [Admin entrypoint tests](../../apps/admin/src/worker/index.test.ts), 17 [Dashboard app tests](../../apps/dashboard/src/DashboardApp.test.tsx)
+- [x] **B2.4 (offline) · 2026-12-24:** 19 [SDK compatibility tests](../../apps/dashboard/src/worker/clerk-compatibility.test.ts),
+  30 [verifier tests](../../packages/bff-auth/src/index.test.ts),
+  24 [Admin entrypoint tests](../../apps/admin/src/worker/index.test.ts), 17 [Dashboard app tests](../../apps/dashboard/src/DashboardApp.test.tsx)
   and 10 [Admin app tests](../../apps/admin/src/AdminApp.test.tsx) passed offline.
-  Tests cover JWKS rotation on new `kid`, rejection of retired or unknown keys,
-  bounded 5-attempt JWKS retries on `503`, bounded Dashboard client retries on `503` (zero Admin retries),
-  and `401`/`403` denial on expired, revoked or pending sessions and missing privilege.
-  Measuring actual revocation delay remains open in [controlled staging](#controlled-staging).
+  Tests cover overlapping-key JWKS rotation, 5-minute cache expiry, rejection of retired or unknown keys,
+  empty/malformed JWKS responses and network errors, bounded 5-attempt JWKS retries on `503`,
+  bounded Dashboard client retries on `503` (zero Admin retries), sanitized verifier rejections before
+  body reads or private calls, and `401`/`403` denial on expired, revoked or pending sessions and missing privilege.
+  Measuring actual revocation delay and implementing approved B2.4.2 runtime enforcement remain open.
 - [x] **Link contracts & gating · 2026-12-24:** [Dashboard URL tests](../../apps/dashboard/src/lib/accounts-url.test.ts),
   [Dashboard app tests](../../apps/dashboard/src/DashboardApp.test.tsx),
   [Admin URL tests](../../apps/admin/src/lib/accounts-url.test.ts),

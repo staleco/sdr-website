@@ -36,6 +36,13 @@ private waitlist service.
   Sign in again after `401`; repeating the same session cannot resolve `403`.
 - `GET /api/me` and `/api/admin/*` responses use `Cache-Control: no-store`, including
   authentication denials. Neither identity endpoint returns a session ID or raw claims.
+- `@clerk/backend` caches signing keys from Clerk's JWKS endpoint for five minutes and
+  refreshes on cache expiry or an unknown `kid`. Upstream JWKS failures use the SDK's
+  bounded 5-attempt retry without an explicit request timeout and fail closed with `401`.
+  Local JWT verification accepts Clerk's default token lifetime (~60s) plus a 5-second
+  clock-skew allowance, so it cannot immediately detect server-side revocation before
+  expiry; [authoritative freshness rules](../setup/shared-auth-readiness.md#session-and-account-decisions)
+  remain pending policy approval.
 
 ## `apps/dashboard` BFF (`/api/*`)
 

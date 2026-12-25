@@ -84,3 +84,22 @@ it.each<HeadersInit>([
   await expect(verifyClerkSession(request(headers), env, dashboard)).resolves.toBeNull();
   expect(authenticateRequest).not.toHaveBeenCalled();
 });
+
+it("returns null without throwing when Clerk verification or identity parsing fails", async () => {
+  authenticateRequest.mockRejectedValueOnce(new Error("private jwks outage"));
+  await expect(
+    verifyClerkSession(request({ Authorization: "Bearer test" }), env, dashboard),
+  ).resolves.toBeNull();
+
+  authenticateRequest.mockResolvedValueOnce({
+    status: "signed-in",
+    isAuthenticated: true,
+    tokenType: "session_token",
+    toAuth: () => {
+      throw new Error("private identity error");
+    },
+  });
+  await expect(
+    verifyClerkSession(request({ Authorization: "Bearer test" }), env, dashboard),
+  ).resolves.toBeNull();
+});

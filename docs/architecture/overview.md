@@ -63,8 +63,10 @@ limits. Deletion is disabled and never calls Clerk user deletion.
 
 Both [BFFs](bff-api.md#protected-browser-requests) require one configured issuer and
 their own origin as the authorized party. They check the user and session IDs against
-Clerk's verified claims before returning identity. Admin then checks the user allowlist
-before permitting any waitlist operation. HTTP `no-store` applies to identity responses;
+Clerk's verified claims before returning identity, cache JWKS for five minutes with
+bounded retries on unknown keys, and fail closed with `401` on verification outages.
+Admin then checks the user allowlist before permitting any waitlist operation. HTTP
+`no-store` applies to identity responses;
 the [Dashboard session cache](../systems/0006-dashboard-session-isolation.md) still scopes
 in-memory query results to the current browser session.
 

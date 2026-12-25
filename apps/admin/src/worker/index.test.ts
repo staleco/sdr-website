@@ -179,3 +179,10 @@ it("sanitizes failures while reading the authenticated identity", async () => {
   });
   await expectDenied(await worker.fetch(post(), env));
 });
+
+it("sanitizes Clerk request verification failures before reading the body", async () => {
+  authenticateRequest.mockRejectedValueOnce(new Error("private jwks failure"));
+  const request = post();
+  await expectDenied(await worker.fetch(request, env));
+  expect(request.bodyUsed).toBe(false);
+});

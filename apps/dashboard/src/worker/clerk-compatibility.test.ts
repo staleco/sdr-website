@@ -7,9 +7,11 @@ const provider = vi.hoisted(() => {
   const requests: string[] = [];
   const keys: (JsonWebKey & { kid: string })[] = [];
   let status = 200;
+  let respond: (() => Promise<Response>) | null = null;
   vi.stubGlobal("fetch", async (url: string) => {
     requests.push(url);
     if (url !== "https://api.clerk.com/v1/jwks") throw new Error("Unexpected SDK request");
+    if (respond) return respond();
     if (status !== 200) return new Response(null, { status });
     return Response.json({ keys });
   });
@@ -18,6 +20,9 @@ const provider = vi.hoisted(() => {
     keys,
     setStatus(next: number) {
       status = next;
+    },
+    setResponder(next: (() => Promise<Response>) | null) {
+      respond = next;
     },
   };
 });
@@ -67,15 +72,16 @@ async function sign(
   cat = "cl_B7d4PD111AAA",
   signing: { kid: string; key: CryptoKey } = { kid, key: keys.privateKey },
 ) {
+  const issuedAt = Math.floor(Date.now() / 1000);
   const header = { alg: "RS256", typ: "JWT", kid: signing.kid, cat };
   const claims = {
     iss: env.CLERK_ISSUER,
     azp: origin,
     sub: userId,
     sid: "sess_synthetic",
-    iat: now,
-    nbf: now - 5,
-    exp: now + 60,
+    iat: issuedAt,
+    nbf: issuedAt - 5,
+    exp: issuedAt + 60,
     ...overrides,
   };
   const input = [header, claims]
@@ -180,6 +186,98 @@ it("refreshes JWKS on key rotation and rejects retired or unknown key IDs", asyn
   expect(rejected.headers.get("Cache-Control")).toBe("no-store");
   expect(provider.requests).toHaveLength(1);
 });
+
+it("supports overlapping keys during rotation and rejects retired keys after cache expiry", async () => {
+  const initialJwk = await crypto.subtle.exportKey("jwk", keys.publicKey);
+  const nextKeys = await crypto.subtle.generateKey(
+    {
+      name: algorithm,
+      modulusLength: 3072,
+      publicExponent: new Uint8Array([1, 0, 1]),
+      hash: "SHA-256",
+    },
+    false,
+    ["sign", "verify"],
+  );
+  const nextJwk = await crypto.subtle.exportKey("jwk", nextKeys.publicKey);
+  try {
+    provider.keys.splice(
+      0,
+      provider.keys.length,
+      { ...initialJwk, kid, use: "sig" },
+      { ...nextJwk, kid: "overlap-key", use: "sig" },
+    );
+    vi.advanceTimersByTime(5 * 60 * 1000);
+    provider.requests.splice(0);
+
+    expect((await me({ Authorization: `Bearer ${await sign()}` })).status).toBe(200);
+    const overlapToken = await sign({}, "cl_B7d4PD111AAA", {
+      kid: "overlap-key",
+      key: nextKeys.privateKey,
+    });
+    expect((await me({ Authorization: `Bearer ${overlapToken}` })).status).toBe(200);
+    expect(provider.requests).toHaveLength(1);
+
+    provider.keys.splice(0, provider.keys.length, { ...nextJwk, kid: "overlap-key", use: "sig" });
+    vi.advanceTimersByTime(5 * 60 * 1000);
+    provider.requests.splice(0);
+
+    expect((await me({ Authorization: `Bearer ${await sign()}` })).status).toBe(401);
+    expect(provider.requests).toHaveLength(1);
+    const freshOverlap = await sign({}, "cl_B7d4PD111AAA", {
+      kid: "overlap-key",
+      key: nextKeys.privateKey,
+    });
+    expect((await me({ Authorization: `Bearer ${freshOverlap}` })).status).toBe(200);
+  } finally {
+    vi.setSystemTime(now * 1000);
+    provider.keys.splice(0, provider.keys.length, { ...initialJwk, kid, use: "sig" });
+  }
+});
+
+it(
+  "fails closed when JWKS returns an empty key set, malformed JSON, or network error",
+  { timeout: 15_000 },
+  async () => {
+    const initialKeys = [...provider.keys];
+    try {
+      provider.keys.splice(0);
+      const missingKeyToken = await sign({}, "cl_B7d4PD111AAA", {
+        kid: "empty-set-key",
+        key: keys.privateKey,
+      });
+      const emptyRes = await me({ Authorization: `Bearer ${missingKeyToken}` });
+      expect(emptyRes.status).toBe(401);
+      expect(emptyRes.headers.get("Cache-Control")).toBe("no-store");
+      expect(provider.requests.splice(0)).toHaveLength(1);
+
+      provider.setResponder(async () => new Response("not-json", { status: 200 }));
+      const malformedToken = await sign({}, "cl_B7d4PD111AAA", {
+        kid: "malformed-jwks-key",
+        key: keys.privateKey,
+      });
+      const malformedRes = await me({ Authorization: `Bearer ${malformedToken}` });
+      expect(malformedRes.status).toBe(401);
+      expect(malformedRes.headers.get("Cache-Control")).toBe("no-store");
+      expect(provider.requests.splice(0)).toHaveLength(5);
+
+      provider.setResponder(async () => {
+        throw new TypeError("network failure");
+      });
+      const networkToken = await sign({}, "cl_B7d4PD111AAA", {
+        kid: "network-error-key",
+        key: keys.privateKey,
+      });
+      const networkRes = await me({ Authorization: `Bearer ${networkToken}` });
+      expect(networkRes.status).toBe(401);
+      expect(networkRes.headers.get("Cache-Control")).toBe("no-store");
+      expect(provider.requests.splice(0)).toHaveLength(5);
+    } finally {
+      provider.setResponder(null);
+      provider.keys.splice(0, provider.keys.length, ...initialKeys);
+    }
+  },
+);
 
 it("bounds JWKS retries on upstream errors and fails closed", { timeout: 15_000 }, async () => {
   provider.setStatus(503);
