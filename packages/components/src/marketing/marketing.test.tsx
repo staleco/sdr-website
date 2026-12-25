@@ -117,4 +117,24 @@ describe("standalone marketing components", () => {
     expect(screen.queryByRole("img", { name: /studio illustration/i })).not.toBeInTheDocument();
     expect(container.querySelector("video")).toHaveAttribute("src", "/demo.mp4");
   });
+
+  it("wires optional external Docs handoff links in header and footer without breaking fallback", () => {
+    const onDocsClick = vi.fn();
+    render(
+      <>
+        <SiteHeader docsHref="https://docs.sdr.example" onDocsClick={onDocsClick} />
+        <SiteFooter hideSignup docsHref="https://docs.sdr.example" onDocsClick={onDocsClick} />
+      </>,
+    );
+    const docsLinks = screen.getAllByRole("link", { name: "DOCS ↗" });
+    expect(docsLinks.length).toBeGreaterThanOrEqual(2);
+    for (const link of docsLinks) {
+      expect(link).toHaveAttribute("href", "https://docs.sdr.example");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
+    const [firstLink] = docsLinks;
+    expect(firstLink).toBeDefined();
+    if (firstLink) fireEvent.click(firstLink);
+    expect(onDocsClick).toHaveBeenCalledTimes(1);
+  });
 });

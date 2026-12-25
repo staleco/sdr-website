@@ -305,4 +305,20 @@ describe("waitlist analytics", () => {
     expect(receive.mock.calls[1]?.[1]?.signal?.aborted).toBe(true);
     expect(receive).toHaveBeenCalledTimes(2);
   });
+
+  it("emits marketing_docs_clicked only when an external VITE_DOCS_URL is configured", async () => {
+    vi.stubEnv("VITE_DOCS_URL", "https://docs.sdr.example");
+    createAnalyticsPreferences().grant();
+    await visit("/");
+    await waitFor(() => expect(events().map((e) => e.event)).toEqual(["marketing_page_viewed"]));
+    const [docsLink] = screen.getAllByRole("link", { name: "DOCS ↗" });
+    expect(docsLink).toHaveAttribute("href", "https://docs.sdr.example");
+    if (docsLink) fireEvent.click(docsLink);
+    await waitFor(() =>
+      expect(events().map((e) => e.event)).toEqual([
+        "marketing_page_viewed",
+        "marketing_docs_clicked",
+      ]),
+    );
+  });
 });

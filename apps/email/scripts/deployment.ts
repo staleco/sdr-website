@@ -1,6 +1,17 @@
-import { appendFileSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { appendFileSync, readFileSync, readdirSync } from "node:fs";
+import { extname, relative, resolve } from "node:path";
 import { unstable_readConfig } from "wrangler";
+
+const DISALLOWED_CLIENT_MARKERS = [
+  "CLERK_SECRET_KEY",
+  "ADMIN_USER_IDS",
+  "ANALYTICS_ID_SECRET",
+  "TURNSTILE_SECRET_KEY",
+  "sdr-api.internal",
+  "clerk.accounts.dev",
+] as const;
+
+const SCANNED_ASSET_EXTENSIONS = new Set([".js", ".mjs", ".html", ".css"]);
 
 type AuthApp = "accounts" | "dashboard" | "admin";
 type WorkerConfig = ReturnType<typeof readWorker>;
@@ -161,8 +172,54 @@ export function checkAssetHeaders(contents: string, app?: "marketing" | AuthApp)
   }
 }
 
+function listAssetFiles(rootDir: string, currentDir = rootDir): string[] {
+  const files: string[] = [];
+  for (const entry of readdirSync(currentDir, { withFileTypes: true })) {
+    const fullPath = resolve(currentDir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...listAssetFiles(rootDir, fullPath));
+    } else if (entry.isFile() && SCANNED_ASSET_EXTENSIONS.has(extname(entry.name))) {
+      files.push(fullPath);
+    }
+  }
+  return files;
+}
+
+export function checkBundleHygiene(distDir: string, app: "marketing" | AuthApp) {
+  const headersPath = resolve(distDir, "_headers");
+  checkAssetHeaders(readFileSync(headersPath, "utf8"), app);
+  const files = listAssetFiles(distDir);
+  const hasHtml = files.some((file) => extname(file) === ".html");
+  const hasJs = files.some((file) => extname(file) === ".js" || extname(file) === ".mjs");
+  if (!hasHtml || !hasJs) {
+    throw new Error(`Built ${app} client directory is missing expected HTML or JS assets`);
+  }
+  for (const file of files) {
+    const contents = readFileSync(file, "utf8");
+    for (const marker of DISALLOWED_CLIENT_MARKERS) {
+      if (contents.includes(marker)) {
+        throw new Error(
+          `Built ${app} client asset ${relative(distDir, file)} contains disallowed marker ${marker}`,
+        );
+      }
+    }
+  }
+}
+
 function main() {
   const { APPLICATION, DEPLOY_TARGET, GITHUB_OUTPUT } = process.env;
+  if (process.argv[2] === "--check-hardening") {
+    const bundles: readonly ["marketing" | AuthApp, string][] = [
+      ["marketing", "../../marketing/dist"],
+      ["accounts", "../../accounts/dist"],
+      ["dashboard", "../../dashboard/dist/client"],
+      ["admin", "../../admin/dist/client"],
+    ];
+    for (const [app, relativeDir] of bundles) {
+      checkBundleHygiene(resolve(import.meta.dirname, relativeDir), app);
+    }
+    return;
+  }
   if (process.argv[2] === "--check-auth") {
     if (DEPLOY_TARGET !== "staging") throw new Error("Expected staging auth build");
     return checkAuthBuild(APPLICATION, process.env);

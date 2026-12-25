@@ -1,5 +1,14 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, it } from "vitest";
-import { checkAssetHeaders, checkAuthBuild, deploymentWorker, readWorker } from "./deployment";
+import {
+  checkAssetHeaders,
+  checkAuthBuild,
+  checkBundleHygiene,
+  deploymentWorker,
+  readWorker,
+} from "./deployment";
 
 function targets(env?: "staging") {
   return {
@@ -340,4 +349,37 @@ it("validates built static asset security headers and rejects dev or incomplete 
   expect(() => checkAssetHeaders(`${validClerk} https://foo.clerk.accounts.dev`, "admin")).toThrow(
     "disallowed development",
   );
+});
+
+it("audits built client bundles for headers, asset completeness, and secret/internal leaks", () => {
+  const validClerk = [
+    "/*",
+    "  Content-Security-Policy: default-src 'self'; script-src 'self' https://clerk.staging.example https://challenges.cloudflare.com https://*.protect.clerk.com; connect-src 'self' https://clerk.staging.example https://*.protect.clerk.com:*",
+    "  X-Content-Type-Options: nosniff",
+    "  X-Frame-Options: DENY",
+    "  Referrer-Policy: strict-origin-when-cross-origin",
+  ].join("\n");
+
+  const dir = mkdtempSync(join(tmpdir(), "sdr-bundle-audit-"));
+  try {
+    mkdirSync(join(dir, "assets"));
+    writeFileSync(join(dir, "_headers"), validClerk);
+    writeFileSync(join(dir, "index.html"), "<!doctype html><div id='root'></div>");
+    writeFileSync(join(dir, "assets", "app.js"), "console.log('clean');");
+    expect(() => checkBundleHygiene(dir, "dashboard")).not.toThrow();
+
+    writeFileSync(join(dir, "assets", "app.js"), "const k = 'CLERK_SECRET_KEY';");
+    expect(() => checkBundleHygiene(dir, "dashboard")).toThrow("CLERK_SECRET_KEY");
+
+    writeFileSync(join(dir, "assets", "app.js"), "const u = 'https://sdr-api.internal/internal';");
+    expect(() => checkBundleHygiene(dir, "admin")).toThrow("sdr-api.internal");
+
+    writeFileSync(join(dir, "assets", "app.js"), "const c = 'https://x.clerk.accounts.dev';");
+    expect(() => checkBundleHygiene(dir, "accounts")).toThrow("clerk.accounts.dev");
+
+    rmSync(join(dir, "assets", "app.js"));
+    expect(() => checkBundleHygiene(dir, "dashboard")).toThrow("missing expected HTML or JS");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

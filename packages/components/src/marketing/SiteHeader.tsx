@@ -8,6 +8,8 @@ import styles from "./SiteHeader.module.css";
 
 export interface SiteHeaderProps extends NavigationProps {
   readonly signInHref?: string;
+  readonly docsHref?: string;
+  readonly onDocsClick?: () => void;
 }
 
 const sections = [
@@ -43,17 +45,35 @@ function useMobileDrawer() {
 function DrawerLinks({
   Link = MarketingLink,
   signInHref,
+  docsHref,
+  onDocsClick,
   closeMenu,
 }: SiteHeaderProps & { closeMenu: () => void }) {
   return (
     <nav className={styles.drawerLinks} aria-label="Mobile">
       <p className={styles.drawerKicker}>NAVIGATION &nbsp;·&nbsp; ( S — D — R )</p>
-      {sections.map(({ label, ...target }, index) => (
-        <Link key={label} {...target} className={styles.drawerRow} onClick={closeMenu}>
-          {label}
-          <span className={styles.drawerIndex}>0{index + 1}</span>
-        </Link>
-      ))}
+      {sections.map(({ label, ...target }, index) =>
+        target.to === "/capabilities" && docsHref ? (
+          <a
+            key={label}
+            href={docsHref}
+            rel="noopener noreferrer"
+            className={styles.drawerRow}
+            onClick={() => {
+              onDocsClick?.();
+              closeMenu();
+            }}
+          >
+            {label}
+            <span className={styles.drawerIndex}>0{index + 1}</span>
+          </a>
+        ) : (
+          <Link key={label} {...target} className={styles.drawerRow} onClick={closeMenu}>
+            {label}
+            <span className={styles.drawerIndex}>0{index + 1}</span>
+          </Link>
+        ),
+      )}
       {signInHref && (
         <NumberedRow index={5} href={signInHref} onClick={closeMenu} className={styles.drawerRow}>
           SIGN IN
@@ -69,6 +89,8 @@ function DrawerLinks({
 function MobileNavigation({
   Link = MarketingLink,
   signInHref,
+  docsHref,
+  onDocsClick,
   toggleTheme,
   themeLabel,
 }: SiteHeaderProps & { toggleTheme: () => void; themeLabel: string }) {
@@ -114,7 +136,13 @@ function MobileNavigation({
         onCancel={closeMenu}
       >
         {mobileBar(true)}
-        <DrawerLinks Link={Link} signInHref={signInHref} closeMenu={closeMenu} />
+        <DrawerLinks
+          Link={Link}
+          signInHref={signInHref}
+          docsHref={docsHref}
+          onDocsClick={onDocsClick}
+          closeMenu={closeMenu}
+        />
 
         <div className={styles.drawerFooter}>
           <button
@@ -143,18 +171,35 @@ function MobileNavigation({
   );
 }
 
-export function SiteHeader({ signInHref, Link = MarketingLink }: SiteHeaderProps) {
+export function SiteHeader({
+  signInHref,
+  docsHref,
+  onDocsClick,
+  Link = MarketingLink,
+}: SiteHeaderProps) {
   const { theme, toggleTheme } = useTheme();
   const isCompactNav = useMediaQuery("(max-width: 1023px)");
   const nextThemeFull = theme === "light" ? "OBSIDIAN DARK" : "PAPER LIGHT";
   return (
     <header className={styles.header} data-native={Link === MarketingLink}>
       <nav className={styles.desktopNav} aria-label="Primary">
-        {sections.map(({ label, ...target }) => (
-          <Link key={label} {...target} className={styles.cell}>
-            {isCompactNav && label === "DEVELOPERS" ? "DEVS" : label}
-          </Link>
-        ))}
+        {sections.map(({ label, ...target }) =>
+          target.to === "/capabilities" && docsHref ? (
+            <a
+              key={label}
+              href={docsHref}
+              rel="noopener noreferrer"
+              className={styles.cell}
+              onClick={onDocsClick}
+            >
+              {label}
+            </a>
+          ) : (
+            <Link key={label} {...target} className={styles.cell}>
+              {isCompactNav && label === "DEVELOPERS" ? "DEVS" : label}
+            </Link>
+          ),
+        )}
         {signInHref && (
           <a href={signInHref} className={styles.cell}>
             SIGN IN
@@ -176,6 +221,8 @@ export function SiteHeader({ signInHref, Link = MarketingLink }: SiteHeaderProps
       <MobileNavigation
         Link={Link}
         signInHref={signInHref}
+        docsHref={docsHref}
+        onDocsClick={onDocsClick}
         toggleTheme={toggleTheme}
         themeLabel={nextThemeFull}
       />

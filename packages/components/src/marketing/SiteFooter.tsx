@@ -6,6 +6,8 @@ import { SiteFooterMarquee } from "./SiteFooterMarquee";
 
 export interface SiteFooterProps extends NavigationProps {
   readonly signInHref?: string;
+  readonly docsHref?: string;
+  readonly onDocsClick?: () => void;
   readonly email: string;
   readonly status:
     | "idle"
@@ -21,7 +23,12 @@ export interface SiteFooterProps extends NavigationProps {
   readonly onSubmit: () => void;
 }
 
-type CompactFooterProps = Pick<SiteFooterProps, "signInHref" | "Link"> & { hideSignup: true };
+type CompactFooterProps = Pick<
+  SiteFooterProps,
+  "signInHref" | "docsHref" | "onDocsClick" | "Link"
+> & {
+  hideSignup: true;
+};
 
 const feedback = {
   idle: "JOIN THE WAITLIST TO BE NOTIFIED WHEN SDR IS AVAILABLE.",
@@ -40,7 +47,7 @@ function WaitlistForm({
   verification,
   onEmailChange,
   onSubmit,
-}: Omit<SiteFooterProps, "signInHref" | "Link">) {
+}: Omit<SiteFooterProps, "signInHref" | "docsHref" | "onDocsClick" | "Link">) {
   const pending = status === "submitting" || status === "verifying";
   const submitted = status === "submitted";
   const locked = pending || submitted;
@@ -96,19 +103,29 @@ function WaitlistForm({
 
 export function SiteFooter({
   signInHref,
+  docsHref,
+  onDocsClick,
   Link = MarketingLink,
   ...waitlist
 }: SiteFooterProps | CompactFooterProps) {
   const hidden = "hideSignup" in waitlist;
+  const renderDocsLink = (className?: string) =>
+    docsHref ? (
+      <a href={docsHref} rel="noopener noreferrer" className={className} onClick={onDocsClick}>
+        DOCS ↗
+      </a>
+    ) : (
+      <Link to="/capabilities" className={className}>
+        DOCS ↗
+      </Link>
+    );
   return (
     <footer id={hidden ? undefined : "waitlist"} className={styles.footer} data-compact={hidden}>
       <div className={styles.microBar}>
         <span>STALE CO.</span>
         <div className={styles.microRight}>
           <span>EARLY ACCESS &nbsp;—&nbsp; WAITLIST</span>
-          <Link to="/capabilities" className={styles.microLink}>
-            DOCS ↗
-          </Link>
+          {renderDocsLink(styles.microLink)}
         </div>
       </div>
 
@@ -139,9 +156,7 @@ export function SiteFooter({
               </Link>
             </div>
             <div className={styles.navGroup}>
-              <Link to="/capabilities" className={styles.navLink}>
-                DOCS ↗
-              </Link>
+              {renderDocsLink(styles.navLink)}
               <Link to="/privacy" className={styles.navLink}>
                 PRIVACY
               </Link>

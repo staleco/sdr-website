@@ -124,9 +124,14 @@ intact. SDR-specific Clerk DNS activation and authentication Worker provisioning
   launch documents, finalizing backend activity metrics, and verifying live PostHog
   activation remain open.
 
-## Phase 5 — Production Hardening (Planned)
+## Phase 5 — Production Hardening (In Progress)
 
-- Security headers and CSP generation (`_headers` via Vite builds for static apps; API security headers on Dashboard, Admin, and Email Workers) are implemented and tested offline; live deployed header checks, end-to-end tests for critical auth/key flows, custom domains, edge HSTS review, and production Cloudflare Workers deployment checklists remain open.
+- Security headers, CSP generation (`_headers` via Vite builds for static apps; API security
+  headers on Dashboard, Admin, and Email Workers), and offline CI bundle-hygiene auditing
+  (`apps/email/scripts/deployment.ts --check-hardening` in `.github/workflows/build.yml`) are
+  implemented and tested offline. Playwright browser end-to-end tests are explicitly deferred;
+  live deployed header checks, custom domains, edge HSTS review, and production Cloudflare
+  Workers deployment checklists remain open.
 - Verify the [data platform activation checks](architecture/data-platform.md#activation-and-future-expansion)
   before enabling production analytics, including during the waitlist. Review dashboard rollout
   separately. Defer warehouse adoption until reporting needs justify it.

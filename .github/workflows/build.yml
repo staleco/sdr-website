@@ -34,4 +34,10 @@ jobs:
           cache: true
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      - name: Build all workspaces
+        env:
+          # Synthetic publishable key (decodes to clerk.staging.example$) for PR header verification.
+          VITE_CLERK_PUBLISHABLE_KEY: pk_test_Y2xlcmsuc3RhZ2luZy5leGFtcGxlJA==
+        run: pnpm build
+      - name: Audit built security headers and client bundle hygiene
+        run: node apps/email/scripts/deployment.ts --check-hardening

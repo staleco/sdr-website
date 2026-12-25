@@ -6,6 +6,7 @@ import { MarketingLink } from "../components/MarketingLink";
 import { type Challenge, WaitlistTurnstile } from "../components/WaitlistTurnstile";
 import { buildAccountsHref } from "../lib/accounts-url";
 import { registrationFailure } from "../lib/analytics/events";
+import { buildDocsHref } from "../lib/docs-url";
 import { waitlistSiteKey } from "../lib/turnstile";
 import { requestVerification } from "../lib/waitlist";
 import styles from "./__root.module.css";
@@ -59,12 +60,19 @@ function useWaitlist() {
   return { email, status, setEmail, setStatus, submit, challenge };
 }
 
-function WaitlistFooter({ signInHref }: Pick<SiteFooterProps, "signInHref">) {
+function WaitlistFooter({
+  signInHref,
+  docsHref,
+}: Pick<SiteFooterProps, "signInHref" | "docsHref">) {
   const { email, status, setEmail, setStatus, submit, challenge } = useWaitlist();
+  const track = useMarketingInteraction();
+  const onDocsClick = docsHref ? () => track?.({ name: "marketing_docs_clicked" }) : undefined;
   return (
     <SiteFooter
       Link={MarketingLink}
       signInHref={signInHref}
+      docsHref={docsHref}
+      onDocsClick={onDocsClick}
       email={email}
       status={status}
       verification={challenge && <WaitlistTurnstile challenge={challenge} />}
@@ -73,6 +81,22 @@ function WaitlistFooter({ signInHref }: Pick<SiteFooterProps, "signInHref">) {
         setStatus("idle");
       }}
       onSubmit={submit}
+    />
+  );
+}
+
+function MarketingHeader({
+  signInHref,
+  docsHref,
+}: Pick<SiteFooterProps, "signInHref" | "docsHref">) {
+  const track = useMarketingInteraction();
+  const onDocsClick = docsHref ? () => track?.({ name: "marketing_docs_clicked" }) : undefined;
+  return (
+    <SiteHeader
+      Link={MarketingLink}
+      signInHref={signInHref}
+      docsHref={docsHref}
+      onDocsClick={onDocsClick}
     />
   );
 }
@@ -97,6 +121,7 @@ export function RootLayout() {
   const main = useRef<HTMLElement>(null);
   const privateLink = path === "/unsubscribe" || path === "/verify";
   const signInHref = buildAccountsHref("/sign-in");
+  const docsHref = buildDocsHref();
   const page = (
     <div className={styles.layout}>
       {/* biome-ignore lint/a11y/useValidAnchor: Navigate to the main landmark without changing the fragment used by private email links. */}
@@ -111,14 +136,14 @@ export function RootLayout() {
       >
         Skip to content
       </a>
-      <SiteHeader Link={MarketingLink} signInHref={signInHref} />
+      <MarketingHeader signInHref={signInHref} docsHref={docsHref} />
       <main ref={main} id="content" tabIndex={-1} className={styles.main}>
         <Outlet />
       </main>
       {privateLink ? (
-        <SiteFooter Link={MarketingLink} signInHref={signInHref} hideSignup />
+        <SiteFooter Link={MarketingLink} signInHref={signInHref} docsHref={docsHref} hideSignup />
       ) : (
-        <WaitlistFooter signInHref={signInHref} />
+        <WaitlistFooter signInHref={signInHref} docsHref={docsHref} />
       )}
     </div>
   );

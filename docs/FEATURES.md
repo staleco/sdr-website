@@ -38,7 +38,7 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [x] Offline checks for [resend and abuse controls](setup/waitlist-readiness.md#resend-limits-and-abuse-prevention-a23) and [retention and delivery recovery](setup/waitlist-readiness.md#exercise-failure-and-recovery)
 - [ ] Complete [staging acceptance](setup/waitlist-readiness.md#controlled-staging-test), including the [deferred lifecycle retest](setup/waitlist-readiness.md#follow-one-address-through-the-lifecycle) with browser, D1, queue and inbox evidence
 - [ ] **Public intake blocked:** meet the [production launch criteria](setup/waitlist-readiness.md#production-activation) and verify the authorized production lifecycle
-- [ ] Public capabilities & documentation handoff links (`Docs ↗`, `Sign In` via `VITE_ACCOUNTS_URL`)
+- [x] Public capabilities & optional external documentation handoff (`Docs ↗` via `VITE_DOCS_URL` with `/capabilities` fallback and consented `marketing_docs_clicked`, plus `Sign In` via `VITE_ACCOUNTS_URL`)
 
 ## `v0.2` — Auth, Dashboard Gating & Admin (`apps/accounts`, `apps/dashboard`, `apps/admin`)
 
@@ -80,8 +80,8 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 
 ## `v1.0` — Production Hardening
 
-- [ ] End-to-end tests covering auth guards, waitlist gating, key creation/reveal/revocation, and usage views
-- [x] Security headers & CSP generation implemented offline (`_headers` via Vite builds for static apps, API security headers on Dashboard, Admin, and Email Workers); live browser/deployed header verification and BFF fail-closed live checks remain open before `v1.0`
+- [ ] End-to-end browser tests (Playwright, deferred) covering auth guards, waitlist gating, key creation/reveal/revocation, and usage views
+- [x] Security headers, CSP generation, and offline CI bundle-hygiene audit (`_headers` via Vite builds for static apps, API security headers on Dashboard, Admin, and Email Workers, and `deployment.ts --check-hardening` in PR builds); live browser/deployed header verification and BFF fail-closed live checks remain open before `v1.0`
 - [ ] Security header audit, CSP review, and BFF fail-closed verification (live staging & production)
 - [ ] Production Marketing, Dashboard and Admin domains, the agreed authentication host, Clerk production keys, Cloudflare Access on `admin.*`, and `SDR_API` Service Binding verification per [Deployment Guide](setup/deployment.md)
 

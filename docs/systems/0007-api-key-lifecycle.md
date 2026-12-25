@@ -1,7 +1,7 @@
 # SDR-0007: Manage key inventory and one-time reveals in the Dashboard
 
 - **Status:** Implemented
-- **Last reviewed:** 2026-12-23
+- **Last reviewed:** 2026-12-24
 - **Decision:** [ADR-0006: Dashboard scope and modules (proposed)](../decisions/0006-accounts-dashboard-scope-and-modules.md)
 
 ## Problem and workload
@@ -76,7 +76,11 @@ row references for summaries. An active-key cap alone cannot bound retained hist
 - **Correctness:** [Inventory tests](../../apps/dashboard/src/keys/KeyInventory.test.tsx)
   exercise counts, filtering and revocation. [Creation tests](../../apps/dashboard/src/keys/CreateKey.test.tsx)
   check explicit copying, cleanup, late responses, Back navigation and no automatic replay.
-  [Route tests](../../apps/dashboard/src/DashboardApp.test.tsx) check the unavailable path.
+  [BFF SDR API tests](../../apps/dashboard/src/worker/sdr-api.test.ts) and
+  [api-client dashboard tests](../../packages/api-client/src/dashboard.test.ts) verify
+  same-origin key listing, minting, one-time secret envelopes, revocation, `503` unbound
+  fallbacks, and schema rejection. [Route tests](../../apps/dashboard/src/DashboardApp.test.tsx)
+  check session-scoped queries and unavailable states.
 - **Performance:** The comparison is derived. Replay filter edits against growing
   synthetic histories and scope counts in one browser. Compare time to paint and
   retained heap for array scans and indexed rows, including index rebuilds.

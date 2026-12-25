@@ -38,9 +38,11 @@ status, and the evidence behind it. To contribute, follow the
   [mail dispatch](systems/0003-transactional-email-dispatch.md), [analytics consent](systems/0009-analytics-consent.md)
 - **Access and administration:** [BFF requests](systems/0001-api-client-and-bff-flow.md),
   [waitlist administration](systems/0004-waitlist-administration.md),
+  [account status controls](systems/0013-admin-account-status-controls.md),
   [sign-in returns](systems/0005-authentication-and-redirects.md), [session isolation](systems/0006-dashboard-session-isolation.md)
 - **Dashboard and Accounts:** [key lifecycle UI](systems/0007-api-key-lifecycle.md),
   [usage summaries](systems/0008-usage-aggregation.md), [account management](systems/0010-account-management.md),
+  [membership gating and analytics](systems/0012-dashboard-membership-and-analytics.md),
   [theme synchronization](systems/0011-theme-synchronization.md)
 
 ## Decisions (`docs/decisions/`)

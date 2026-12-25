@@ -62,8 +62,9 @@ For a replacement design, use a new number. Once implemented, mark the previous 
 
 **Implemented** describes the code, not production readiness. The
 [waitlist readiness checklist](../setup/waitlist-readiness.md) tracks live acceptance
-and launch gates. SDR-0007 and SDR-0008 cover Dashboard behavior with injected inputs;
-the [key and usage APIs](../architecture/bff-api.md) are planned.
+and launch gates. SDR-0007, SDR-0008, SDR-0012, and SDR-0013 implement offline client
+and BFF flows over the proposed [SDR_API contracts](../architecture/bff-api.md); live
+backend confirmation and bindings remain [planned](../roadmap.md).
 
 | ID | Operation | Status |
 | --- | --- | --- |
@@ -78,3 +79,5 @@ the [key and usage APIs](../architecture/bff-api.md) are planned.
 | 0009 | [Apply consent to Marketing analytics](0009-analytics-consent.md) | Implemented |
 | 0010 | [Manage identity and revoke other sessions](0010-account-management.md) | Implemented |
 | 0011 | [Synchronize theme preferences](0011-theme-synchronization.md) | Implemented |
+| 0012 | [Gate Dashboard access by membership and relay opted-in analytics](0012-dashboard-membership-and-analytics.md) | Implemented |
+| 0013 | [Search SDR accounts and update status in Admin](0013-admin-account-status-controls.md) | Implemented |

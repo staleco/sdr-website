@@ -1,7 +1,7 @@
 # SDR-0008: Summarize a Dashboard usage window
 
 - **Status:** Implemented
-- **Last reviewed:** 2026-12-23
+- **Last reviewed:** 2026-12-24
 - **Decision:** [ADR-0006: Dashboard scope and modules (proposed)](../decisions/0006-accounts-dashboard-scope-and-modules.md)
 
 ## Problem and workload
@@ -68,8 +68,11 @@ the individual bars.
 
 - **Correctness:** [Usage tests](../../apps/dashboard/src/usage/Usage.test.tsx) check
   range changes, filtered peaks, stable quota, masked history and quiet windows.
-  [Dashboard tests](../../apps/dashboard/src/DashboardApp.test.tsx) cover the protected
-  route without telemetry calls.
+  [BFF SDR API tests](../../apps/dashboard/src/worker/sdr-api.test.ts) and
+  [api-client dashboard tests](../../packages/api-client/src/dashboard.test.ts) verify
+  window query validation (`24h`/`7d`/`30d`), `503` unbound fallbacks, and response
+  schema checks. [Dashboard tests](../../apps/dashboard/src/DashboardApp.test.tsx) cover
+  session-scoped route wiring and unavailable states.
 - **Performance:** The operation counts are derived. Alternate ranges on fixed
   snapshots, then increase bucket and key counts independently. Compare summary CPU
   time and complete render time with and without caching.
