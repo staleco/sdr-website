@@ -1,12 +1,17 @@
 import { CodePanel, useMediaQuery } from "@staleco/sdr-components";
 import { PageHeader } from "../components/PageHeader";
+import type { Range } from "../usage/model";
 import { Inventory } from "./Inventory";
 import { Metrics } from "./Metrics";
 import styles from "./Overview.module.css";
 import { Quota, Volume } from "./Usage";
 import type { OverviewProps } from "./snapshot";
 
-export function Overview({ snapshot }: OverviewProps) {
+export function Overview({
+  snapshot,
+  range,
+  onRangeChange,
+}: OverviewProps & { range?: Range; onRangeChange?: (range: Range) => void }) {
   return (
     <>
       <PageHeader
@@ -17,7 +22,7 @@ export function Overview({ snapshot }: OverviewProps) {
       <div className={styles.panels} data-empty={snapshot?.keys.length === 0}>
         <Inventory snapshot={snapshot} />
         <Quota snapshot={snapshot} />
-        <Volume snapshot={snapshot} />
+        <Volume snapshot={snapshot} range={range} onRangeChange={onRangeChange} />
         <QuickConnect snapshot={snapshot} />
       </div>
     </>

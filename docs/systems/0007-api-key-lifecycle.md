@@ -14,11 +14,15 @@ UI example, not a production limit. Peak inventory and history sizes are unknown
 
 ## Constraints and assumptions
 
-This record covers the components with injected data and actions. The protected
+This record covers the key management components and route wiring. The protected
 [`/keys`](../../apps/dashboard/src/routes/keys.tsx) and
-[`/keys/new`](../../apps/dashboard/src/routes/keys_.new.tsx) routes pass `null` today.
-They show unavailable states. Live inventory, minting, revocation and enforcement of
-ownership, scopes, expiration and capacity require the [planned BFF endpoints](../architecture/bff-api.md).
+[`/keys/new`](../../apps/dashboard/src/routes/keys_.new.tsx) routes query `GET /api/keys`
+via [TanStack Query](../../apps/dashboard/src/lib/dashboard-queries.ts) scoped to the
+active Clerk `sessionId`, mapping responses with [`toKeySnapshot`](../../apps/dashboard/src/lib/dashboard-adapters.ts)
+and wiring `POST /api/keys` and `DELETE /api/keys/:id` mutations with query invalidation.
+When `SDR_API` is unbound (`503`), routes fall back to `null` snapshots (unavailable states).
+Live enforcement of ownership, scopes, expiration and capacity requires confirming the
+[upstream `SDR_API` contract](../architecture/bff-api.md#api-keys-and-usage-telemetry-sdr_api-required).
 
 ## Design and execution flow
 

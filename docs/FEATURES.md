@@ -65,13 +65,13 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 
 ## `v0.3` — SDR API Keys & Usage Telemetry (`apps/dashboard`, Proposed in [ADR-0006](decisions/0006-accounts-dashboard-scope-and-modules.md))
 
-- [ ] **Access & Quota Strip:** tier badge, daily request quota headroom (`used`, `limit`, `resetsAt`), active key count
-- [ ] **API Key Inventory (`GET /api/keys`):** BFF route and `api-client` validation implemented offline (`503` while `SDR_API` is unbound); wire Dashboard `/keys` query and confirm upstream `SDR` contract
-- [ ] **Mint Scoped Key (`POST /api/keys`):**
-  - BFF route and `api-client` validation implemented offline (`cli:read`, `api:read`, `mcp:connect`; `30d`, `90d`, `180d`, `366d`, `never`; `no-store` one-time secret response); wire `/keys/new` mutation and confirm upstream `SDR` contract
-  - One-time in-memory secret reveal via TanStack Query mutation state only (never persisted to query cache, `localStorage`, `sessionStorage`, cookies, or logs)
-- [ ] **Revoke Key (`DELETE /api/keys/:id`):** BFF route and `api-client` validation implemented offline; wire `/keys` mutation with `apiKeyKeys` / `usageKeys` query invalidation and confirm upstream `SDR` contract
-- [ ] **Usage Telemetry (`GET /api/usage?window=24h|7d|30d`):** BFF route and `api-client` validation implemented offline (`24h`/`7d`/`30d` series, surface breakdown, quota, per-key totals); wire `/usage` query and confirm upstream `SDR` contract
+- [ ] **Access & Quota Strip:** Overview and Usage surfaces wired via `GET /api/usage` (`503` fallback while `SDR_API` is unbound); confirm upstream `SDR` contract
+- [x] **API Key Inventory (`GET /api/keys`):** BFF route, `api-client` validation, and `/keys` session-scoped TanStack Query wiring implemented offline (`503` fallback while `SDR_API` is unbound); confirm upstream `SDR` contract
+- [x] **Mint Scoped Key (`POST /api/keys`):**
+  - BFF route, `api-client` validation, and `/keys/new` mutation implemented offline (`cli:read`, `api:read`, `mcp:connect`; `30d`, `90d`, `180d`, `366d`, `never`; `no-store` one-time secret response); confirm upstream `SDR` contract
+  - One-time in-memory secret reveal via component state only (never persisted to TanStack Query cache, `localStorage`, `sessionStorage`, cookies, or logs)
+- [x] **Revoke Key (`DELETE /api/keys/:id`):** BFF route, `api-client` validation, and `/keys` revocation dialog + `apiKeyKeys` / `usageKeys` query invalidation implemented offline; confirm upstream `SDR` contract
+- [x] **Usage Telemetry (`GET /api/usage?window=24h|7d|30d`):** BFF route, `api-client` validation, and `/usage` + Overview window-switching queries implemented offline (`24h`/`7d`/`30d` series, surface breakdown, quota, per-key totals); confirm upstream `SDR` contract
 - [ ] **In-Flow Quick Connect:** copyable Go CLI login and MCP server (`POST /mcp`) configuration snippets with placeholder tokens
 - [ ] **Dashboard Analytics, Feature Flags & Experiments:** implement separately consented dashboard events and reviewed interface experiments per [ADR-0008](decisions/0008-posthog-analytics-and-data-policy.md). Exclude signup and secret handling, use opaque dashboard IDs and verify the [data platform safeguards](architecture/data-platform.md) before activation.
 

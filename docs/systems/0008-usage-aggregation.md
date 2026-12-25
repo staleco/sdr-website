@@ -14,9 +14,11 @@ up to four key rows. These are examples, not backend limits or measured traffic.
 
 ## Constraints and assumptions
 
-The [route](../../apps/dashboard/src/routes/usage.tsx) supplies `null` until
-`GET /api/usage` exists. This record describes the implemented view with an injected
-[snapshot](../../apps/dashboard/src/usage/model.ts). Each window supplies ordered
+The [route](../../apps/dashboard/src/routes/usage.tsx) queries `GET /api/usage`
+via [TanStack Query](../../apps/dashboard/src/lib/dashboard-queries.ts) for the active
+Clerk `sessionId` and selected window (`24h`, `7d`, or `30d`), mapping payloads with
+[`toUsageSnapshot`](../../apps/dashboard/src/lib/dashboard-adapters.ts) and falling back
+to `null` when `SDR_API` returns `503`. Each window supplies ordered
 aggregate counters, chart scale, success rate, latency, errors and masked key rows.
 The caller supplies today's quota and the account-level `firstKey` flag separately.
 There are no per-request logs from which to reconstruct missing statistics.

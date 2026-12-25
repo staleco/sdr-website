@@ -9,8 +9,16 @@ import { type Range, type UsageSnapshot, ranges, summarize } from "./model";
 
 const options = ranges.map((value) => ({ label: value.toLowerCase(), value }));
 
-export function Usage({ snapshot }: { snapshot: UsageSnapshot | null }) {
-  const [range, setRange] = useState<Range>("30D");
+interface UsageProps {
+  snapshot: UsageSnapshot | null;
+  range?: Range;
+  onRangeChange?: (range: Range) => void;
+}
+
+export function Usage({ snapshot, range: controlledRange, onRangeChange }: UsageProps) {
+  const [internalRange, setInternalRange] = useState<Range>("30D");
+  const range = controlledRange ?? internalRange;
+  const setRange = onRangeChange ?? setInternalRange;
   const mobile = useMediaQuery("(max-width: 47.99rem)");
   const selected = snapshot?.windows[range];
   const data = selected ? { ...selected, ...summarize(selected) } : null;

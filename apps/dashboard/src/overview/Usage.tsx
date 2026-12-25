@@ -42,8 +42,14 @@ export function Quota({ snapshot }: OverviewProps) {
   );
 }
 
-export function Volume({ snapshot }: OverviewProps) {
-  const [range, setRange] = useState<Range>("30D");
+export function Volume({
+  snapshot,
+  range: controlledRange,
+  onRangeChange,
+}: OverviewProps & { range?: Range; onRangeChange?: (range: Range) => void }) {
+  const [internalRange, setInternalRange] = useState<Range>("30D");
+  const range = controlledRange ?? internalRange;
+  const setRange = onRangeChange ?? setInternalRange;
   const mobile = useMediaQuery("(max-width: 47.99rem)");
   const volume = snapshot?.volume[range];
   return (

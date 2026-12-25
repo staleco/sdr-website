@@ -10,10 +10,11 @@ export const accountKeys = {
 
 export const apiKeyKeys = {
   all: () => ["api-keys"] as const,
-  list: () => [...apiKeyKeys.all(), "list"] as const,
+  list: (sessionId: string) => [...apiKeyKeys.all(), "list", sessionId] as const,
 };
 
 export const usageKeys = {
   all: () => ["usage"] as const,
-  summary: (range: string) => [...usageKeys.all(), "summary", range] as const,
+  summary: (sessionId: string, range: string) =>
+    [...usageKeys.all(), "summary", sessionId, range] as const,
 };

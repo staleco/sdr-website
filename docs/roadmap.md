@@ -105,10 +105,11 @@ intact. SDR-specific Clerk DNS activation and authentication Worker provisioning
   Filtering, revocation confirmation, creation and copying use synthetic data in tests only.
 - Implemented protected `/usage` with 24-hour, 7-day and 30-day reporting windows, surface
   filters, daily quota and per-key totals. Missing telemetry shows an unavailable state.
-- Implemented `packages/api-client` key/usage contracts and Dashboard BFF handlers
+- Implemented `packages/api-client` key/usage contracts, Dashboard BFF handlers
   (`/api/keys`, `/api/keys/:id`, `/api/usage`) over `SDR_API` (failing closed with `503`
-  when unbound); confirming the upstream `SDR` backend contract and connecting Dashboard
-  UI routes (`/`, `/keys`, `/keys/new`, `/usage`) via TanStack Query remain open (Phase 4B).
+  when unbound), and session-scoped TanStack Query route wiring on `/`, `/keys`, `/keys/new`,
+  and `/usage`; confirming the upstream `SDR` backend contract and live `SDR_API` Service
+  Binding remain open.
 - Complete the [launch policy review](setup/deployment.md#legal-publication) and publish the four
   launch documents. Finalize backend activity metrics and dashboard consent and event contracts, then validate
   authenticated analytics, interface flags and experiments with synthetic data.

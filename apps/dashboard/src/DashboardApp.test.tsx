@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
+import type { ApiKeySummary } from "@staleco/sdr-api-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DashboardApp } from "./DashboardApp";
@@ -32,6 +33,16 @@ vi.mock("@clerk/clerk-react", () => ({
 
 const request = vi.fn<typeof fetch>();
 const me = (userId: string) => Response.json({ data: { userId } });
+const unavailable = () =>
+  Response.json(
+    { error: { code: "unavailable", message: "Account backend unavailable" } },
+    { status: 503 },
+  );
+
+function routeUnavailable(userId = "user_a") {
+  return async (input: RequestInfo | URL) =>
+    String(input) === "/api/me" ? me(userId) : unavailable();
+}
 
 beforeEach(() => {
   clerk.auth = { isLoaded: true, isSignedIn: true, sessionId: "session_a", userId: "user_a" };
@@ -171,7 +182,7 @@ it("waits for Clerk and verifies the BFF identity before exposing the shell", as
   expect(screen.getByRole("status")).toHaveTextContent("Loading sign-in");
   expect(request).not.toHaveBeenCalled();
   clerk.auth.isLoaded = true;
-  request.mockImplementation(async () => me("user_a"));
+  request.mockImplementation(routeUnavailable("user_a"));
   view.rerender(
     <StrictMode>
       <DashboardApp />
@@ -185,16 +196,16 @@ it("waits for Clerk and verifies the BFF identity before exposing the shell", as
       cache: "no-store",
     }),
   );
-  expect(screen.getByText(/Key inventory and key creation are unavailable/)).toBeVisible();
+  expect(await screen.findByText(/Key inventory and key creation are unavailable/)).toBeVisible();
   expect(screen.queryByRole("meter")).toBeNull();
   expect(screen.queryByText(/Free tier|Mint your first|No requests/)).toBeNull();
   expect(screen.getByRole("radio", { name: "30D" })).toBeDisabled();
   expect(screen.getByRole("link", { name: "Mint API Key" })).toHaveAttribute("href", "/keys/new");
 });
 
-it("guards deep links and navigates between unavailable key screens without requesting key data", async () => {
+it("guards deep links and falls back gracefully when key endpoints return 503", async () => {
   history.replaceState(null, "", "/keys/new");
-  request.mockImplementation(async () => me("user_a"));
+  request.mockImplementation(routeUnavailable("user_a"));
   render(<DashboardApp />);
   expect(await screen.findByText(/Key creation is unavailable/)).toBeVisible();
   expect(screen.queryByRole("textbox")).toBeNull();
@@ -209,14 +220,14 @@ it("guards deep links and navigates between unavailable key screens without requ
   fireEvent.click(screen.getByRole("link", { name: "Mint API Key" }));
   expect(await screen.findByRole("heading", { name: "Mint API Key" })).toBeVisible();
   expect(screen.getByRole("main")).toHaveFocus();
-  expect(request).toHaveBeenCalledTimes(1);
   expect(request).toHaveBeenCalledWith("/api/me", expect.anything());
+  expect(request).toHaveBeenCalledWith("/api/keys", expect.anything());
 });
 
-it("guards the Usage deep link and routes back from Overview without fetching telemetry", async () => {
+it("guards the Usage deep link and falls back gracefully when telemetry returns 503", async () => {
   wideScreen();
   history.replaceState(null, "", "/usage");
-  request.mockImplementation(async () => me("user_a"));
+  request.mockImplementation(routeUnavailable("user_a"));
   render(<DashboardApp />);
   expect(await screen.findByRole("heading", { name: "Usage" })).toBeVisible();
   expect(screen.getByRole("complementary")).toHaveAttribute("data-wide", "false");
@@ -230,12 +241,11 @@ it("guards the Usage deep link and routes back from Overview without fetching te
   expect(screen.getByRole("complementary")).toHaveAttribute("data-wide", "true");
   fireEvent.click(volume);
   expect(await screen.findByText("Per-key usage is unavailable.")).toBeVisible();
-  expect(request).toHaveBeenCalledTimes(1);
-  expect(request).toHaveBeenCalledWith("/api/me", expect.anything());
+  expect(request).toHaveBeenCalledWith("/api/usage?window=30d", expect.anything());
 });
 
 it("discards a verified match on session switch and rejects an identity mismatch", async () => {
-  request.mockImplementation(async () => me("user_a"));
+  request.mockImplementation(routeUnavailable("user_a"));
   const view = render(<DashboardApp />);
   await screen.findByRole("navigation");
   clerk.auth.sessionId = "session_b";
@@ -247,7 +257,7 @@ it("discards a verified match on session switch and rejects an identity mismatch
     "href",
     dashboardSignInUrl("/", ""),
   );
-  expect(request).toHaveBeenCalledTimes(2);
+  expect(request.mock.calls.filter(([url]) => url === "/api/me")).toHaveLength(2);
 });
 
 it.each([
@@ -312,7 +322,7 @@ it("aborts a pending verification and discards stale data when replacing a sessi
           finishFirst = resolve;
         }),
     )
-    .mockResolvedValueOnce(me("user_a"));
+    .mockImplementation(routeUnavailable("user_a"));
 
   const view = render(<DashboardApp />);
   expect(request).toHaveBeenCalledTimes(1);
@@ -324,5 +334,109 @@ it("aborts a pending verification and discards stale data when replacing a sessi
   finishFirst(me("user_other"));
 
   expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeVisible();
-  expect(request).toHaveBeenCalledTimes(2);
+  expect(request.mock.calls.filter(([url]) => url === "/api/me")).toHaveLength(2);
+});
+
+it("renders live keys, mints with one-time reveal, revokes, and switches usage windows", async () => {
+  Object.assign(HTMLDialogElement.prototype, {
+    showModal(this: HTMLDialogElement) {
+      this.open = true;
+    },
+    close(this: HTMLDialogElement) {
+      this.open = false;
+    },
+  });
+  let keysList: ApiKeySummary[] = [
+    {
+      id: "k_1",
+      name: "macbook-cli",
+      prefix: "sdr_test_····4f9a",
+      scopes: ["cli:read"],
+      createdAt: "2026-12-20T00:00:00Z",
+      lastUsedAt: "2026-12-24T11:55:00Z",
+      expiresAt: "2027-01-19T00:00:00Z",
+      status: "active",
+    },
+  ];
+  const mintedSecret = "sdr_test_example_only_not_a_real_key_9988";
+  const usageFor = (window: "24h" | "7d" | "30d") => {
+    const cli = window === "24h" ? 30 : 200;
+    const mcp = window === "24h" ? 15 : 80;
+    const http = window === "24h" ? 5 : 20;
+    return {
+      window,
+      quota: { used: 420, limit: 1000, resetsAt: "2026-12-25T00:00:00Z" },
+      totals: {
+        requests: cli + mcp + http,
+        cli,
+        mcp,
+        http,
+        rateLimited: 0,
+        authErrors: 0,
+        successRate: 100,
+        latencyMs: { median: 4, p95: 12 },
+      },
+      series: [{ label: window === "24h" ? "12:00" : "Today", cli, mcp, http }],
+      byKey: [],
+    };
+  };
+
+  request.mockImplementation(async (input, init) => {
+    const url = String(input);
+    if (url === "/api/me") return me("user_a");
+    if (url === "/api/keys" && (!init?.method || init.method === "GET")) {
+      return Response.json({
+        data: { keys: keysList, limits: { maxActiveKeys: 5, defaultExpiration: "30d" } },
+      });
+    }
+    if (url === "/api/keys" && init?.method === "POST") {
+      const created: ApiKeySummary = {
+        id: "k_2",
+        name: "agent-mcp",
+        prefix: "sdr_test_····9988",
+        scopes: ["mcp:connect"],
+        createdAt: "2026-12-24T12:00:00Z",
+        lastUsedAt: null,
+        expiresAt: "2027-01-23T00:00:00Z",
+        status: "active",
+      };
+      keysList = [...keysList, created];
+      return Response.json({ data: { key: created, secret: mintedSecret } }, { status: 201 });
+    }
+    if (url === "/api/keys/k_1" && init?.method === "DELETE") {
+      keysList = keysList.filter((k) => k.id !== "k_1");
+      return Response.json({ data: { ok: true } });
+    }
+    if (url === "/api/usage?window=24h") return Response.json({ data: usageFor("24h") });
+    if (url === "/api/usage?window=7d") return Response.json({ data: usageFor("7d") });
+    if (url === "/api/usage?window=30d") return Response.json({ data: usageFor("30d") });
+    return unavailable();
+  });
+
+  history.replaceState(null, "", "/keys");
+  render(<DashboardApp />);
+  expect(await screen.findByText("sdr_test_····4f9a")).toBeVisible();
+
+  fireEvent.click(screen.getByRole("link", { name: "Mint API Key" }));
+  fireEvent.change(await screen.findByRole("textbox"), { target: { value: "agent-mcp" } });
+  fireEvent.click(screen.getByRole("checkbox", { name: /mcp:connect/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Mint API Key" }));
+  expect(await screen.findByText(mintedSecret)).toBeVisible();
+  expect(JSON.stringify([localStorage, sessionStorage, document.cookie])).not.toContain(
+    mintedSecret,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /saved this key/i }));
+  expect(await screen.findByText("sdr_test_····9988")).toBeVisible();
+  expect(screen.queryByText(mintedSecret)).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Revoke macbook-cli" }));
+  fireEvent.click(screen.getByRole("button", { name: "Revoke key" }));
+  await screen.findByRole("heading", { name: "API Keys" });
+  expect(screen.queryByText("sdr_test_····4f9a")).toBeNull();
+
+  fireEvent.click(screen.getByRole("link", { name: "Usage" }));
+  const usageMetrics = await screen.findByRole("region", { name: "Usage metrics" });
+  expect(await within(usageMetrics).findByText("300")).toBeVisible();
+  fireEvent.click(screen.getByRole("radio", { name: "24h" }));
+  expect(await within(usageMetrics).findByText("50")).toBeVisible();
 });

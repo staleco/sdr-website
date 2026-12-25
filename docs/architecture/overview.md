@@ -23,9 +23,9 @@ repository.
 - **`apps/dashboard`:** Authenticated React + Vite + TanStack Router + TanStack Query + Clerk SPA
   (`dashboard.<domain>`) bundled with a thin Web-standard Hono BFF Worker (`/api/*`) via
   `@cloudflare/vite-plugin`. The root route verifies the signed-in identity through `/api/me`
-  for Overview, `/keys`, `/keys/new`, `/usage` and `/settings`. The key screens take masked inventory data
-  and action callbacks. Usage takes aggregate counters, daily quota and masked per-key totals.
-  Only tests supply those inputs while the [key and usage endpoints](bff-api.md) are pending.
+  for Overview, `/keys`, `/keys/new`, `/usage` and `/settings`. The protected routes query
+  `/api/keys` and `/api/usage` with session-scoped TanStack Query keys and render graceful
+  unavailable states while `SDR_API` is unbound (`503`). See [the BFF reference](bff-api.md#api-keys-and-usage-telemetry-sdr_api-required).
 - **`apps/admin`:** Isolated internal admin SPA (`admin.<domain>`) bundled with an Admin Hono BFF
   Worker (`/api/admin/*`) enforcing both Clerk session verification and server-side admin
   authorization, intended to sit behind Cloudflare Access at the edge.
