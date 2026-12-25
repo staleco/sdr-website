@@ -1,9 +1,12 @@
 # Waitlist staging and production readiness
 
-**A5 decision, 2026-12-23: NO-GO for public intake.** The last [staging check](#baseline-and-paused-staging-a1-and-a21)
-found diagnostics, intake and dispatch off. Keep them off until separately authorized.
-The [production gates](#production-activation) remain open: live acceptance is incomplete,
-Email has a placeholder database ID and the Marketing workflow disables signup.
+> **MVP note:** The separate staging deployment flow (`env.staging`, `sdr-staging`) was
+> removed for the MVP and will be reintroduced post-MVP. Historical staging evidence below
+> is kept for audit history; remaining pre-launch checks apply directly to production.
+
+**A5 decision, 2026-12-23: NO-GO for public intake.** The [production gates](#production-activation)
+remain open: Email still has a placeholder `sdr-waitlist` D1 database ID and intake/dispatch
+remain off until explicitly authorized.
 
 Use this checklist with the [system record](../systems/0002-waitlist-and-transactional-email.md),
 [deployment guide](deployment.md#waitlist-staging) and [troubleshooting guide](waitlist-troubleshooting.md).

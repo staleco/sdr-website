@@ -261,12 +261,11 @@ allowlist. Search terms and results stay in memory. The BFF calls the `WaitlistA
 named RPC entrypoint via `WAITLIST_ADMIN`. Only the Email Worker owns waitlist D1. Local Node
 uses a [private socket](../setup/deployment.md#local-waitlist-administration) instead.
 
-[Staging](../setup/deployment.md#waitlist-staging) uses separate Worker names, D1 storage
-and rate counters. Both environments restrict the sender to `no-reply@sdr.staleco.com`.
-Neither binding filters recipients. [Staging delivery](../setup/deployment-cloudflare.md#staging-email-delivery)
-requires controlled inboxes for both public and admin tests. The Admin build checks that its RPC
-binding points to the matching Email Worker. Deployed sign-in and return links require
-HTTPS hosts; loopback defaults are development-only.
+[Production deployment](../setup/deployment.md#waitlist-staging) restricts the sender to
+`no-reply@sdr.staleco.com` without filtering recipients. The Admin build checks that its
+`WAITLIST_ADMIN` RPC binding points to `WaitlistAdmin` on `sdr-email`. Deployed sign-in
+and return links require HTTPS hosts; loopback defaults are development-only. (The separate
+staging flow was removed for the MVP and will be reintroduced post-MVP.)
 
 The [fourth migration](../../apps/email/migrations/0004_waitlist_review.sql) assigns
 non-reusable IDs to existing and future entries. Confirmation replaces the pending ID.

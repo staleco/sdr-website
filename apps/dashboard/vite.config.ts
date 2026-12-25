@@ -30,16 +30,13 @@ function devBff(): PluginOption {
 
 // The Cloudflare plugin selects the Worker independently of Vite's browser mode.
 function buildBff(mode: string) {
-  if (mode !== "production" && mode !== "staging") {
-    throw new Error("Dashboard builds require production or staging mode.");
+  if (mode !== "production") {
+    throw new Error("Dashboard builds require production mode.");
   }
-  const expected = mode === "staging" ? "sdr-dashboard-staging" : "sdr-dashboard";
   return cloudflare({
     config(config) {
-      if (config.name !== expected) {
-        throw new Error(
-          "Dashboard build target mismatch. Pair --mode staging with CLOUDFLARE_ENV=staging.",
-        );
+      if (config.name !== "sdr-dashboard") {
+        throw new Error("Dashboard build target mismatch: expected Worker sdr-dashboard.");
       }
     },
   });

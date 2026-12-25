@@ -64,6 +64,10 @@
   motion controls. Offline checks cover abuse prevention, accessibility, bounded retention
   and queue recovery. The [staging checklist](setup/waitlist-readiness.md#controlled-staging-test)
   tracks the deferred lifecycle retest and remaining browser, provider and D1 checks.
+- Simplified deployment to a single production environment (`sdr-production`) for the MVP;
+  removed `env.staging` Wrangler targets, staging-only runtime branches (`WAITLIST_DIAGNOSTICS`,
+  staging Access cookie credentials), and `sdr-staging` CI branches. Staging will be
+  reintroduced post-MVP.
 - **Public intake remains blocked.** Complete [production acceptance](setup/waitlist-readiness.md#production-activation)
   before opening signup. Public registration requires recipient confirmation, never an
   account or invitation. Connect account completion to removal only after trusted SDR
@@ -129,9 +133,10 @@ intact. SDR-specific Clerk DNS activation and authentication Worker provisioning
 - Security headers, CSP generation (`_headers` via Vite builds for static apps; API security
   headers on Dashboard, Admin, and Email Workers), and offline CI bundle-hygiene auditing
   (`apps/email/scripts/deployment.ts --check-hardening` in `.github/workflows/build.yml`) are
-  implemented and tested offline. Playwright browser end-to-end tests are explicitly deferred;
-  live deployed header checks, custom domains, edge HSTS review, and production Cloudflare
-  Workers deployment checklists remain open.
+  implemented and tested offline. Playwright browser end-to-end tests and re-introducing a
+  dedicated staging environment are explicitly deferred until post-MVP; live deployed header
+  checks, custom domains, edge HSTS review, and production Cloudflare Workers deployment
+  checklists remain open.
 - Verify the [data platform activation checks](architecture/data-platform.md#activation-and-future-expansion)
   before enabling production analytics, including during the waitlist. Review dashboard rollout
   separately. Defer warehouse adoption until reporting needs justify it.

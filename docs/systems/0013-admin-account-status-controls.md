@@ -16,7 +16,7 @@ cursor (`nextAfter`), keeping both request and response payloads strictly bounde
 
 - Every `/api/admin/accounts/*` request runs behind `apps/admin` Clerk session verification,
   `ADMIN_USER_IDS` server-side allowlist enforcement (`401`/`403`), and hostname-wide
-  Cloudflare Access in staging and production.
+  Cloudflare Access in production.
 - Both search and status updates use same-origin `POST` (`Origin` checked, `403` on
   mismatch) with uncompressed UTF-8 `application/json` `<= 1,024` bytes (`415`/`413`/`400`),
   no query string, `Cache-Control: no-store`, and a 6,000 ms end-to-end deadline.

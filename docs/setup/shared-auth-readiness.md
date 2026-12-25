@@ -1,7 +1,8 @@
 # Shared authentication readiness
 
 **B1 review · 2026-12-23 · No cutover.** Keep `apps/accounts` available for development.
-SDR-specific Clerk DNS activation and authentication Worker provisioning are paused.
+The repository's separate staging flow was removed for the MVP (and will return post-MVP);
+production sign-in activation remains paused until the shared-auth contract is agreed.
 [ADR-0015](../decisions/0015-shared-authentication.md) is proposed. This checklist tracks
 SDR's side of the [migration](../roadmap.md#shared-authentication-migration).
 

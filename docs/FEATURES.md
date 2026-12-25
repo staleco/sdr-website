@@ -46,13 +46,13 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [x] Thin Web-standard Hono BFF Workers (`apps/dashboard` `GET /api/health` & `/api/me`; `apps/admin` `GET /api/health` & `/api/admin/me`)
 - [x] Clerk sign-in, sign-up, and signed-in account menu in `apps/accounts`
 - [x] [Dashboard root guard](../apps/dashboard/src/routes/__root.tsx) checks the Clerk session before loading protected routes
-- [x] `GET /api/me` integration with `SDR_API` over Cloudflare Service Binding (offline): enriches `{ userId, account }` when bound and returns `{ userId }` while unbound in staging
+- [x] `GET /api/me` integration with `SDR_API` over Cloudflare Service Binding (offline): enriches `{ userId, account }` when bound and returns `{ userId }` while unbound
 - [x] Fail-closed non-active account gates in `apps/dashboard` (offline): gates `waitlisted`, `inactive`, and `suspended` accounts from `GET /api/me` before child routes
-- [ ] Confirm upstream `SDR` backend `/internal/accounts/me` contract and verify live `SDR_API` membership gating in staging/production
+- [ ] Confirm upstream `SDR` backend `/internal/accounts/me` contract and verify live `SDR_API` membership gating in production
 - [x] [Dashboard Settings and Accounts identity management](architecture/overview.md#settings-and-identity-management) screens
 - [ ] Verify live identity changes, reverification and OAuth returns; connect SDR account deletion after the backend contract is available
 - [x] [Admin waitlist management](architecture/overview.md#waitlist-administration) with server-side authorization, optional invitations, double opt-in and removal
-- [x] [Manual staging workflow](setup/deployment-github.md#deployment-choices) for Accounts, Dashboard and Admin with origin checks and generated Worker validation for both BFFs
+- [x] [Manual production workflow](setup/deployment-github.md#deployment-choices) for Marketing, Email, Accounts, Dashboard and Admin with origin checks, header audits, and generated Worker validation for both BFFs (staging removed for MVP; returning post-MVP)
 - [x] Document the [B1 integration review](setup/shared-auth-readiness.md) and [proposed ownership boundaries](decisions/0015-shared-authentication.md)
 - [x] [B2.1](setup/shared-auth-readiness.md#offline-acceptance): check matching Clerk user and session claims in both Workers and return non-cacheable identity responses
 - [x] [B2.2](setup/shared-auth-readiness.md#offline-acceptance): upgrade both Workers to Clerk backend 3.41.0 and verify session-only authentication offline
@@ -87,6 +87,7 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 
 ## `Post-v1` — Explicitly Deferred (Future ADRs Required)
 
+- [ ] **Dedicated staging environment (post-MVP)** — restore isolated `env.staging` Wrangler targets, `sdr-staging` GitHub Environment, and pre-production Cloudflare staging Workers once the MVP is live
 - [ ] **SDR Skill for AI Agents** — distributable agent skill (installation guide, quickstart, and skill bundle/CLI handoff) that teaches coding agents how to query and apply System Design Records consistently alongside the MCP server
 - [ ] **Per-request query logs** — searchable individual API/MCP request history, latency traces, and payload inspection
 - [ ] **User-authored System Design Records** — creating, versioning, and storing private user-owned SDR documents inside `apps/dashboard`

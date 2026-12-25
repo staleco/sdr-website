@@ -1,5 +1,5 @@
 import { waitlistSiteKey } from "./turnstile";
-import { onWaitlistOrigin, waitlistCredentials } from "./waitlist-origin";
+import { onWaitlistOrigin } from "./waitlist-origin";
 
 export type SignupResult =
   | "submitted"
@@ -25,7 +25,7 @@ function post(path: string, body: Record<string, string>, signal: AbortSignal) {
   return fetch(path, {
     method: "POST",
     mode: "same-origin",
-    credentials: waitlistCredentials(),
+    credentials: "omit",
     redirect: "error",
     referrerPolicy: "strict-origin",
     headers: { "Content-Type": "application/json" },

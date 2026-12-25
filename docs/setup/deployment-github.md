@@ -41,84 +41,72 @@ commit and use **Releases → Draft a new release** with that existing tag and i
 
 ## Deployment choices
 
-Select **Application** and **Deployment target** for each run. The defaults are `marketing`
-and `staging`. The old `DEPLOYMENT_TARGET` repository variable is ignored.
+The repository deploys directly to a single production environment (`sdr-production`) for the
+MVP; the separate staging flow was removed and will be reintroduced after the MVP. Select
+**Application** for each manual run (default: `marketing`).
 
-| Application | Target | Worker | Status |
-| --- | --- | --- | --- |
-| `marketing` | `staging` | `sdr-marketing-staging` | Live at `https://staging.sdr.staleco.com` |
-| `marketing` | `production` | `sdr-marketing` | Requires `sdr-production`; no public hostname, signup or analytics |
-| `email` | `staging` | `sdr-email-staging` | Live on `/waitlist/*` with migrated D1; check the [runtime switches](deployment.md#waitlist-operating-controls) before publishing |
-| `email` | `production` | `sdr-email` | Blocked while the D1 ID is a placeholder; provision a separate database, migrations and Worker settings first |
-| `accounts` | `staging` | `sdr-accounts-staging` | Static Clerk SPA. Requires the [sign-in settings](#staging-sign-in-settings) and a controlled Dashboard fallback. |
-| `dashboard` | `staging` | `sdr-dashboard-staging` | Accounts fallback and session BFF. Requires [staging Clerk secrets](deployment-cloudflare.md#stage-authentication). |
-| `admin` | `staging` | `sdr-admin-staging` | SPA and BFF. Requires [Admin secrets, Access and the staging Email binding](deployment-cloudflare.md#stage-authentication). |
+| Application | Worker | Notes |
+| --- | --- | --- |
+| `marketing` | `sdr-marketing` | Static site on `https://sdr.staleco.com`; intake and analytics default to `false` unless enabled in `sdr-production` variables. |
+| `email` | `sdr-email` | Blocked while `WAITLIST_DB` has the placeholder ID; provision `sdr-waitlist` D1, migrations and runtime switches first. |
+| `accounts` | `sdr-accounts` | Static Clerk SPA. Requires [sign-in settings](#staging-sign-in-settings) in `sdr-production`. |
+| `dashboard` | `sdr-dashboard` | Session BFF and portal. Requires production Clerk secrets on Cloudflare. |
+| `admin` | `sdr-admin` | Admin SPA and BFF. Requires Admin secrets, Cloudflare Access and `WAITLIST_ADMIN` → `sdr-email`. |
 
-GitHub displays both targets for every application. Preflight rejects `accounts`,
-`dashboard` or `admin` with `production` **before** selecting an environment.
-Publishing these three apps does not attach a hostname. Domain assignment, Access and
-D1 migrations are separate operations. Email deployments include scheduled maintenance,
-even with signup paused.
+Publishing a Worker does not attach a Custom Domain or Access policy automatically. Domain
+assignment, Access and D1 migrations are separate operations. Email deployments include
+scheduled maintenance, even with signup paused.
 Use the [configuration ownership table](deployment.md#where-to-change-waitlist-settings)
 to decide whether to publish Marketing, publish Email or deploy dashboard settings.
 
 ## Environment settings
 
-Open **Settings → Environments** in the GitHub repository. Select `sdr-staging` for
-`staging` runs. Configure `sdr-production` separately before the first `production` run.
-Otherwise GitHub can [create a missing environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
+Open **Settings → Environments** in the GitHub repository and configure **`sdr-production`**
+before the first run. Otherwise GitHub can
+[create a missing environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
 on first use with no secrets or protection rules.
 
-Under **Environment secrets**, set both names in each environment you deploy to:
+Under **Environment secrets** in `sdr-production`, set both names:
 
 | Secret | Value |
 | --- | --- |
 | `CLOUDFLARE_ACCOUNT_ID` | ID of the Cloudflare account that owns `staleco.com`, not the zone ID |
-| `CLOUDFLARE_API_TOKEN` | [Account-owned deployment token](deployment-cloudflare.md#create-the-deployment-token) scoped to the selected environment's Workers |
+| `CLOUDFLARE_API_TOKEN` | [Account-owned deployment token](deployment-cloudflare.md#create-the-deployment-token) scoped to the production Workers |
 
-Use separate deployment tokens for staging and production. Only the publish step receives
-the token and account ID. The workflow no longer reads the account ID from `vars`.
+Only the publish step receives the token and account ID.
 
-Under **Environment variables** in **`sdr-staging` only**, configure Marketing:
+Under **Environment variables** in `sdr-production`, configure optional Marketing inputs:
 
 | Variable | Initial value |
 | --- | --- |
-| `VITE_WAITLIST_ORIGIN` | `https://staging.sdr.staleco.com` |
-| `VITE_WAITLIST_INTAKE` | `false` |
-| `VITE_TURNSTILE_SITE_KEY` | Public site key from the existing managed Turnstile widget |
+| `VITE_WAITLIST_INTAKE` | `false` (enable only after launch checks pass) |
+| `VITE_TURNSTILE_SITE_KEY` | Public site key from the managed Turnstile widget (optional while intake is off) |
 | `VITE_WAITLIST_ANALYTICS` | `false` |
+| `VITE_ACCOUNTS_URL` | Optional `https://accounts.sdr.staleco.com` once sign-in is live |
+| `VITE_DOCS_URL` | Optional external HTTPS docs origin |
 
-Production Marketing uses `https://sdr.staleco.com` as the build origin, an empty widget
-key and disabled intake and analytics. Neither Email build receives Marketing inputs.
-
-Use literal values without surrounding quotes. The staging origin must match exactly, without a
-trailing slash. Missing intake and analytics flags default to `false`. Keep them off while
-preparing staging. The build receives the public site key, but the widget loads only on a
-valid signup attempt with intake enabled. All `VITE_*` values are public. Store
-`TURNSTILE_SECRET` only on the [Email Worker](deployment-cloudflare.md#waitlist-runtime-settings).
-The workflow does not supply PostHog configuration.
-See the [waitlist controls](deployment.md#waitlist-operating-controls) and
-[analytics inputs](deployment.md#waitlist-analytics) before enabling either feature.
+Marketing always compiles with `VITE_WAITLIST_ORIGIN=https://sdr.staleco.com`. Neither Email
+build receives Marketing inputs. All `VITE_*` values are public; store `TURNSTILE_SECRET` only
+on the [Email Worker](deployment-cloudflare.md#waitlist-runtime-settings).
 
 ### Staging sign-in settings
 
-Set the following **environment variables** in `sdr-staging`. Use exact origins without
-paths or trailing slashes. Each build receives only its listed public inputs.
+*(Heading kept for link stability; applies to `sdr-production` until staging returns post-MVP.)*
+
+Set the following **environment variables** in `sdr-production` before deploying `accounts`,
+`dashboard`, or `admin`. Use exact origins without paths or trailing slashes:
 
 | Variable | Value | Build |
 | --- | --- | --- |
-| `VITE_CLERK_PUBLISHABLE_KEY` | Publishable key for the shared, isolated staging Clerk instance | Accounts, Dashboard and Admin |
-| `VITE_MARKETING_URL` | `https://staging.sdr.staleco.com` | Accounts and Dashboard |
-| `VITE_DASHBOARD_URL` | `https://dashboard.staging.sdr.staleco.com` | Accounts |
-| `VITE_ADMIN_URL` | `https://admin.staging.sdr.staleco.com` | Accounts |
-| `VITE_ACCOUNTS_URL` | `https://accounts.staging.sdr.staleco.com` | Dashboard and Admin |
+| `VITE_CLERK_PUBLISHABLE_KEY` | Publishable key for the Clerk instance | Accounts, Dashboard and Admin |
+| `VITE_MARKETING_URL` | `https://sdr.staleco.com` | Accounts and Dashboard |
+| `VITE_DASHBOARD_URL` | `https://dashboard.sdr.staleco.com` | Accounts |
+| `VITE_ADMIN_URL` | `https://admin.sdr.staleco.com` | Accounts |
+| `VITE_ACCOUNTS_URL` | `https://accounts.sdr.staleco.com` | Dashboard and Admin |
 
 The [build checks](../../apps/email/scripts/deployment.ts) reject missing inputs,
-unexpected origins and keys without a Clerk publishable-key format. They cannot prove
-which instance owns a key or who serves a hostname. Confirm both as part of
-[Cloudflare and Clerk setup](deployment-cloudflare.md#stage-authentication).
-Deploy Dashboard and verify its HTTPS hostname before enabling sign-ins.
-Accounts requires this fallback even for an Admin return. Do not substitute production.
+unexpected origins and keys without a Clerk publishable-key format. Confirm the Clerk instance
+and hostnames before enabling live sign-ins.
 
 Configure [Worker secrets](deployment-cloudflare.md#prepare-authentication-and-routing)
 in Cloudflare: both Clerk keys and `CLERK_ISSUER` on both Workers, `DASHBOARD_ORIGIN`
@@ -170,26 +158,21 @@ optional account policy links because the published policies cover only the wait
 ## What runs
 
 1. Before checkout or environment selection, the preflight job rejects tags, non-default
-   branches and unsupported applications or targets. The deploy job uses the selected
-   environment after any configured deployment protection rules pass.
+   branches and unsupported applications. The deploy job uses `sdr-production` after any
+   configured deployment protection rules pass.
 2. Check out the triggering commit on Ubuntu with read-only repository access. Set up
    Node.js `24.20.0` and pnpm `12.5.1` from the [repository pin](../../package.json).
    Install with `pnpm install --frozen-lockfile`.
 3. [Validate the selection](../../apps/email/scripts/deployment.ts) against Wrangler,
-   run [Worker isolation tests](../../apps/email/scripts/environments.test.ts) and
-   typecheck and build only the selected application. Staging Marketing uses Vite
-   `--mode staging` and checks the exact origin. Both are needed for the browser to send
-   its Access session on waitlist requests. No Access credentials belong in the build.
-4. Dashboard and Admin build with `CLOUDFLARE_ENV=staging` and `--mode staging`. The
-   [Vite plugin selects the environment at build time](https://developers.cloudflare.com/workers/vite-plugin/reference/cloudflare-environments/).
-   The workflow rechecks the generated Worker name, API routing, secret declarations,
-   logging and exposure settings. Dashboard rejects Service Bindings and D1.
-   Admin requires the private staging Email binding.
-5. Run the Email workspace's installed Wrangler in the selected app directory.
-   Marketing and Accounts publish static `dist` output. Email bundles its Worker
-   entrypoint. These source configs use `--env staging` or, for supported production
-   targets, `--env ""`. Dashboard and Admin publish `dist/sdr_dashboard/wrangler.json`
-   and `dist/sdr_admin/wrangler.json` respectively **without** an environment override.
+   run [Worker configuration tests](../../apps/email/scripts/environments.test.ts), and
+   typecheck and build only the selected application in production mode.
+4. Dashboard and Admin builds verify the generated Worker name, API routing, secret
+   declarations, logging, exposure settings, `_headers` CSP rules, and Admin's
+   `WAITLIST_ADMIN` → `sdr-email` binding.
+5. Run the Email workspace's installed Wrangler in the selected app directory. Marketing,
+   Email, and Accounts publish from their source `wrangler.jsonc`. Dashboard and Admin
+   publish `dist/sdr_dashboard/wrangler.json` and `dist/sdr_admin/wrangler.json`
+   respectively.
 
 The workflow serializes deployments without canceling a running publish. Preflight has a
 two-minute timeout and deployment has 15 minutes. The runner uses Linux; local `workerd`

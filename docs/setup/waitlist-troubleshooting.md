@@ -1,5 +1,9 @@
 # Troubleshoot the waitlist
 
+> **MVP note:** The staging environment and `WAITLIST_DIAGNOSTICS` (`X-Waitlist-Diagnostic`
+> header) were removed for the MVP and will return post-MVP. Historical staging notes below
+> remain for context; all production failures return sanitized `503 unavailable`.
+
 Start in **Developer Tools → Network**. Filter for `signup` and find the **POST to the
 Marketing hostname**. A request to `challenges.cloudflare.com` belongs to a different
 step. A green widget means the browser obtained a challenge response; the Email Worker

@@ -1,5 +1,5 @@
 name: Deploy to Cloudflare
-run-name: Deploy ${{ inputs.application }} to ${{ inputs.target }}
+run-name: Deploy ${{ inputs.application }} to production
 
 on:
   workflow_dispatch:
@@ -10,12 +10,6 @@ on:
         required: true
         default: marketing
         options: [marketing, email, accounts, dashboard, admin]
-      target:
-        description: Deployment target
-        type: choice
-        required: true
-        default: staging
-        options: [staging, production]
 
 permissions:
   contents: read
@@ -26,17 +20,13 @@ concurrency:
 
 env:
   APPLICATION: ${{ inputs.application }}
-  DEPLOY_TARGET: ${{ inputs.target }}
 
 jobs:
   preflight:
     runs-on: ubuntu-latest
     timeout-minutes: 2
-    outputs:
-      environment: ${{ steps.validate.outputs.environment }}
     steps:
-      - name: Require the default branch and select the GitHub Environment
-        id: validate
+      - name: Require the default branch and a supported application
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
@@ -45,25 +35,13 @@ jobs:
             exit 1
           fi
           case "$APPLICATION" in
-            marketing|email) ;;
-            accounts|dashboard|admin)
-              if [[ "$DEPLOY_TARGET" != "staging" ]]; then
-                echo "::error::Accounts, Dashboard and Admin are staging-only."
-                exit 1
-              fi
-              ;;
+            marketing|email|accounts|dashboard|admin) ;;
             *) echo "::error::Invalid application."; exit 1 ;;
           esac
-          case "$DEPLOY_TARGET" in
-            staging) environment=sdr-staging ;;
-            production) environment=sdr-production ;;
-            *) echo "::error::Invalid deployment target."; exit 1 ;;
-          esac
-          echo "environment=$environment" >> "$GITHUB_OUTPUT"
 
   deploy:
     needs: preflight
-    environment: ${{ needs.preflight.outputs.environment }}
+    environment: sdr-production
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -86,36 +64,22 @@ jobs:
         working-directory: apps/email
         run: node scripts/deployment.ts
 
-      - name: Verify Worker and domain isolation
+      - name: Verify Worker configuration
         run: pnpm --filter @staleco/sdr-email exec vitest run scripts/environments.test.ts
 
       - name: Typecheck selected application
         run: pnpm --filter "@staleco/sdr-$APPLICATION" typecheck
 
-      - name: Build staging Marketing
-        if: inputs.application == 'marketing' && inputs.target == 'staging'
-        working-directory: apps/marketing
-        env:
-          VITE_WAITLIST_ORIGIN: ${{ vars.VITE_WAITLIST_ORIGIN }}
-          VITE_WAITLIST_INTAKE: ${{ vars.VITE_WAITLIST_INTAKE || 'false' }}
-          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
-          VITE_WAITLIST_ANALYTICS: ${{ vars.VITE_WAITLIST_ANALYTICS || 'false' }}
-        run: |
-          if [[ "$VITE_WAITLIST_ORIGIN" != "https://staging.sdr.staleco.com" ]]; then
-            echo "::error::Set VITE_WAITLIST_ORIGIN to https://staging.sdr.staleco.com."
-            exit 1
-          fi
-          pnpm build --mode staging
-          node ../email/scripts/deployment.ts --check-static-headers
-
-      - name: Build production Marketing
-        if: inputs.application == 'marketing' && inputs.target == 'production'
+      - name: Build Marketing
+        if: inputs.application == 'marketing'
         working-directory: apps/marketing
         env:
           VITE_WAITLIST_ORIGIN: https://sdr.staleco.com
-          VITE_WAITLIST_INTAKE: "false"
-          VITE_TURNSTILE_SITE_KEY: ""
-          VITE_WAITLIST_ANALYTICS: "false"
+          VITE_WAITLIST_INTAKE: ${{ vars.VITE_WAITLIST_INTAKE || 'false' }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+          VITE_WAITLIST_ANALYTICS: ${{ vars.VITE_WAITLIST_ANALYTICS || 'false' }}
+          VITE_ACCOUNTS_URL: ${{ vars.VITE_ACCOUNTS_URL }}
+          VITE_DOCS_URL: ${{ vars.VITE_DOCS_URL }}
         run: |
           pnpm build
           node ../email/scripts/deployment.ts --check-static-headers
@@ -123,10 +87,10 @@ jobs:
       - name: Build Email
         if: inputs.application == 'email'
         working-directory: apps/email
-        run: pnpm build --mode "$DEPLOY_TARGET"
+        run: pnpm build
 
-      - name: Build staging Accounts
-        if: inputs.application == 'accounts' && inputs.target == 'staging'
+      - name: Build Accounts
+        if: inputs.application == 'accounts'
         working-directory: apps/accounts
         env:
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
@@ -135,11 +99,11 @@ jobs:
           VITE_MARKETING_URL: ${{ vars.VITE_MARKETING_URL }}
         run: |
           node ../email/scripts/deployment.ts --check-auth
-          pnpm build --mode staging
+          pnpm build
           node ../email/scripts/deployment.ts --check-static-headers
 
-      - name: Build staging Dashboard and verify the generated Worker
-        if: inputs.application == 'dashboard' && inputs.target == 'staging'
+      - name: Build Dashboard and verify the generated Worker
+        if: inputs.application == 'dashboard'
         working-directory: apps/dashboard
         env:
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
@@ -147,18 +111,18 @@ jobs:
           VITE_MARKETING_URL: ${{ vars.VITE_MARKETING_URL }}
         run: |
           node ../email/scripts/deployment.ts --check-auth
-          CLOUDFLARE_ENV=staging pnpm build --mode staging
+          pnpm build
           node ../email/scripts/deployment.ts --check-bff-build
 
-      - name: Build staging Admin and verify the generated Worker
-        if: inputs.application == 'admin' && inputs.target == 'staging'
+      - name: Build Admin and verify the generated Worker
+        if: inputs.application == 'admin'
         working-directory: apps/admin
         env:
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
           VITE_ACCOUNTS_URL: ${{ vars.VITE_ACCOUNTS_URL }}
         run: |
           node ../email/scripts/deployment.ts --check-auth
-          CLOUDFLARE_ENV=staging pnpm build --mode staging
+          pnpm build
           node ../email/scripts/deployment.ts --check-bff-build
 
       - name: Deploy selected Worker
@@ -172,14 +136,11 @@ jobs:
           : "${WORKER:?Missing validated Worker selection}"
           : "${CLOUDFLARE_ACCOUNT_ID:?Missing environment secret CLOUDFLARE_ACCOUNT_ID}"
           : "${CLOUDFLARE_API_TOKEN:?Missing environment secret CLOUDFLARE_API_TOKEN}"
-          # Each BFF's Vite build already selected and flattened its environment.
-          case "$APPLICATION:$DEPLOY_TARGET" in
-            dashboard:staging|admin:staging)
+          case "$APPLICATION" in
+            dashboard|admin)
               pnpm exec wrangler deploy --cwd "../$APPLICATION" --config "dist/sdr_$APPLICATION/wrangler.json" ;;
-            marketing:staging|email:staging|accounts:staging)
-              pnpm exec wrangler deploy --cwd "../$APPLICATION" --env staging ;;
-            marketing:production|email:production)
-              pnpm exec wrangler deploy --cwd "../$APPLICATION" --env "" ;;
+            marketing|email|accounts)
+              pnpm exec wrangler deploy --cwd "../$APPLICATION" ;;
             *) exit 1 ;;
           esac
 
@@ -194,9 +155,6 @@ jobs:
             echo "- Commit: \`$GITHUB_SHA\`"
             echo "- Worker: ${WORKER:-not validated}"
             if [[ -n "$WORKER" ]]; then
-              echo "- Target: $DEPLOY_TARGET (${{ needs.preflight.outputs.environment }})"
-            fi
-            if [[ "$WORKER" == "sdr-marketing-staging" ]]; then
-              echo "- URL: https://staging.sdr.staleco.com"
+              echo "- Environment: sdr-production"
             fi
           } >> "$GITHUB_STEP_SUMMARY"

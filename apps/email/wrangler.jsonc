@@ -33,37 +33,6 @@
       "simple": { "limit": 10, "period": 60 }
     }
   ],
-  "env": {
-    "staging": {
-      "name": "sdr-email-staging",
-      "routes": [],
-      "vars": {
-        "EMAIL_FROM": "no-reply@sdr.staleco.com"
-      },
-      "secrets": { "required": ["TURNSTILE_SECRET"] },
-      "send_email": [
-        {
-          "name": "EMAIL",
-          "allowed_sender_addresses": ["no-reply@sdr.staleco.com"]
-        }
-      ],
-      "d1_databases": [
-        {
-          "binding": "WAITLIST_DB",
-          "database_name": "sdr-waitlist-staging",
-          "database_id": "76f01496-92d6-42e4-b238-359cfa239f54",
-          "migrations_dir": "migrations"
-        }
-      ],
-      "ratelimits": [
-        {
-          "name": "SIGNUP_LIMIT",
-          "namespace_id": "10011",
-          "simple": { "limit": 10, "period": 60 }
-        }
-      ]
-    }
-  },
   "observability": {
     "enabled": true,
     "redact_query_string": true,

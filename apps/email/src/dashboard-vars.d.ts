@@ -4,5 +4,4 @@ interface Env {
   TURNSTILE_HOSTNAMES?: string;
   WAITLIST_INTAKE?: string;
   WAITLIST_DISPATCH?: string;
-  WAITLIST_DIAGNOSTICS?: string;
 }

@@ -68,7 +68,7 @@ private waitlist service.
 ### `GET /api/me`
 
 - **Auth:** Required (Clerk session verified server-side via `@clerk/backend`)
-- **Behavior:** When `SDR_API` is unbound (including staging today), returns `{ "userId": "<clerk_user_id>" }` for identity verification only. When `SDR_API` is bound, queries `GET https://sdr-api.internal/internal/accounts/me` with `X-SDR-User-Id` and attaches `account` (`status`, `tier`, `limits`). Fails closed on unenrolled (`404` → `403`), malformed (`502`), or unavailable (`503`) backend responses.
+- **Behavior:** When `SDR_API` is unbound, returns `{ "userId": "<clerk_user_id>" }` for identity verification only. When `SDR_API` is bound, queries `GET https://sdr-api.internal/internal/accounts/me` with `X-SDR-User-Id` and attaches `account` (`status`, `tier`, `limits`). Fails closed on unenrolled (`404` → `403`), malformed (`502`), or unavailable (`503`) backend responses.
 - **Success (`200`, `SDR_API` unbound):**
 
 ```json
@@ -114,7 +114,7 @@ The Dashboard BFF implements `/api/keys`, `/api/keys/:id`, and `/api/usage` in
 [`sdr-api.ts`](../../apps/dashboard/src/worker/sdr-api.ts). All routes verify the
 Clerk session, return `Cache-Control: no-store`, and forward only the verified
 `userId` via `X-SDR-User-Id` to the private `SDR_API` Service Binding with a
-6,000 ms deadline. When `SDR_API` is unbound (including staging today), these
+6,000 ms deadline. When `SDR_API` is unbound, these
 endpoints fail closed with `503 unavailable`. The upstream `SDR_API` paths and
 payloads remain a proposed internal contract until confirmed against the `SDR`
 backend repository.
@@ -245,8 +245,8 @@ The Admin BFF implements account search and status updates in
 `/api/admin/*` Clerk session and `ADMIN_USER_IDS` checks, require a matching `Origin`
 (`403`), uncompressed `application/json` (`415`), no query string (`400`), and `<= 1,024`
 bytes (`413`), return `Cache-Control: no-store`, and forward only the verified admin ID
-via `X-SDR-Admin-Id` to `SDR_API` with a 6,000 ms deadline. When `SDR_API` is unbound
-(including staging today), both routes fail closed with `503 unavailable`. The upstream
+via `X-SDR-Admin-Id` to `SDR_API` with a 6,000 ms deadline. When `SDR_API` is unbound,
+both routes fail closed with `503 unavailable`. The upstream
 `/internal/admin/accounts/*` paths and payloads remain a proposed internal contract until
 confirmed against the `SDR` backend repository.
 

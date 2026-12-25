@@ -18,7 +18,7 @@ session); each opted-in interaction posts one bounded JSON payload (`<= 1,024` b
 
 - `apps/dashboard` runs behind the same-origin Hono BFF (`apps/dashboard/src/worker/app.ts`)
   using Web-standard APIs only.
-- When `SDR_API` is unbound (including staging today), `GET /api/me` returns `{ userId }`
+- When `SDR_API` is unbound, `GET /api/me` returns `{ userId }`
   for identity verification only and key/usage routes fail closed with `503`. When
   `SDR_API` is bound, `GET /api/me` queries `GET https://sdr-api.internal/internal/accounts/me`
   within a 6,000 ms deadline and fails closed on `404` → `403`, malformed (`502`), or

@@ -31,20 +31,19 @@ function devBff(): PluginOption {
 
 // The plugin flattens the binding into dist at build time. A deploy flag cannot retarget it.
 function buildBff(mode: string) {
-  if (mode !== "production" && mode !== "staging") {
-    throw new Error("Admin builds require production or staging mode.");
+  if (mode !== "production") {
+    throw new Error("Admin builds require production mode.");
   }
   return cloudflare({
     config(config) {
-      const suffix = mode === "staging" ? "-staging" : "";
       const binding = config.services?.find((service) => service.binding === "WAITLIST_ADMIN");
       if (
-        config.name !== `sdr-admin${suffix}` ||
-        binding?.service !== `sdr-email${suffix}` ||
+        config.name !== "sdr-admin" ||
+        binding?.service !== "sdr-email" ||
         binding.entrypoint !== "WaitlistAdmin"
       ) {
         throw new Error(
-          "Admin build target mismatch. Pair --mode staging with CLOUDFLARE_ENV=staging.",
+          "Admin build target mismatch: expected Worker sdr-admin bound to WaitlistAdmin on sdr-email.",
         );
       }
     },

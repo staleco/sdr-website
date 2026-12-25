@@ -3,7 +3,6 @@ import { waitlistSiteKey } from "./turnstile";
 import { removeFromWaitlist, requestVerification, verifyEmail } from "./waitlist";
 
 const origin = "https://sdr.example";
-const staging = "https://staging.sdr.staleco.com";
 const siteKey = "synthetic-public-key";
 const receive = vi.fn<typeof fetch>();
 const token = "ab".repeat(32);
@@ -26,12 +25,10 @@ afterEach(() => {
 });
 
 it.each([
-  ["staging", staging, "same-origin"],
-  ["staging", "https://sdr.staleco.com", "omit"],
-  ["production", staging, "omit"],
-  ["production", origin, "omit"],
-  ["development", "http://localhost:5173", "omit"],
-])("%s on %s uses credentials %s for all waitlist actions", async (mode, page, credentials) => {
+  ["production", "https://sdr.staleco.com"],
+  ["production", origin],
+  ["development", "http://localhost:5173"],
+])("%s on %s omits credentials for all waitlist actions", async (mode, page) => {
   vi.stubEnv("MODE", mode);
   vi.stubEnv("DEV", mode === "development");
   vi.stubEnv("VITE_WAITLIST_ORIGIN", page);
@@ -52,18 +49,15 @@ it.each([
       expect.objectContaining({
         method: "POST",
         mode: "same-origin",
-        credentials,
+        credentials: "omit",
         redirect: "error",
       }),
     );
   }
 });
 
-it("does not follow login redirects or replay private actions after Access expires", async () => {
-  vi.stubEnv("MODE", "staging");
-  vi.stubEnv("VITE_WAITLIST_ORIGIN", staging);
-  vi.stubGlobal("location", new URL(staging));
-  // A redirect with redirect: "error" rejects fetch. A login page can also return HTTP 200.
+it("does not follow redirects or replay private actions on non-JSON responses", async () => {
+  // A redirect with redirect: "error" rejects fetch. An error page can also return HTTP 200.
   receive
     .mockRejectedValueOnce(new TypeError("Redirect blocked"))
     .mockResolvedValueOnce(new Response("Sign in", { headers: { "Content-Type": "text/html" } }))
@@ -92,7 +86,7 @@ it("allows private link actions without a widget or enabled signup", async () =>
 });
 
 it.each([
-  [staging, origin],
+  ["https://other.sdr.example", origin],
   [origin, undefined],
   [origin, `${origin}/`],
   [origin, `${origin}:443`],
@@ -104,7 +98,7 @@ it.each([
   ["https://dev.localhost", "https://dev.localhost"],
   ["https://127.0.0.1", "https://127.0.0.1"],
 ])("keeps credentials and signup data off unapproved hosts (case %#)", async (page, configured) => {
-  vi.stubEnv("MODE", "staging");
+  vi.stubEnv("MODE", "production");
   vi.stubGlobal("location", new URL(page));
   vi.stubEnv("VITE_WAITLIST_ORIGIN", configured);
   expect(waitlistSiteKey()).toBeUndefined();

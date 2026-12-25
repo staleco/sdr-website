@@ -1,9 +1,12 @@
 # Cloudflare deployment setup
 
-Use this guide to configure and verify Marketing and Email at `https://staging.sdr.staleco.com`
-and to [stage Accounts, Dashboard and Admin](#stage-authentication) on separate hostnames.
-[GitHub Actions](deployment-github.md) publishes each Worker separately. Cloudflare Access
-protects the hostname only after you [configure the application](#protect-staging-with-cloudflare-access).
+> **MVP note:** The separate staging environment (`staging.sdr.staleco.com`, `sdr-*-staging`)
+> was removed from the repository for the MVP and will be reintroduced post-MVP. Historical
+> staging notes below are retained for reference; active deployments target the production
+> Workers (`sdr-*`) via `sdr-production` in [GitHub Actions](deployment-github.md).
+
+Use this guide to configure and verify Marketing, Email, Accounts, Dashboard and Admin on
+Cloudflare. [GitHub Actions](deployment-github.md) publishes each Worker separately.
 
 ## Setup status
 

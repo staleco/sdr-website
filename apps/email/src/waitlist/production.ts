@@ -1,5 +1,5 @@
 import { workerSender } from "../email/delivery/cloudflare";
-import { type Diagnostic, SIGNUP, createWaitlistApp, unavailable } from "./app";
+import { createWaitlistApp, unavailable } from "./app";
 import { processMail } from "./mail";
 import { marketingHost, workerAdmission } from "./origins";
 import type { Query } from "./registrations";
@@ -7,7 +7,6 @@ import { workerVerifier } from "./turnstile";
 import { cleanVerification } from "./verification";
 
 type Settings = Partial<Omit<Env, "WAITLIST_DB">>;
-const STAGING_ORIGIN = "https://staging.sdr.staleco.com";
 
 function waitlistMail(env: Settings) {
   const origin = env.WAITLIST_ORIGIN;
@@ -26,27 +25,13 @@ function signupVerifier(env: Settings) {
   return workerVerifier(env) ?? "turnstile_config";
 }
 
-function diagnosticResponse(reason: Diagnostic) {
-  const response = unavailable();
-  response.headers.set("X-Waitlist-Diagnostic", reason);
-  return response;
-}
-
 export function handlePublicRequest(request: Request, env: Settings, query: Query | undefined) {
   const admits = workerAdmission(env.WAITLIST_ORIGIN);
-  const diagnostics =
-    env.WAITLIST_DIAGNOSTICS === "true" &&
-    env.WAITLIST_ORIGIN === STAGING_ORIGIN &&
-    request.method === "POST" &&
-    request.url === STAGING_ORIGIN + SIGNUP &&
-    admits(request);
-  const fail = diagnostics ? diagnosticResponse : unavailable;
   const limiter = env.SIGNUP_LIMIT;
-  if (!query) return fail("database_binding");
-  if (typeof limiter?.limit !== "function") return fail("rate_limiter");
+  if (!query || typeof limiter?.limit !== "function") return unavailable();
   return createWaitlistApp(
     { admits, verify: signupVerifier(env), limit: (key) => limiter.limit({ key }), query },
-    fail,
+    unavailable,
   ).fetch(request);
 }
 

@@ -14,16 +14,17 @@ const DISALLOWED_CLIENT_MARKERS = [
 const SCANNED_ASSET_EXTENSIONS = new Set([".js", ".mjs", ".html", ".css"]);
 
 type AuthApp = "accounts" | "dashboard" | "admin";
+type DeployApp = "marketing" | "email" | AuthApp;
 type WorkerConfig = ReturnType<typeof readWorker>;
 
 function isAuthApp(app: string | undefined): app is AuthApp {
   return app === "accounts" || app === "dashboard" || app === "admin";
 }
 
-// Use the same source configuration and environment inheritance as Wrangler deploy.
-export function readWorker(app: "marketing" | "email" | AuthApp, env?: "staging") {
+// Use the same source configuration as Wrangler deploy.
+export function readWorker(app: DeployApp) {
   const config = resolve(import.meta.dirname, "../..", app, "wrangler.jsonc");
-  return unstable_readConfig({ config, env: env ?? "" });
+  return unstable_readConfig({ config, env: "" });
 }
 
 function checkAdminBinding(worker: WorkerConfig) {
@@ -31,15 +32,15 @@ function checkAdminBinding(worker: WorkerConfig) {
   if (
     worker.services?.length !== 1 ||
     binding?.binding !== "WAITLIST_ADMIN" ||
-    binding.service !== "sdr-email-staging" ||
+    binding.service !== "sdr-email" ||
     binding.environment !== undefined ||
     binding.entrypoint !== "WaitlistAdmin"
   ) {
-    throw new Error("Expected WAITLIST_ADMIN to target WaitlistAdmin on sdr-email-staging");
+    throw new Error("Expected WAITLIST_ADMIN to target WaitlistAdmin on sdr-email");
   }
 }
 
-function checkStagingBff(app: "dashboard" | "admin", worker: WorkerConfig) {
+function checkBff(app: "dashboard" | "admin", worker: WorkerConfig) {
   const paths = worker.assets?.run_worker_first;
   const secrets = [
     "CLERK_SECRET_KEY",
@@ -51,7 +52,7 @@ function checkStagingBff(app: "dashboard" | "admin", worker: WorkerConfig) {
     checkAdminBinding(worker);
     secrets.push("ADMIN_USER_IDS");
   } else if (worker.services?.length || worker.d1_databases.length) {
-    throw new Error("Staging Dashboard must not have Service Bindings or D1 access");
+    throw new Error("Dashboard must not declare unexpected Service Bindings or D1 access");
   }
   if (
     !worker.main ||
@@ -61,7 +62,7 @@ function checkStagingBff(app: "dashboard" | "admin", worker: WorkerConfig) {
     paths[0] !== "/api/*" ||
     !secrets.every((key) => worker.secrets?.required?.includes(key))
   ) {
-    throw new Error(`Missing staging ${app} API routing or required secrets`);
+    throw new Error(`Missing ${app} API routing or required secrets`);
   }
   const telemetry = worker.observability;
   if (
@@ -71,16 +72,16 @@ function checkStagingBff(app: "dashboard" | "admin", worker: WorkerConfig) {
     telemetry.logs.invocation_logs !== false ||
     telemetry.traces?.enabled !== false
   ) {
-    throw new Error(`Staging ${app} must disable request logging and tracing and redact queries`);
+    throw new Error(`${app} must disable request logging and tracing and redact queries`);
   }
 }
 
 export function checkAuthBuild(app: string | undefined, env: NodeJS.ProcessEnv) {
   if (!isAuthApp(app)) throw new Error("Invalid auth application");
   if (!/^pk_(test|live)_[A-Za-z0-9_-]+={0,2}$/.test(env.VITE_CLERK_PUBLISHABLE_KEY ?? "")) {
-    throw new Error("Set VITE_CLERK_PUBLISHABLE_KEY to the staging Clerk publishable key");
+    throw new Error("Set VITE_CLERK_PUBLISHABLE_KEY to a valid Clerk publishable key");
   }
-  const host = "staging.sdr.staleco.com";
+  const host = "sdr.staleco.com";
   const accounts = `https://accounts.${host}`;
   const marketing = `https://${host}`;
   const origins = {
@@ -97,8 +98,8 @@ export function checkAuthBuild(app: string | undefined, env: NodeJS.ProcessEnv) 
   }
 }
 
-function checkWaitlistDatabase(worker: WorkerConfig, suffix: string) {
-  const database = `sdr-waitlist${suffix}`;
+function checkWaitlistDatabase(worker: WorkerConfig) {
+  const database = "sdr-waitlist";
   const db = worker.d1_databases.find((binding) => binding.binding === "WAITLIST_DB");
   if (
     db?.database_name !== database ||
@@ -109,35 +110,21 @@ function checkWaitlistDatabase(worker: WorkerConfig, suffix: string) {
   }
 }
 
-export function deploymentWorker(
-  app: string | undefined,
-  target: string | undefined,
-  load = readWorker,
-) {
+export function deploymentWorker(app: string | undefined, load = readWorker) {
   const auth = isAuthApp(app);
   if (app !== "marketing" && app !== "email" && !auth) {
     throw new Error("Invalid deployment application");
   }
-  if (target !== "staging" && target !== "production") throw new Error("Invalid deployment target");
 
-  const staging = target === "staging";
-  if (auth && !staging) throw new Error("Accounts, Dashboard and Admin are staging-only");
-  const worker = load(app, staging ? "staging" : undefined);
-  const suffix = staging ? "-staging" : "";
-  const expected = `sdr-${app}${suffix}`;
+  const worker = load(app);
+  const expected = `sdr-${app}`;
   if (worker.name !== expected) throw new Error(`Expected Worker ${expected} in Wrangler config`);
 
-  if (
-    auth &&
-    (worker.workers_dev !== false ||
-      worker.preview_urls !== false ||
-      worker.route ||
-      worker.routes?.length)
-  ) {
-    throw new Error("Staging auth Workers must not publish public routes or preview URLs");
+  if (worker.workers_dev !== false || worker.preview_urls !== false) {
+    throw new Error("Workers must disable workers.dev and preview URLs");
   }
-  if (app === "admin" || app === "dashboard") checkStagingBff(app, worker);
-  if (app === "email") checkWaitlistDatabase(worker, suffix);
+  if (app === "admin" || app === "dashboard") checkBff(app, worker);
+  if (app === "email") checkWaitlistDatabase(worker);
   return worker.name;
 }
 
@@ -207,7 +194,7 @@ export function checkBundleHygiene(distDir: string, app: "marketing" | AuthApp) 
 }
 
 function main() {
-  const { APPLICATION, DEPLOY_TARGET, GITHUB_OUTPUT } = process.env;
+  const { APPLICATION, GITHUB_OUTPUT } = process.env;
   if (process.argv[2] === "--check-hardening") {
     const bundles: readonly ["marketing" | AuthApp, string][] = [
       ["marketing", "../../marketing/dist"],
@@ -221,7 +208,6 @@ function main() {
     return;
   }
   if (process.argv[2] === "--check-auth") {
-    if (DEPLOY_TARGET !== "staging") throw new Error("Expected staging auth build");
     return checkAuthBuild(APPLICATION, process.env);
   }
   if (process.argv[2] === "--check-static-headers") {
@@ -241,11 +227,9 @@ function main() {
       import.meta.dirname,
       `../../${APPLICATION}/dist/sdr_${APPLICATION}/wrangler.json`,
     );
-    return deploymentWorker(APPLICATION, DEPLOY_TARGET, () =>
-      unstable_readConfig({ config, env: "" }),
-    );
+    return deploymentWorker(APPLICATION, () => unstable_readConfig({ config, env: "" }));
   }
-  const worker = deploymentWorker(APPLICATION, DEPLOY_TARGET);
+  const worker = deploymentWorker(APPLICATION);
   if (!GITHUB_OUTPUT) throw new Error("Missing GitHub step output path");
   appendFileSync(GITHUB_OUTPUT, `worker=${worker}\n`);
 }

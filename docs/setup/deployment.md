@@ -1,7 +1,10 @@
 # Deployment Guide (Cloudflare Workers)
 
 The four browser apps use **Cloudflare Workers Static Assets**. The standalone Email Worker
-has no static assets. Only [staging Marketing](#staging-marketing-domain) declares a hostname.
+has no static assets. For the MVP, the repository uses a single production environment
+(`sdr-production` in GitHub Actions and top-level `wrangler.jsonc` targets). The separate
+staging environment was removed to avoid pre-launch overhead and will be reintroduced after
+the MVP.
 
 For the first Marketing deployment:
 
@@ -63,23 +66,23 @@ Using `uvx --from commitizen cz` avoids collisions with any global Node `cz` bin
 
 ## Waitlist staging
 
+> **MVP note:** The separate `env.staging` Wrangler targets and `sdr-staging` GitHub
+> Environment have been removed for the MVP and will be reintroduced post-MVP. The table
+> below reflects the active single-environment Worker inventory (`sdr-*`).
+
 Use the [readiness checklist](waitlist-readiness.md) to track acceptance and the
 [troubleshooting guide](waitlist-troubleshooting.md) to isolate a failing step.
 See [SDR-0002](../systems/0002-waitlist-and-transactional-email.md) for private links,
 [SDR-0003](../systems/0003-transactional-email-dispatch.md) for the two mail queues and
 [SDR-0004](../systems/0004-waitlist-administration.md) for admin operations.
 
-Use the `staging` environment in each workspace's `wrangler.jsonc`. Top-level configuration
-keeps the existing production names. The targets below are repository configuration; confirm
-the Cloudflare account, zone and deployed resources separately before publishing.
-
-| Workspace root | Staging Worker | Production Worker |
-| --- | --- | --- |
-| [`apps/email`](../../apps/email/wrangler.jsonc) | `sdr-email-staging` | `sdr-email` |
-| [`apps/marketing`](../../apps/marketing/wrangler.jsonc) | `sdr-marketing-staging` | `sdr-marketing` |
-| [`apps/accounts`](../../apps/accounts/wrangler.jsonc) | `sdr-accounts-staging` | `sdr-accounts` |
-| [`apps/dashboard`](../../apps/dashboard/wrangler.jsonc) | `sdr-dashboard-staging` | `sdr-dashboard` |
-| [`apps/admin`](../../apps/admin/wrangler.jsonc) | `sdr-admin-staging` | `sdr-admin` |
+| Workspace root | Production Worker |
+| --- | --- |
+| [`apps/email`](../../apps/email/wrangler.jsonc) | `sdr-email` |
+| [`apps/marketing`](../../apps/marketing/wrangler.jsonc) | `sdr-marketing` |
+| [`apps/accounts`](../../apps/accounts/wrangler.jsonc) | `sdr-accounts` |
+| [`apps/dashboard`](../../apps/dashboard/wrangler.jsonc) | `sdr-dashboard` |
+| [`apps/admin`](../../apps/admin/wrangler.jsonc) | `sdr-admin` |
 
 ### Where to change waitlist settings
 
