@@ -6,11 +6,14 @@ export interface CopyButtonProps {
   label?: string;
   compact?: boolean;
   disabled?: boolean;
+  onCopy?: () => void;
 }
 
-function useCopy(text: string) {
+function useCopy(text: string, onCopy?: () => void) {
   const [status, setStatus] = useState<"idle" | "copying" | "copied" | "error">("idle");
   const current = useRef({ text });
+  const copyCallback = useRef(onCopy);
+  copyCallback.current = onCopy;
   useEffect(() => {
     current.current = { text };
     setStatus("idle");
@@ -25,7 +28,10 @@ function useCopy(text: string) {
     setStatus("copying");
     try {
       await navigator.clipboard.writeText(source.text);
-      if (source === current.current) setStatus("copied");
+      if (source === current.current) {
+        setStatus("copied");
+        copyCallback.current?.();
+      }
     } catch {
       if (source === current.current) setStatus("error");
     }
@@ -33,8 +39,8 @@ function useCopy(text: string) {
   return { status, copy };
 }
 
-export function CopyButton({ text, label = "Copy", compact, disabled }: CopyButtonProps) {
-  const { status, copy } = useCopy(text);
+export function CopyButton({ text, label = "Copy", compact, disabled, onCopy }: CopyButtonProps) {
+  const { status, copy } = useCopy(text, onCopy);
   const captions = { idle: label, copying: "Copying…", copied: "Copied", error: "Retry copy" };
   const short = { idle: "CP", copying: "…", copied: "OK", error: "!" };
   return (

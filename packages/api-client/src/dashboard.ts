@@ -10,6 +10,7 @@ import type {
   ApiKeySummary,
   CreateApiKeyRequest,
   CreateApiKeyResponse,
+  DashboardAnalyticsEvent,
   KeyUsageSummary,
   UsageBucket,
   UsageTelemetryResponse,
@@ -32,6 +33,11 @@ export const ACCOUNT_STATUSES: readonly AccountStatus[] = [
   "suspended",
 ];
 export const API_KEY_STATUSES: readonly ApiKeyStatus[] = ["active", "revoked", "expired"];
+export const DASHBOARD_EXPERIMENTS: Record<string, readonly string[]> = {
+  quick_connect_order: ["cli_first", "mcp_first"],
+};
+
+const ISO_UTC_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 
 const MAX_KEYS_IN_RESPONSE = 100;
 const MAX_USAGE_SERIES = 31;
@@ -231,4 +237,26 @@ export function isUsageTelemetryResponse(value: unknown): value is UsageTelemetr
     value.byKey.length <= MAX_KEYS_IN_RESPONSE &&
     value.byKey.every(isKeyUsageSummary)
   );
+}
+
+export function isDashboardAnalyticsEvent(value: unknown): value is DashboardAnalyticsEvent {
+  if (!isRecord(value)) return false;
+  if (typeof value.occurredAt !== "string" || !ISO_UTC_TIMESTAMP.test(value.occurredAt)) {
+    return false;
+  }
+  if (value.name === "quick_connect_viewed") {
+    return Object.keys(value).length === 2;
+  }
+  if (value.name === "quick_connect_selected") {
+    return Object.keys(value).length === 3 && (value.method === "cli" || value.method === "mcp");
+  }
+  if (value.name === "experiment_exposed") {
+    if (Object.keys(value).length !== 4) return false;
+    if (typeof value.experiment !== "string" || typeof value.variant !== "string") return false;
+    const allowed = Object.hasOwn(DASHBOARD_EXPERIMENTS, value.experiment)
+      ? DASHBOARD_EXPERIMENTS[value.experiment]
+      : undefined;
+    return !!allowed && allowed.includes(value.variant);
+  }
+  return false;
 }

@@ -8,8 +8,10 @@ import {
   useMediaQuery,
   useTheme,
 } from "@staleco/sdr-components";
+import { useDashboardAnalytics } from "../components/DashboardAnalytics";
 import { PageHeader } from "../components/PageHeader";
 import { type AccountView, manageUrl } from "../lib/accounts-url";
+import type { AnalyticsConsent } from "../lib/analytics/consent";
 import { Security } from "./Security";
 import styles from "./Settings.module.css";
 import type { Workspace } from "./workspace";
@@ -84,6 +86,55 @@ function Profile({ user, href }: { user: User; href: (view: AccountView) => stri
   );
 }
 
+function analyticsStatusCopy(consent: AnalyticsConsent): string {
+  switch (consent.state) {
+    case "granted":
+      return "Optional dashboard analytics is on for Quick Connect setup events.";
+    case "refused":
+      return "Analytics declined. Optional analytics is off.";
+    case "withdrawn":
+      return "Consent withdrawn. Optional analytics is off.";
+    case "expired":
+      return "Your analytics preference expired. Optional analytics is off.";
+    case "unavailable":
+      return "Could not verify browser storage. Optional analytics is off for this visit.";
+    default:
+      return "Optional analytics is off by default. Key creation and secrets are never tracked.";
+  }
+}
+
+function AnalyticsPreference() {
+  const { enabled, consent, grant, refuse, withdraw } = useDashboardAnalytics();
+  if (!enabled) return null;
+  return (
+    <section>
+      <header>
+        <h2>Analytics</h2>
+        <span>{consent.state === "granted" ? "Opted in" : "Off"}</span>
+      </header>
+      <output>{analyticsStatusCopy(consent)}</output>
+      <div className={styles.analyticsActions}>
+        {consent.state === "granted" ? (
+          <Button variant="outline" onClick={withdraw}>
+            Withdraw consent
+          </Button>
+        ) : (
+          <>
+            <Button variant="outline" onClick={grant}>
+              Allow analytics
+            </Button>
+            {consent.state !== "refused" && (
+              <Button variant="outline" onClick={refuse}>
+                Decline
+              </Button>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function Preferences({ workspace }: { workspace?: Limits }) {
   const { preference, setPreference } = useTheme();
   return (
@@ -95,6 +146,7 @@ function Preferences({ workspace }: { workspace?: Limits }) {
         <ThemeSelector value={preference} onChange={setPreference} />
         <p>Synced with Archival Paper Light and Obsidian Dark tokens.</p>
       </section>
+      <AnalyticsPreference />
       <section>
         <header>
           <h2>Workspace Limits</h2>

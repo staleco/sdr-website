@@ -43,3 +43,21 @@ it("ignores a stale clipboard response after the displayed command changes", asy
   expect(writeText).toHaveBeenCalledWith("sdr --help");
   expect(screen.getByRole("button")).toBeEnabled();
 });
+
+it("invokes onCopy only when clipboard copy succeeds", async () => {
+  const onCopy = vi.fn();
+  const writeText = vi
+    .fn()
+    .mockRejectedValueOnce(new Error("denied"))
+    .mockResolvedValueOnce(undefined);
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  render(<CodePanel label="CLI" code="sdr auth login" onCopy={onCopy} />);
+
+  fireEvent.click(screen.getByRole("button"));
+  expect(await screen.findByText(/Could not copy/)).toBeInTheDocument();
+  expect(onCopy).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole("button"));
+  expect(await screen.findByText("Copied to clipboard")).toBeInTheDocument();
+  expect(onCopy).toHaveBeenCalledTimes(1);
+});

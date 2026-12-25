@@ -43,15 +43,20 @@ not authorize it.
 | SDR backend | Enforce quotas and produce usage counters and approved activity aggregates. Keep request content out of reporting. |
 | Operations | Keep restricted security and reliability logs separate from growth reporting. |
 
-The [BFF reference](bff-api.md) has no analytics endpoint today. Review a future dashboard
-contract before implementation. Never forward browser headers, cookies, user-supplied identity
+Dashboard implements `POST /api/analytics` in [the BFF reference](bff-api.md#api-keys-and-usage-telemetry-sdr_api-required)
+with opt-in browser controls (`sdr.dashboard.analytics.consent.v1`, off by default behind
+`VITE_DASHBOARD_ANALYTICS="true"`), HMAC-SHA256 opaque subject IDs (`ANALYTICS_ID_SECRET`),
+and strict allowlisting for `quick_connect_viewed`, `quick_connect_selected`, and reviewed
+`experiment_exposed` events. Live activation remains gated on policy review and provider
+verification. Never forward browser headers, cookies, user-supplied identity
 or whole API responses to PostHog. Shared UI components expose interactions; the app decides
 which events qualify. Shared styles and components do not initialize analytics.
 
 ## Initial event contract
 
 Marketing events use `schema_version: 3`, `source: marketing`, a page category, an occurrence
-time and a [visit identifier](#consent-and-identity). Dashboard and experiment events remain proposals.
+time and a [visit identifier](#consent-and-identity). Dashboard events use `schema_version: 1`,
+`source: dashboard`, an occurrence time, and an HMAC-derived opaque account ID (`sdr_dash_<hex>`).
 Only marketing can emit `marketing_*`, only the dashboard can emit `quick_connect_*`, and
 experiments must match their approved source. The table lists the only event-specific fields.
 Use enumerated values from app state, never raw URLs, DOM text or callback payloads.

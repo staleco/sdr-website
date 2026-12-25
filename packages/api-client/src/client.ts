@@ -3,6 +3,7 @@ import {
   isApiKeyInventoryResponse,
   isCreateApiKeyRequest,
   isCreateApiKeyResponse,
+  isDashboardAnalyticsEvent,
   isUsageTelemetryResponse,
   isUsageWindow,
   isValidKeyId,
@@ -15,6 +16,7 @@ import type {
   ApiKeyInventoryResponse,
   CreateApiKeyRequest,
   CreateApiKeyResponse,
+  DashboardAnalyticsEvent,
   HealthResponse,
   UsageTelemetryResponse,
   UsageWindowParam,
@@ -70,7 +72,8 @@ function createRequester(options: ApiClientOptions = {}) {
       },
     });
 
-    const payload: unknown = await response.json().catch(() => null);
+    const payload: unknown =
+      response.status === 204 ? null : await response.json().catch(() => null);
 
     if (!response.ok) {
       if (isErrorEnvelope(payload)) {
@@ -81,6 +84,10 @@ function createRequester(options: ApiClientOptions = {}) {
         "unexpected_error",
         `Request failed with status ${response.status}`,
       );
+    }
+
+    if (response.status === 204) {
+      return undefined as T;
     }
 
     return (payload as ApiDataEnvelope<T>).data;
@@ -165,6 +172,24 @@ export function createApiClient(options: ApiClientOptions = {}) {
         throw new ApiError(502, "invalid_response", "Invalid usage telemetry response");
       }
       return data;
+    },
+    sendAnalyticsEvent: async (
+      event: DashboardAnalyticsEvent,
+      signal?: AbortSignal,
+    ): Promise<void> => {
+      if (!isDashboardAnalyticsEvent(event)) {
+        throw new ApiError(400, "invalid_request", "Invalid analytics event");
+      }
+      await request<void>("/api/analytics", {
+        method: "POST",
+        mode: "same-origin",
+        redirect: "error",
+        cache: "no-store",
+        referrerPolicy: "strict-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(event),
+        signal,
+      });
     },
   };
 }

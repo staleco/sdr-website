@@ -135,6 +135,15 @@ backend repository.
   `{ data: { ok: true } }` on upstream `200`/`204`.
 - **`GET /api/usage`** (`200`): Accepts optional `?window=24h|7d|30d` (default `30d`;
   rejects extra or unknown params with `400`). Returns `{ data: { window, quota, totals, series, byKey } }`.
+- **`POST /api/analytics`** (`204`): Optional opt-in telemetry relay implemented in
+  [`analytics.ts`](../../apps/dashboard/src/worker/analytics.ts). Requires a verified
+  session (`401`), matching `Origin` (`403`), uncompressed `application/json` `<= 1,024`
+  bytes (`415`/`400`), no query string (`400`), and an allowlisted event
+  (`quick_connect_viewed`, `quick_connect_selected`, or `experiment_exposed`). When
+  `SDR_API` is bound, denies non-active or unenrolled accounts (`403`). Derives an
+  opaque HMAC-SHA256 `distinct_id` (`ANALYTICS_ID_SECRET`) and forwards only when
+  `DASHBOARD_ANALYTICS="true"` and valid PostHog bindings are present; otherwise returns
+  `204` silently without retrying.
 
 Mapped upstream failures return `400 invalid_request`, `403 forbidden`, `404 not_found`,
 `409 conflict`, `429 rate_limited`, `502 bad_gateway`/`invalid_response`, or

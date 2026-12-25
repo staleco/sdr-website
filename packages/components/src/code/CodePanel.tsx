@@ -11,6 +11,7 @@ export interface CodePanelProps {
   dense?: boolean;
   bordered?: boolean;
   highlight?: string;
+  onCopy?: () => void;
 }
 
 export function CodePanel({
@@ -20,13 +21,14 @@ export function CodePanel({
   dense,
   bordered,
   highlight,
+  onCopy,
 }: CodePanelProps) {
   const index = highlight ? code.indexOf(highlight) : -1;
   return (
     <div className={styles.plate} data-dense={dense} data-bordered={bordered} data-format={format}>
       <div className={styles.header}>
         {label}
-        <CopyButton text={code} />
+        <CopyButton text={code} onCopy={onCopy} />
       </div>
       <pre>
         {format === "command" && <span aria-hidden="true">$ </span>}

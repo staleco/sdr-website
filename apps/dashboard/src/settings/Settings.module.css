@@ -137,6 +137,12 @@
 .preferences fieldset {
   margin-top: var(--sdr-space-3-5);
 }
+.analyticsActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sdr-space-2);
+  margin-top: var(--sdr-space-3);
+}
 .danger {
   margin-top: auto;
   background: var(--sdr-danger-surface);

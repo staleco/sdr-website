@@ -2,6 +2,7 @@ import { useAuth } from "@clerk/clerk-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import { type MutableRefObject, useEffect, useRef, useState } from "react";
+import { DashboardAnalyticsProvider } from "./components/DashboardAnalytics";
 import { SessionNotice } from "./components/SessionNotice";
 import { createDashboardRouter } from "./lib/router";
 import type { Session } from "./lib/session";
@@ -32,7 +33,9 @@ function SessionRouter({
 
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <DashboardAnalyticsProvider>
+        <RouterProvider router={router} />
+      </DashboardAnalyticsProvider>
     </QueryClientProvider>
   );
 }

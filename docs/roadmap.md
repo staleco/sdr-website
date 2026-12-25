@@ -111,9 +111,13 @@ intact. SDR-specific Clerk DNS activation and authentication Worker provisioning
   `inactive`, `suspended`), and session-scoped TanStack Query route wiring on `/`,
   `/keys`, `/keys/new`, `/usage`, and `/settings`; confirming the upstream `SDR` backend
   contract and live `SDR_API` Service Binding remain open.
-- Complete the [launch policy review](setup/deployment.md#legal-publication) and publish the four
-  launch documents. Finalize backend activity metrics and dashboard consent and event contracts, then validate
-  authenticated analytics, interface flags and experiments with synthetic data.
+- Implemented opt-in Dashboard analytics and experiment exposure contracts offline
+  (`sdr.dashboard.analytics.consent.v1`, `Settings` consent controls behind
+  `VITE_DASHBOARD_ANALYTICS="true"`, `QuickConnect` reach/selection events, and
+  `POST /api/analytics` BFF relay with opaque HMAC-SHA256 subject IDs). Completing the
+  [launch policy review](setup/deployment.md#legal-publication), publishing the four
+  launch documents, finalizing backend activity metrics, and verifying live PostHog
+  activation remain open.
 
 ## Phase 5 — Production Hardening (Planned)
 

@@ -175,4 +175,39 @@ describe("dashboard apiClient key & usage operations", () => {
       code: "invalid_response",
     });
   });
+
+  it("validates dashboard analytics events and sends approved payloads to /api/analytics", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 204 }));
+    const client = createApiClient({ fetchImpl });
+    const occurredAt = "2026-12-24T12:00:00.000Z";
+
+    await expect(
+      client.sendAnalyticsEvent({
+        name: "experiment_exposed",
+        experiment: "unknown_exp",
+        variant: "a",
+        occurredAt,
+      }),
+    ).rejects.toMatchObject({ status: 400, code: "invalid_request" });
+    await expect(
+      client.sendAnalyticsEvent({
+        name: "quick_connect_viewed",
+        occurredAt: "not-a-date",
+      }),
+    ).rejects.toMatchObject({ status: 400, code: "invalid_request" });
+    expect(fetchImpl).not.toHaveBeenCalled();
+
+    const event = { name: "quick_connect_selected", method: "cli", occurredAt } as const;
+    await expect(client.sendAnalyticsEvent(event)).resolves.toBeUndefined();
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "/api/analytics",
+      expect.objectContaining({
+        method: "POST",
+        mode: "same-origin",
+        redirect: "error",
+        cache: "no-store",
+        body: JSON.stringify(event),
+      }),
+    );
+  });
 });

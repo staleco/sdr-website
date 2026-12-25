@@ -511,11 +511,15 @@ host with `pnpm --filter @staleco/sdr-email exec wrangler types --include-runtim
   - `VITE_CLERK_PUBLISHABLE_KEY`
   - `VITE_ACCOUNTS_URL` (required HTTPS Accounts origin outside development)
   - `VITE_MARKETING_URL` (required by the staging workflow for the `/capabilities` link)
+  - `VITE_DASHBOARD_ANALYTICS` (optional; set to `true` only after launch policy review to expose opt-in analytics controls in Settings; defaults to off)
 - **Worker secrets (never prefix with `VITE_`):**
   - `CLERK_SECRET_KEY` — secret key of the matching Clerk instance.
   - `CLERK_PUBLISHABLE_KEY` — required in every environment and must match the browser build.
   - `CLERK_ISSUER` — exact HTTPS Frontend API origin for the approved Clerk instance.
   - `DASHBOARD_ORIGIN` — exact Dashboard origin, also its only authorized party.
+  - Optional dashboard analytics delivery bindings (off by default, not required for deployment):
+    `DASHBOARD_ANALYTICS="true"`, `POSTHOG_REGION` (`eu` | `us`), `POSTHOG_PROJECT_TOKEN`, and
+    `ANALYTICS_ID_SECRET` (HMAC secret for opaque `distinct_id` derivation).
 - **Staging scope:** [verify the sign-in fallback](deployment-cloudflare.md#verify-the-dashboard-fallback)
   with `/api/me`. Dashboard has no waitlist access. A future `SDR_API` binding for live
   account, key and usage operations requires a separate review of the deployment checks.

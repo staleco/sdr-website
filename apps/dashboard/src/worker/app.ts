@@ -1,5 +1,6 @@
 import type { ApiDataEnvelope, ApiErrorEnvelope, HealthResponse } from "@staleco/sdr-api-client";
 import { Hono, type MiddlewareHandler } from "hono";
+import { handleAnalyticsEvent } from "./analytics";
 import {
   handleAccountMe,
   handleCreateKey,
@@ -67,7 +68,13 @@ export function createBffApp(deps: BffDependencies) {
   });
 
   const requireSession = sessionMiddleware(deps.verifySession);
-  for (const path of ["/api/me", "/api/keys", "/api/keys/*", "/api/usage"] as const) {
+  for (const path of [
+    "/api/me",
+    "/api/keys",
+    "/api/keys/*",
+    "/api/usage",
+    "/api/analytics",
+  ] as const) {
     app.use(path, requireSession);
   }
 
@@ -79,6 +86,9 @@ export function createBffApp(deps: BffDependencies) {
     handleRevokeKey(c.req.raw, c.req.param("id"), c.get("userId"), deps.sdrApi),
   );
   app.get("/api/usage", (c) => handleUsage(c.req.raw, c.get("userId"), deps.sdrApi));
+  app.post("/api/analytics", (c) =>
+    handleAnalyticsEvent(c.req.raw, c.get("userId"), deps.sdrApi, deps.analytics),
+  );
 
   app.all("/api/*", (c) => {
     return c.json(errorResponse("not_found", "API route not found"), 404);

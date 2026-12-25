@@ -72,8 +72,8 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
   - One-time in-memory secret reveal via component state only (never persisted to TanStack Query cache, `localStorage`, `sessionStorage`, cookies, or logs)
 - [x] **Revoke Key (`DELETE /api/keys/:id`):** BFF route, `api-client` validation, and `/keys` revocation dialog + `apiKeyKeys` / `usageKeys` query invalidation implemented offline; confirm upstream `SDR` contract
 - [x] **Usage Telemetry (`GET /api/usage?window=24h|7d|30d`):** BFF route, `api-client` validation, and `/usage` + Overview window-switching queries implemented offline (`24h`/`7d`/`30d` series, surface breakdown, quota, per-key totals); confirm upstream `SDR` contract
-- [ ] **In-Flow Quick Connect:** copyable Go CLI login and MCP server (`POST /mcp`) configuration snippets with placeholder tokens
-- [ ] **Dashboard Analytics, Feature Flags & Experiments:** implement separately consented dashboard events and reviewed interface experiments per [ADR-0008](decisions/0008-posthog-analytics-and-data-policy.md). Exclude signup and secret handling, use opaque dashboard IDs and verify the [data platform safeguards](architecture/data-platform.md) before activation.
+- [x] **In-Flow Quick Connect:** copyable Go CLI login and MCP server (`POST /mcp`) configuration snippets with placeholder tokens (wired on Overview and key creation screens)
+- [x] **Dashboard Analytics, Feature Flags & Experiments (offline):** opt-in consent store, `Settings` controls (`VITE_DASHBOARD_ANALYTICS="true"`, off by default), `QuickConnect` events, and `POST /api/analytics` BFF relay with opaque HMAC-SHA256 IDs per [ADR-0008](decisions/0008-posthog-analytics-and-data-policy.md); live PostHog activation and [data platform safeguards](architecture/data-platform.md) review remain open
 
 ## `v1.0` — Production Hardening
 

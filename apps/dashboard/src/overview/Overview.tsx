@@ -1,4 +1,6 @@
 import { CodePanel, useMediaQuery } from "@staleco/sdr-components";
+import { useEffect } from "react";
+import { useDashboardAnalytics } from "../components/DashboardAnalytics";
 import { PageHeader } from "../components/PageHeader";
 import type { Range } from "../usage/model";
 import { Inventory } from "./Inventory";
@@ -31,7 +33,11 @@ export function Overview({
 
 function QuickConnect({ snapshot }: OverviewProps) {
   const compact = useMediaQuery("(max-width: 74.99rem)");
+  const { trackQuickConnectViewed, trackQuickConnectSelected } = useDashboardAnalytics();
   const snippets = snapshot?.connect;
+  useEffect(() => {
+    if (snippets) trackQuickConnectViewed();
+  }, [snippets, trackQuickConnectViewed]);
   const hint = snapshot?.keys.length
     ? compact
       ? "CLI · MCP"
@@ -50,6 +56,7 @@ function QuickConnect({ snapshot }: OverviewProps) {
             code={snippets.command}
             highlight="${SDR_API_KEY}"
             dense={compact}
+            onCopy={() => trackQuickConnectSelected("cli")}
           />
           <CodePanel
             label="Remote MCP"
@@ -57,6 +64,7 @@ function QuickConnect({ snapshot }: OverviewProps) {
             highlight="${SDR_API_KEY}"
             dense={compact}
             code={compact ? snippets.compactConfiguration : snippets.configuration}
+            onCopy={() => trackQuickConnectSelected("mcp")}
           />
         </>
       ) : (

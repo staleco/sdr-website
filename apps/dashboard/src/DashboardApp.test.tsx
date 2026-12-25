@@ -483,3 +483,75 @@ it("gates non-active GET /api/me accounts before key queries and surfaces active
   expect(screen.getByText("5 active keys")).toBeVisible();
   expect(request).toHaveBeenCalledTimes(1);
 });
+
+it("keeps dashboard analytics off by default and sends Quick Connect events only while opted in", async () => {
+  vi.stubEnv("VITE_DASHBOARD_ANALYTICS", "true");
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  const analyticsPayloads: Record<string, unknown>[] = [];
+  const sampleInventory = {
+    keys: [],
+    limits: { maxActiveKeys: 5, defaultExpiration: "30d" },
+  };
+  const sampleUsage = {
+    window: "30d",
+    quota: { used: 0, limit: 1000, resetsAt: "2026-12-25T00:00:00Z" },
+    totals: {
+      requests: 0,
+      cli: 0,
+      mcp: 0,
+      http: 0,
+      rateLimited: 0,
+      authErrors: 0,
+      successRate: null,
+      latencyMs: null,
+    },
+    series: [],
+    byKey: [],
+  };
+
+  request.mockImplementation(async (input, init) => {
+    const url = String(input);
+    if (url === "/api/me") return me("user_a");
+    if (url === "/api/keys") return Response.json({ data: sampleInventory });
+    if (url === "/api/usage?window=30d") return Response.json({ data: sampleUsage });
+    if (url === "/api/analytics" && init?.method === "POST") {
+      analyticsPayloads.push(JSON.parse(String(init.body)));
+      return new Response(null, { status: 204 });
+    }
+    return unavailable();
+  });
+
+  history.replaceState(null, "", "/");
+  render(<DashboardApp />);
+  expect(await screen.findByRole("heading", { name: "Quick Connect" })).toBeVisible();
+  expect(analyticsPayloads).toHaveLength(0);
+
+  fireEvent.click(screen.getByRole("link", { name: "Settings" }));
+  clerk.sessions.mockResolvedValueOnce([]);
+  fireEvent.click(await screen.findByRole("button", { name: "Allow analytics" }));
+  expect(screen.getByRole("button", { name: "Withdraw consent" })).toBeVisible();
+
+  fireEvent.click(screen.getByRole("link", { name: "Overview" }));
+  await screen.findByRole("heading", { name: "Quick Connect" });
+  const [copyCli] = await screen.findAllByRole("button", { name: "Copy" });
+  if (!copyCli) throw new Error("Missing Copy button");
+  fireEvent.click(copyCli);
+  expect(await screen.findByText("Copied to clipboard")).toBeInTheDocument();
+
+  expect(analyticsPayloads.map((p) => p.name)).toEqual([
+    "quick_connect_viewed",
+    "quick_connect_selected",
+  ]);
+  expect(analyticsPayloads[1]?.method).toBe("cli");
+
+  fireEvent.click(screen.getByRole("link", { name: "Settings" }));
+  clerk.sessions.mockResolvedValueOnce([]);
+  fireEvent.click(await screen.findByRole("button", { name: "Withdraw consent" }));
+  fireEvent.click(screen.getByRole("link", { name: "Overview" }));
+  await screen.findByRole("heading", { name: "Quick Connect" });
+  const [copyAgain] = await screen.findAllByRole("button", { name: "Copy" });
+  if (!copyAgain) throw new Error("Missing Copy button");
+  fireEvent.click(copyAgain);
+  expect(analyticsPayloads).toHaveLength(2);
+});

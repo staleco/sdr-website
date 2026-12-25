@@ -113,3 +113,10 @@ export interface UsageTelemetryResponse {
   series: UsageBucket[];
   byKey: KeyUsageSummary[];
 }
+
+export type QuickConnectMethod = "cli" | "mcp";
+
+export type DashboardAnalyticsEvent =
+  | { name: "quick_connect_viewed"; occurredAt: string }
+  | { name: "quick_connect_selected"; method: QuickConnectMethod; occurredAt: string }
+  | { name: "experiment_exposed"; experiment: string; variant: string; occurredAt: string };
