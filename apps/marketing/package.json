@@ -20,6 +20,7 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@staleco/sdr-dev-runtime": "workspace:*",
     "@tanstack/router-plugin": "^1.114.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",

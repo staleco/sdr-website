@@ -79,7 +79,8 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 ## `v1.0` — Production Hardening
 
 - [ ] End-to-end tests covering auth guards, waitlist gating, key creation/reveal/revocation, and usage views
-- [ ] Security header audit, CSP review, and BFF fail-closed verification
+- [x] Security headers & CSP generation implemented offline (`_headers` via Vite builds for static apps, API security headers on Dashboard, Admin, and Email Workers); live browser/deployed header verification and BFF fail-closed live checks remain open before `v1.0`
+- [ ] Security header audit, CSP review, and BFF fail-closed verification (live staging & production)
 - [ ] Production Marketing, Dashboard and Admin domains, the agreed authentication host, Clerk production keys, Cloudflare Access on `admin.*`, and `SDR_API` Service Binding verification per [Deployment Guide](setup/deployment.md)
 
 ## `Post-v1` — Explicitly Deferred (Future ADRs Required)

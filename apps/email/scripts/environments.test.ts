@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { checkAuthBuild, deploymentWorker, readWorker } from "./deployment";
+import { checkAssetHeaders, checkAuthBuild, deploymentWorker, readWorker } from "./deployment";
 
 function targets(env?: "staging") {
   return {
@@ -287,3 +287,19 @@ it.each([production.email, staging.email])(
     });
   },
 );
+
+it("validates built static asset security headers and rejects dev CSP rules", () => {
+  const valid = [
+    "/*",
+    "  Content-Security-Policy: default-src 'self'; script-src 'self' https://clerk.staging.sdr.staleco.com",
+    "  X-Content-Type-Options: nosniff",
+    "  X-Frame-Options: DENY",
+    "  Referrer-Policy: strict-origin-when-cross-origin",
+  ].join("\n");
+  expect(() => checkAssetHeaders(valid)).not.toThrow();
+  expect(() => checkAssetHeaders("/*\n  X-Frame-Options: DENY\n")).toThrow("required security");
+  expect(() => checkAssetHeaders(`${valid} 'unsafe-eval'`)).toThrow("disallowed development");
+  expect(() => checkAssetHeaders(`${valid} https://foo.clerk.accounts.dev`)).toThrow(
+    "disallowed development",
+  );
+});

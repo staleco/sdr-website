@@ -69,4 +69,20 @@ describe("dashboard BFF app", () => {
       error: { code: "not_found", message: "API route not found" },
     });
   });
+
+  it("attaches API security headers on public, authenticated, and error responses", async () => {
+    const app = createBffApp({
+      verifySession: async () => null,
+    });
+    for (const path of ["/api/health", "/api/me", "/api/unknown"]) {
+      const response = await app.request(path);
+      expect(response.headers.get("Content-Security-Policy")).toBe(
+        "default-src 'none'; frame-ancestors 'none'",
+      );
+      expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+      expect(response.headers.get("X-Frame-Options")).toBe("DENY");
+      expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
+      expect(response.headers.get("Permissions-Policy")).toContain("camera=()");
+    }
+  });
 });

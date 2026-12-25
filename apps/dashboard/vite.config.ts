@@ -1,5 +1,5 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
-import { nodeBff, pickDevRuntime } from "@staleco/sdr-dev-runtime";
+import { nodeBff, pickDevRuntime, securityHeadersPlugin } from "@staleco/sdr-dev-runtime";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { type PluginOption, defineConfig } from "vite";
@@ -55,5 +55,6 @@ export default defineConfig(({ command, mode }) => ({
     }),
     react(),
     command === "serve" ? devBff() : buildBff(mode),
+    securityHeadersPlugin("dashboard"),
   ],
 }));

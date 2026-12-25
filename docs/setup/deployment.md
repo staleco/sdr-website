@@ -241,6 +241,14 @@ Pasting the SQL into the dashboard would bypass Wrangler's migration history.
   omit Accounts links without a valid HTTPS destination. Waitlist signup works independently.
 - Configure [public waitlist inputs](#waitlist-operating-controls) at build time.
 - Requires no Clerk keys or Worker secrets.
+- **Security headers:** Production and staging Vite builds generate `_headers` in the static
+  output via [`securityHeadersPlugin`](../../packages/dev-runtime/src/security-headers.ts)
+  with strict CSP (narrowing `script-src`/`frame-src` to Turnstile only when
+  `VITE_WAITLIST_INTAKE=true`, `connect-src` to the selected PostHog ingest host only when
+  `VITE_WAITLIST_ANALYTICS=true`, and `Referrer-Policy: no-referrer` on `/verify` and
+  `/unsubscribe`). Clerk apps (`accounts`, `dashboard`, `admin`) similarly narrow their
+  Clerk FAPI origin from `VITE_CLERK_PUBLISHABLE_KEY` at build time, while HSTS remains
+  managed at the Cloudflare zone edge.
 
 ### Waitlist analytics
 

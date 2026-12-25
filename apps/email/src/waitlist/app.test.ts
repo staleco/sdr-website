@@ -243,4 +243,22 @@ describe("POST /waitlist/signup", () => {
     await Promise.resolve();
     expect(insert).not.toHaveBeenCalled();
   });
+
+  it("attaches API security headers on waitlist success and error responses", async () => {
+    const { app, post } = setup();
+    for (const response of [
+      await post(),
+      await post("{"),
+      await app.request("https://sdr.example/waitlist/signup", { method: "GET" }),
+    ]) {
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+      expect(response.headers.get("Content-Security-Policy")).toBe(
+        "default-src 'none'; frame-ancestors 'none'",
+      );
+      expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+      expect(response.headers.get("X-Frame-Options")).toBe("DENY");
+      expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
+      expect(response.headers.get("Permissions-Policy")).toContain("camera=()");
+    }
+  });
 });

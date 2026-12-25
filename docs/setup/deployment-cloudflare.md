@@ -180,6 +180,9 @@ after checking the destinations, authentication and edge policy.
 6. Inspect active versions. Both BFFs must handle `/api/*` before static assets.
    Dashboard verifies Clerk identity only. It must have no Service Bindings or D1.
    Only Admin gets `WAITLIST_ADMIN` targeting `WaitlistAdmin` on `sdr-email-staging`.
+   Confirm built static assets include `_headers` (with exact Clerk FAPI CSP, no
+   `'unsafe-eval'`, and no `clerk.accounts.dev`), API endpoints return `X-Content-Type-Options: nosniff`
+   and `default-src 'none'`, and Cloudflare edge SSL/HSTS settings are active on the zone.
 7. Attach the exact Custom Domains under **Domains & Routes**. Start with Dashboard
    and check HTTPS and `/api/health` before attaching Accounts. Verify the fallback
    below, then attach Admin behind Access. After every deployment, recheck domains,

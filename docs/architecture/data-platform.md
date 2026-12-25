@@ -183,6 +183,8 @@ Explain the limits of locating expired marketing sessions without creating a new
 1. **Before collection:** publish the notice and controls, review PostHog Cloud
    EU processing and any proxy, and verify network metadata (including IP address and user
    agent), access, retention, transfers and deletion. A region selection alone is insufficient.
+   Marketing builds emit `_headers` from `VITE_WAITLIST_ANALYTICS` and `VITE_POSTHOG_REGION`
+   so `connect-src` allows the matching ingest host only when collection is enabled.
 2. **Before rollout:** use synthetic sessions to verify no analytics traffic before consent, after
    withdrawal or on excluded routes. Inspect allowed payloads, check account switching,
    duplicate navigation and provider failure, and reconcile sample counts with known inputs.

@@ -76,6 +76,10 @@ it("forwards only validated commands with server-derived actors and no caching",
   review.mockResolvedValueOnce(page);
   const response = await post("search", filter);
   expect(response.headers.get("Cache-Control")).toBe("no-store");
+  expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+  expect(response.headers.get("Content-Security-Policy")).toBe(
+    "default-src 'none'; frame-ancestors 'none'",
+  );
   expect(await response.json()).toEqual({ data: page });
   expect(review).toHaveBeenCalledWith({ action: "search", filter });
   for (const action of ["add", "invite", "remove", "resend"]) {

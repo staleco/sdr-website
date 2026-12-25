@@ -36,6 +36,11 @@ private waitlist service.
   Sign in again after `401`; repeating the same session cannot resolve `403`.
 - `GET /api/me` and `/api/admin/*` responses use `Cache-Control: no-store`, including
   authentication denials. Neither identity endpoint returns a session ID or raw claims.
+- All Dashboard `/api/*`, Admin `/api/*` and Email `/waitlist/*` Worker JSON responses
+  set `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`,
+  `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`,
+  and `Permissions-Policy`. Static asset responses instead receive app-specific
+  [generated `_headers` rules](../setup/deployment.md#appsmarketing-sdr-marketing-domain).
 - `@clerk/backend` caches signing keys from Clerk's JWKS endpoint for five minutes and
   refreshes on cache expiry or an unknown `kid`. Upstream JWKS failures use the SDK's
   bounded 5-attempt retry without an explicit request timeout and fail closed with `401`.

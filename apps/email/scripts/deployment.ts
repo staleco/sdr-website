@@ -1,4 +1,4 @@
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { unstable_readConfig } from "wrangler";
 
@@ -130,6 +130,20 @@ export function deploymentWorker(
   return worker.name;
 }
 
+export function checkAssetHeaders(contents: string) {
+  if (
+    !contents.includes("Content-Security-Policy:") ||
+    !contents.includes("X-Content-Type-Options: nosniff") ||
+    !contents.includes("X-Frame-Options: DENY") ||
+    !contents.includes("Referrer-Policy:")
+  ) {
+    throw new Error("Built _headers is missing required security headers");
+  }
+  if (contents.includes("unsafe-eval") || contents.includes("clerk.accounts.dev")) {
+    throw new Error("Built _headers contains disallowed development CSP directives");
+  }
+}
+
 function main() {
   const { APPLICATION, DEPLOY_TARGET, GITHUB_OUTPUT } = process.env;
   if (process.argv[2] === "--check-auth") {
@@ -140,6 +154,8 @@ function main() {
     if (APPLICATION !== "admin" && APPLICATION !== "dashboard") {
       throw new Error("Expected BFF build");
     }
+    const headersPath = resolve(import.meta.dirname, `../../${APPLICATION}/dist/client/_headers`);
+    checkAssetHeaders(readFileSync(headersPath, "utf8"));
     const config = resolve(
       import.meta.dirname,
       `../../${APPLICATION}/dist/sdr_${APPLICATION}/wrangler.json`,
