@@ -280,6 +280,19 @@ resubmission can replace an admin request under the shared limits. It then uses 
 template. Only confirmation with the invitation link marks an invitation accepted. No admin
 decision is required to join. See [ADR-0013](../decisions/0013-public-waitlist-administration.md).
 
+### Admin account status controls
+
+The [admin accounts view](../../apps/admin/src/accounts/Accounts.tsx) at `/accounts` searches
+SDR accounts by status and literal user ID substring, paginates with bounded cursors, and
+updates account status across `waitlisted`, `active`, `inactive`, and `suspended` after
+explicit confirmation. Both [account POST endpoints](bff-api.md#account-status-controls-sdr_api-required)
+require Clerk session verification, `ADMIN_USER_IDS` authorization, same-origin headers, and
+bounded uncompressed JSON bodies, then forward only the verified `X-SDR-Admin-Id` over
+`SDR_API`. When `SDR_API` is unbound, both routes fail closed with `503 unavailable` and the
+UI shows an unavailable state without affecting waitlist operations. Account membership and
+waitlist membership remain strictly separate: changing an account status does not confirm,
+invite, or remove waitlist records.
+
 ## BFF & Cloudflare Service Binding design
 
 1. Browser requests in `apps/dashboard` and `apps/admin` call same-origin `/api/*` via

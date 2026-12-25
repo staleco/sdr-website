@@ -238,6 +238,32 @@ or unconfigured, add, invite and resend return `503`. Search and removal stay av
 | `429` | `limited`: ten successful changes per admin per rolling minute. Wait 60 seconds between requests to the same address; five resends per rolling day including public resends. |
 | `502`, `503` | `invalid_response`, `unavailable`: check the private service. Refresh before retrying because a timed-out write may commit. |
 
+### Account status controls (`SDR_API` required)
+
+The Admin BFF implements account search and status updates in
+[`accounts.ts`](../../apps/admin/src/worker/accounts.ts). Both routes inherit the
+`/api/admin/*` Clerk session and `ADMIN_USER_IDS` checks, require a matching `Origin`
+(`403`), uncompressed `application/json` (`415`), no query string (`400`), and `<= 1,024`
+bytes (`413`), return `Cache-Control: no-store`, and forward only the verified admin ID
+via `X-SDR-Admin-Id` to `SDR_API` with a 6,000 ms deadline. When `SDR_API` is unbound
+(including staging today), both routes fail closed with `503 unavailable`. The upstream
+`/internal/admin/accounts/*` paths and payloads remain a proposed internal contract until
+confirmed against the `SDR` backend repository.
+
+| POST path | Example body | Effect |
+| --- | --- | --- |
+| `/api/admin/accounts/search` | `{"status":"all","search":"","after":0}` | Read up to 20 account summaries with global status totals and cursor metadata (`nextAfter`, `hasMore`). |
+| `/api/admin/accounts/status` | `{"userId":"user_member_1","status":"suspended"}` | Transition an account to `waitlisted`, `active`, `inactive`, or `suspended` and return the updated summary. |
+
+- `status` on search accepts `all`, `waitlisted`, `active`, `inactive`, or `suspended`;
+  `search` is a literal substring of 0–254 printable non-space ASCII characters; `after`
+  is a non-negative safe integer (`0` for the first page, `nextAfter` when `hasMore` is
+  `true`).
+- Account status updates do not automatically confirm, invite, or remove waitlist entries.
+- Upstream failures map to `400 invalid_request`, `403 forbidden`, `404 not_found`,
+  `409 conflict`, `429 rate_limited`, `502 bad_gateway`/`invalid_response`, or
+  `503 unavailable` without forwarding raw upstream error bodies.
+
 ### Unknown `/api/*`
 
 Returns `404` with `{ "error": { "code": "not_found", "message": "API route not found" } }`.

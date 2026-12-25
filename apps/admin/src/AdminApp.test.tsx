@@ -36,6 +36,12 @@ beforeEach(() => {
     entries: [],
     hasMore: false,
   });
+  vi.spyOn(adminApiClient, "searchAccounts").mockResolvedValue({
+    totals: { waitlisted: 0, active: 0, inactive: 0, suspended: 0 },
+    accounts: [],
+    nextAfter: null,
+    hasMore: false,
+  });
 });
 
 afterEach(() => {
@@ -216,4 +222,27 @@ it("does not retry admin verification failures and rejects mismatched session su
   view.rerender(<AdminApp />);
   expect(await screen.findByRole("alert")).toHaveTextContent("Admin access required");
   expect(adminApiClient.searchWaitlist).not.toHaveBeenCalled();
+});
+
+it("guards /accounts with safe return URL and navigates from Operations", async () => {
+  history.replaceState(null, "", "/accounts?private=discard#frag");
+  vi.mocked(adminApiClient.getAdminMe).mockRejectedValueOnce(
+    new ApiError(401, "unauthorized", "Authentication required"),
+  );
+  const view = render(<AdminApp />);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Session unavailable");
+  expect(adminApiClient.searchAccounts).not.toHaveBeenCalled();
+  expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+    "href",
+    `https://accounts.example.test/sign-in?redirect_url=${encodeURIComponent(`${location.origin}/accounts`)}`,
+  );
+
+  history.replaceState(null, "", "/");
+  clerk.auth.sessionId = "session_b";
+  vi.mocked(adminApiClient.getAdminMe).mockResolvedValue({ userId: "user_admin", role: "admin" });
+  view.rerender(<AdminApp />);
+  fireEvent.click(await screen.findByRole("link", { name: "Manage accounts" }));
+  expect(await screen.findByRole("heading", { level: 1, name: "Accounts" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Accounts" })).toHaveAttribute("aria-current", "page");
+  expect(adminApiClient.searchAccounts).toHaveBeenCalledTimes(1);
 });

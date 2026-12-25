@@ -25,7 +25,7 @@ export function buildAdminSignInUrl(pathname?: string): string {
   if (!base) throw new Error("Admin sign-in is not configured");
   const signInUrl = new URL(`${base}/sign-in`);
   if (pathname) {
-    const path = pathname === "/waitlist" ? pathname : "/";
+    const path = pathname === "/waitlist" || pathname === "/accounts" ? pathname : "/";
     signInUrl.searchParams.set("redirect_url", new URL(path, window.location.origin).href);
   }
   return signInUrl.toString();

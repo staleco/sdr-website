@@ -1,4 +1,12 @@
 import {
+  type AdminAccountSearch,
+  type AdminAccountStatusChange,
+  isAdminAccountPage,
+  isAdminAccountSearch,
+  isAdminAccountStatusChange,
+  isAdminAccountSummary,
+} from "./admin-accounts";
+import {
   isAccountSessionResponse,
   isApiKeyInventoryResponse,
   isCreateApiKeyRequest,
@@ -88,6 +96,10 @@ function createRequester(options: ApiClientOptions = {}) {
 
     if (response.status === 204) {
       return undefined as T;
+    }
+
+    if (!payload || typeof payload !== "object" || !("data" in payload)) {
+      throw new ApiError(502, "invalid_response", "Invalid response envelope");
     }
 
     return (payload as ApiDataEnvelope<T>).data;
@@ -196,8 +208,8 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
 export function createAdminApiClient(options: ApiClientOptions = {}) {
   const request = createRequester(options);
-  function post<T>(action: ReviewCommand["action"], body: object, signal?: AbortSignal) {
-    return request<T>(`/api/admin/waitlist/${action}`, {
+  function postJson<T>(path: string, body: object, signal?: AbortSignal) {
+    return request<T>(path, {
       method: "POST",
       mode: "same-origin",
       redirect: "error",
@@ -210,6 +222,9 @@ export function createAdminApiClient(options: ApiClientOptions = {}) {
         : AbortSignal.timeout(8000),
     });
   }
+  function postWaitlist<T>(action: ReviewCommand["action"], body: object, signal?: AbortSignal) {
+    return postJson<T>(`/api/admin/waitlist/${action}`, body, signal);
+  }
 
   return {
     getHealth: () => request<HealthResponse>("/api/health"),
@@ -221,14 +236,34 @@ export function createAdminApiClient(options: ApiClientOptions = {}) {
           : AbortSignal.timeout(8000),
       }),
     searchWaitlist: async (filter: WaitlistSearch, signal?: AbortSignal) => {
-      const data = await post<unknown>("search", filter, signal);
+      const data = await postWaitlist<unknown>("search", filter, signal);
       if (!isWaitlistPage(data))
         throw new ApiError(502, "invalid_response", "Invalid waitlist page");
       return data;
     },
     changeWaitlist: async ({ action, ...body }: WaitlistChange) => {
-      const data = await post<{ ok: true }>(action, body);
+      const data = await postWaitlist<{ ok: true }>(action, body);
       if (data?.ok !== true) throw new ApiError(502, "invalid_response", "Unconfirmed change");
+      return data;
+    },
+    searchAccounts: async (filter: AdminAccountSearch, signal?: AbortSignal) => {
+      if (!isAdminAccountSearch(filter)) {
+        throw new ApiError(400, "invalid_request", "Invalid account search");
+      }
+      const data = await postJson<unknown>("/api/admin/accounts/search", filter, signal);
+      if (!isAdminAccountPage(data)) {
+        throw new ApiError(502, "invalid_response", "Invalid accounts page");
+      }
+      return data;
+    },
+    updateAccountStatus: async (change: AdminAccountStatusChange, signal?: AbortSignal) => {
+      if (!isAdminAccountStatusChange(change)) {
+        throw new ApiError(400, "invalid_request", "Invalid account status change");
+      }
+      const data = await postJson<unknown>("/api/admin/accounts/status", change, signal);
+      if (!isAdminAccountSummary(data)) {
+        throw new ApiError(502, "invalid_response", "Unconfirmed account status change");
+      }
       return data;
     },
   };

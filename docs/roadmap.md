@@ -79,8 +79,13 @@
   at `/settings` and Accounts `/manage`. Verify live Clerk actions, reverification and OAuth returns.
 - Connect SDR workspace status, limits and deletion after the backend contracts are confirmed.
   Active and restricted workspace examples use synthetic inputs only in tests.
-- Wire account provisioning in `apps/dashboard` and account status operations in `apps/admin`
-  through the `SDR_API` Cloudflare Service Binding.
+- Wire account provisioning in `apps/dashboard` through the `SDR_API` Cloudflare Service Binding.
+- Implemented offline Admin account status controls (`apps/admin` `/accounts`,
+  `POST /api/admin/accounts/search`, `POST /api/admin/accounts/status`, and
+  `packages/api-client` `./accounts` contracts) over the proposed `SDR_API` Service Binding
+  contract, failing closed with `503 unavailable` while `SDR_API` is unbound. Confirming
+  the upstream `SDR` backend `/internal/admin/accounts/*` contract and live `SDR_API`
+  binding/deployment checks remain open.
 
 ### Shared authentication migration
 

@@ -96,7 +96,7 @@ function isScopeList(value: unknown): value is ApiKeyScope[] {
   return true;
 }
 
-function isAccountLimits(value: unknown): value is AccountLimits {
+export function isAccountLimits(value: unknown): value is AccountLimits {
   return (
     isRecord(value, 2) &&
     isNonNegativeInt(value.maxActiveKeys) &&

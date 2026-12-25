@@ -26,7 +26,15 @@ it("rejects local and insecure accounts destinations in deployed Admin builds", 
   expect(buildAdminSignInUrl("/waitlist")).toBe(
     `https://accounts.staging.example/sign-in?redirect_url=${encodeURIComponent(`${window.location.origin}/waitlist`)}`,
   );
-  for (const path of ["/users", "//other.example", "/waitlist?private=1#frag"]) {
+  expect(buildAdminSignInUrl("/accounts")).toBe(
+    `https://accounts.staging.example/sign-in?redirect_url=${encodeURIComponent(`${window.location.origin}/accounts`)}`,
+  );
+  for (const path of [
+    "/users",
+    "//other.example",
+    "/waitlist?private=1#frag",
+    "/accounts?private=1#frag",
+  ]) {
     expect(buildAdminSignInUrl(path)).toBe(
       `https://accounts.staging.example/sign-in?redirect_url=${encodeURIComponent(`${window.location.origin}/`)}`,
     );

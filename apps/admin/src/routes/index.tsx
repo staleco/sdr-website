@@ -33,6 +33,21 @@ function AdminOperationsPage() {
           <img src={isometricSealUrl} width={124} height={124} alt="" />
         </div>
       </Card>
+      <Card className={styles.workspace}>
+        <div className={styles.intro}>
+          <h2 className={styles.cardTitle}>Accounts</h2>
+          <p className={styles.description}>
+            Search SDR accounts and update status between waitlisted, active, inactive and
+            suspended.
+          </p>
+          <SplitTileAction
+            className={styles.action}
+            treatment="split"
+            label="Manage accounts"
+            renderLink={(props) => <Link to="/accounts" {...props} />}
+          />
+        </div>
+      </Card>
       <ServiceHealth />
     </div>
   );

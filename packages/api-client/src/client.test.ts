@@ -126,4 +126,78 @@ describe("createAdminApiClient", () => {
       }),
     );
   });
+
+  it("posts account searches and status changes with same-origin no-redirect options", async () => {
+    const account = {
+      userId: "user_member_1",
+      status: "suspended" as const,
+      tier: "free",
+      limits: { maxActiveKeys: 5, requestsPerDay: 1000 },
+      updatedAt: "2026-12-24T12:00:00Z",
+    };
+    const page = {
+      accounts: [account],
+      totals: { waitlisted: 0, active: 0, inactive: 0, suspended: 1 },
+      nextAfter: null,
+      hasMore: false,
+    };
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ data: page }))
+      .mockResolvedValueOnce(Response.json({ data: account }));
+    const client = createAdminApiClient({ fetchImpl });
+
+    const filter = { status: "suspended", search: "user_member", after: 0 } as const;
+    const change = { userId: "user_member_1", status: "suspended" } as const;
+
+    await expect(client.searchAccounts(filter)).resolves.toEqual(page);
+    await expect(client.updateAccountStatus(change)).resolves.toEqual(account);
+
+    expect(fetchImpl).toHaveBeenNthCalledWith(
+      1,
+      "/api/admin/accounts/search",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify(filter),
+        credentials: "same-origin",
+        mode: "same-origin",
+        redirect: "error",
+        cache: "no-store",
+      }),
+    );
+    expect(fetchImpl).toHaveBeenNthCalledWith(
+      2,
+      "/api/admin/accounts/status",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify(change),
+        credentials: "same-origin",
+        mode: "same-origin",
+        redirect: "error",
+        cache: "no-store",
+      }),
+    );
+  });
+
+  it("rejects invalid account inputs before fetch and malformed responses with 502", async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockImplementation(async () => Response.json({ data: {} }));
+    const client = createAdminApiClient({ fetchImpl });
+
+    await expect(
+      client.searchAccounts({ status: "all", search: "bad space", after: 0 }),
+    ).rejects.toMatchObject({ status: 400, code: "invalid_request" });
+    await expect(
+      client.updateAccountStatus({ userId: "../bad", status: "active" }),
+    ).rejects.toMatchObject({ status: 400, code: "invalid_request" });
+    expect(fetchImpl).not.toHaveBeenCalled();
+
+    await expect(
+      client.searchAccounts({ status: "all", search: "", after: 0 }),
+    ).rejects.toMatchObject({ status: 502, code: "invalid_response" });
+    await expect(
+      client.updateAccountStatus({ userId: "user_member_1", status: "active" }),
+    ).rejects.toMatchObject({ status: 502, code: "invalid_response" });
+  });
 });

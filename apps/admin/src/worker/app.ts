@@ -5,6 +5,7 @@ import type {
   HealthResponse,
 } from "@staleco/sdr-api-client";
 import { Hono } from "hono";
+import { handleSearchAccounts, handleUpdateAccountStatus } from "./accounts";
 import type { AdminBffDependencies } from "./types";
 import { handleReview } from "./waitlist";
 
@@ -83,6 +84,14 @@ export function createAdminBffApp(deps: AdminBffDependencies) {
       handleReview(c.req.raw, action, c.get("actor"), deps.waitlist),
     );
   }
+
+  app.post("/api/admin/accounts/search", (c) =>
+    handleSearchAccounts(c.req.raw, c.get("actor"), deps.sdrApi),
+  );
+
+  app.post("/api/admin/accounts/status", (c) =>
+    handleUpdateAccountStatus(c.req.raw, c.get("actor"), deps.sdrApi),
+  );
 
   app.all("/api/*", (c) => {
     return c.json(errorResponse("not_found", "API route not found"), 404);

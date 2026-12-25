@@ -62,7 +62,8 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [ ] Implement and [verify shared sign-in](setup/shared-auth-readiness.md#offline-acceptance), identity management and independent BFF authorization
 - [ ] Validate [staging handoffs](setup/shared-auth-readiness.md#controlled-staging), Admin Access and the environment-matched [waitlist binding](setup/waitlist-readiness.md#staging-authentication)
 - [ ] Complete [production migration and rollback checks](setup/shared-auth-readiness.md#production-and-retirement) before retiring `apps/accounts`
-- [ ] Verify Cloudflare Access and private waitlist binding in production; implement account status controls separately
+- [x] [Admin account status controls (offline)](architecture/overview.md#admin-account-status-controls) at `/accounts` with `POST /api/admin/accounts/search` and `POST /api/admin/accounts/status` (`503` fallback while `SDR_API` is unbound)
+- [ ] Verify Cloudflare Access and private waitlist binding in production; confirm upstream `SDR` backend `/internal/admin/accounts/*` contract and live `SDR_API` binding before activating account status controls
 
 ## `v0.3` — SDR API Keys & Usage Telemetry (`apps/dashboard`, Proposed in [ADR-0006](decisions/0006-accounts-dashboard-scope-and-modules.md))
 

@@ -61,6 +61,9 @@ function AdminRootLayout() {
           <Link to="/waitlist" className={styles.link}>
             Waitlist
           </Link>
+          <Link to="/accounts" className={styles.link}>
+            Accounts
+          </Link>
         </nav>
         <SessionControls />
       </AdminHeader>

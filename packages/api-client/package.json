@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./accounts": "./src/admin-accounts.ts",
     "./dashboard": "./src/dashboard.ts",
     "./waitlist": "./src/waitlist.ts"
   },
