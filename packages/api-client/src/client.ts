@@ -1,9 +1,23 @@
+import {
+  isAccountSessionResponse,
+  isApiKeyInventoryResponse,
+  isCreateApiKeyRequest,
+  isCreateApiKeyResponse,
+  isUsageTelemetryResponse,
+  isUsageWindow,
+  isValidKeyId,
+} from "./dashboard";
 import type {
   AccountSessionResponse,
   AdminSessionResponse,
   ApiDataEnvelope,
   ApiErrorEnvelope,
+  ApiKeyInventoryResponse,
+  CreateApiKeyRequest,
+  CreateApiKeyResponse,
   HealthResponse,
+  UsageTelemetryResponse,
+  UsageWindowParam,
 } from "./types";
 import {
   type ReviewCommand,
@@ -78,7 +92,80 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
   return {
     getHealth: () => request<HealthResponse>("/api/health"),
-    getMe: (signal?: AbortSignal) => request<AccountSessionResponse>("/api/me", { signal }),
+    getMe: async (signal?: AbortSignal): Promise<AccountSessionResponse> => {
+      const data = await request<unknown>("/api/me", { cache: "no-store", signal });
+      if (!isAccountSessionResponse(data)) {
+        throw new ApiError(502, "invalid_response", "Invalid session response");
+      }
+      return data;
+    },
+    getKeys: async (signal?: AbortSignal): Promise<ApiKeyInventoryResponse> => {
+      const data = await request<unknown>("/api/keys", {
+        cache: "no-store",
+        redirect: "error",
+        signal,
+      });
+      if (!isApiKeyInventoryResponse(data)) {
+        throw new ApiError(502, "invalid_response", "Invalid key inventory response");
+      }
+      return data;
+    },
+    createKey: async (
+      input: CreateApiKeyRequest,
+      signal?: AbortSignal,
+    ): Promise<CreateApiKeyResponse> => {
+      if (!isCreateApiKeyRequest(input)) {
+        throw new ApiError(400, "invalid_request", "Invalid key configuration");
+      }
+      const data = await request<unknown>("/api/keys", {
+        method: "POST",
+        mode: "same-origin",
+        redirect: "error",
+        cache: "no-store",
+        referrerPolicy: "strict-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...input, name: input.name.trim() }),
+        signal,
+      });
+      if (!isCreateApiKeyResponse(data)) {
+        throw new ApiError(502, "invalid_response", "Invalid key creation response");
+      }
+      return data;
+    },
+    revokeKey: async (id: string, signal?: AbortSignal): Promise<{ ok: true }> => {
+      if (!isValidKeyId(id)) {
+        throw new ApiError(400, "invalid_request", "Invalid key identifier");
+      }
+      const data = await request<{ ok?: unknown }>(`/api/keys/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        mode: "same-origin",
+        redirect: "error",
+        cache: "no-store",
+        referrerPolicy: "strict-origin",
+        signal,
+      });
+      if (data?.ok !== true) {
+        throw new ApiError(502, "invalid_response", "Unconfirmed key revocation");
+      }
+      return { ok: true };
+    },
+    getUsage: async (
+      window: UsageWindowParam = "30d",
+      signal?: AbortSignal,
+    ): Promise<UsageTelemetryResponse> => {
+      if (!isUsageWindow(window)) {
+        throw new ApiError(400, "invalid_request", "Invalid usage window");
+      }
+      const data = await request<unknown>(`/api/usage?window=${encodeURIComponent(window)}`, {
+        cache: "no-store",
+        redirect: "error",
+        signal,
+      });
+      if (!isUsageTelemetryResponse(data)) {
+        throw new ApiError(502, "invalid_response", "Invalid usage telemetry response");
+      }
+      return data;
+    },
   };
 }
 

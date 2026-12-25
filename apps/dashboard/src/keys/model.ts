@@ -1,6 +1,7 @@
 import type { ApiKeySummary } from "@staleco/sdr-api-client";
 
-export type KeyRow = Pick<ApiKeySummary, "id" | "name" | "scopes"> & {
+export type KeyRow = Pick<ApiKeySummary, "id" | "name"> & {
+  scopes: string[];
   masked: string;
   lastUsed: string;
   expires: string;

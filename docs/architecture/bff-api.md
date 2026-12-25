@@ -89,16 +89,41 @@ private waitlist service.
 }
 ```
 
+### API keys and usage telemetry (`SDR_API` required)
+
+The Dashboard BFF implements `/api/keys`, `/api/keys/:id`, and `/api/usage` in
+[`sdr-api.ts`](../../apps/dashboard/src/worker/sdr-api.ts). All routes verify the
+Clerk session, return `Cache-Control: no-store`, and forward only the verified
+`userId` via `X-SDR-User-Id` to the private `SDR_API` Service Binding with a
+6,000 ms deadline. When `SDR_API` is unbound (including staging today), these
+endpoints fail closed with `503 unavailable`. The upstream `SDR_API` paths and
+payloads remain a proposed internal contract until confirmed against the `SDR`
+backend repository.
+
+- **`GET /api/keys`** (`200`): Returns `{ data: { keys, limits } }` with masked key
+  metadata (`id`, `name`, `prefix`, `scopes`, `createdAt`, `lastUsedAt`, `expiresAt`,
+  `status`) and `{ maxActiveKeys, defaultExpiration }`. Rejects unexpected query
+  strings (`400`) and any upstream key row containing unexpected fields (`502`).
+- **`POST /api/keys`** (`201`): Requires a matching `Origin` (`403`),
+  uncompressed `application/json` (`415`), no query string (`400`), and `<= 1,024`
+  bytes matching `{ name, scopes, expiration }`:
+  - `name`: nonblank string, 1–64 characters without control newlines.
+  - `scopes`: 1–3 unique values from `cli:read`, `api:read`, `mcp:connect`.
+  - `expiration`: `30d`, `90d`, `180d`, `366d`, or `never`.
+  - Returns `{ data: { key, secret } }` once in memory; never cached or logged.
+- **`DELETE /api/keys/:id`** (`200`): Requires a matching `Origin` (`403`), no query
+  string, and a valid key identifier (`^[a-zA-Z0-9_-]{1,128}$`, `400`). Returns
+  `{ data: { ok: true } }` on upstream `200`/`204`.
+- **`GET /api/usage`** (`200`): Accepts optional `?window=24h|7d|30d` (default `30d`;
+  rejects extra or unknown params with `400`). Returns `{ data: { window, quota, totals, series, byKey } }`.
+
+Mapped upstream failures return `400 invalid_request`, `403 forbidden`, `404 not_found`,
+`409 conflict`, `429 rate_limited`, `502 bad_gateway`/`invalid_response`, or
+`503 unavailable` without forwarding upstream error bodies.
+
 ### Unknown `/api/*`
 
 Returns `404` with `{ "error": { "code": "not_found", "message": "API route not found" } }`.
-
-### Planned Dashboard endpoints (Phases 3–4)
-
-- `GET /api/keys` — list masked SDR API key metadata (`prefix`, `scopes`, timestamps) via `SDR_API`.
-- `POST /api/keys` — mint a scoped SDR API key; returns the raw secret **once** in memory only.
-- `DELETE /api/keys/:id` — revoke an SDR API key owned by the authenticated Clerk user.
-- `GET /api/usage` — fetch per-account usage telemetry and rate-limit status.
 
 ---
 
