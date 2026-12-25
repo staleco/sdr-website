@@ -46,8 +46,8 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [x] Thin Web-standard Hono BFF Workers (`apps/dashboard` `GET /api/health` & `/api/me`; `apps/admin` `GET /api/health` & `/api/admin/me`)
 - [x] Clerk sign-in, sign-up, and signed-in account menu in `apps/accounts`
 - [x] [Dashboard root guard](../apps/dashboard/src/routes/__root.tsx) checks the Clerk session before loading protected routes
-- [ ] `GET /api/me` integration with `SDR_API` over Cloudflare Service Binding (`userId`, `status`, `tier`, `limits`)
-- [ ] Fail-closed non-active account gates in `apps/dashboard` (`waitlisted`, `inactive`, `suspended`)
+- [x] `GET /api/me` integration with `SDR_API` over Cloudflare Service Binding (`userId`, `account`: `status`, `tier`, `limits`) implemented offline (returns `{ userId }` while `SDR_API` is unbound in staging; confirm upstream `SDR` contract)
+- [x] Fail-closed non-active account gates in `apps/dashboard` (`waitlisted`, `inactive`, `suspended`) wired to live `GET /api/me` membership offline; confirm upstream `SDR` contract
 - [x] [Dashboard Settings and Accounts identity management](architecture/overview.md#settings-and-identity-management) screens
 - [ ] Verify live identity changes, reverification and OAuth returns; connect SDR account deletion after the backend contract is available
 - [x] [Admin waitlist management](architecture/overview.md#waitlist-administration) with server-side authorization, optional invitations, double opt-in and removal

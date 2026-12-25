@@ -61,12 +61,14 @@ sequenceDiagram
    The generic success type is a TypeScript assertion. Dashboard separately checks
    identity equality; waitlist methods validate the page or change acknowledgement.
 
-Neither identity read calls `SDR_API`. The Dashboard client and BFF also implement
-`GET /api/keys`, `POST /api/keys`, `DELETE /api/keys/:id`, and `GET /api/usage` over
-`SDR_API` (forwarding only the server-derived `X-SDR-User-Id` after session and
-same-origin checks), returning `503` while `SDR_API` is unbound. Enriched `GET /api/me`
-workspace status and live key/usage telemetry depend on confirming the upstream `SDR`
-backend contract per [the BFF reference](../architecture/bff-api.md).
+When `SDR_API` is unbound, `GET /api/me` returns `{ userId }` without calling `SDR_API`.
+When `SDR_API` is bound, `GET /api/me` queries `/internal/accounts/me` (returning
+`{ userId, account }`, mapping `404` unenrolled accounts to `403`, and failing closed on
+outages), and Dashboard implements `GET /api/keys`, `POST /api/keys`, `DELETE /api/keys/:id`,
+and `GET /api/usage` over `SDR_API` (forwarding only `X-SDR-User-Id` after session and
+same-origin checks), returning `503` while `SDR_API` is unbound. Live membership and
+key/usage telemetry depend on confirming the upstream `SDR` backend contract per
+[the BFF reference](../architecture/bff-api.md).
 
 ## Data structures, algorithms, and alternatives
 

@@ -56,10 +56,14 @@ authenticator setup and session actions use Clerk resources with reverification.
 parameter selects a provider to check; only a verified Clerk connection counts as connected.
 The editor remounts on session replacement and clears sensitive form state on `pagehide`.
 
-`GET /api/me` verifies identity only. The [workspace input](../../apps/dashboard/src/settings/workspace.ts)
-is a presentation model for active limits or restricted access, supplied by fixtures until the
-SDR contract exists. It does not authorize requests. Missing workspace data shows unavailable
-limits. Deletion is disabled and never calls Clerk user deletion.
+When `SDR_API` is unbound, `GET /api/me` verifies identity only and returns no `account`
+field. When `SDR_API` is bound, `GET /api/me` fetches account membership (`status`, `tier`,
+`limits`) over `SDR_API` and fails closed on unenrolled or unavailable responses. The
+Dashboard root layout gates `waitlisted`, `inactive`, and `suspended` accounts behind
+[`RestrictedAccount`](../../apps/dashboard/src/settings/RestrictedAccount.tsx) before
+mounting child routes, and [Settings](../../apps/dashboard/src/routes/settings.tsx)
+displays `limits` when active. Missing `account` data shows unavailable limits. Deletion
+is disabled and never calls Clerk user deletion.
 
 Both [BFFs](bff-api.md#protected-browser-requests) require one configured issuer and
 their own origin as the authorized party. They check the user and session IDs against

@@ -1,4 +1,5 @@
 import type {
+  AccountMembership,
   ApiKeyExpiration,
   ApiKeyInventoryResponse,
   ApiKeyStatus,
@@ -7,6 +8,7 @@ import type {
 } from "@staleco/sdr-api-client";
 import type { CreatedKey, Expiration, InventoryRow, KeySnapshot } from "../keys/model";
 import type { OverviewSnapshot } from "../overview/snapshot";
+import type { Workspace } from "../settings/workspace";
 import {
   type Range,
   type UsageRow,
@@ -99,6 +101,18 @@ function buildExpirations(nowMs: number): [Expiration, ...Expiration[]] {
   }));
   if (!first) throw new Error("Missing expiration configuration");
   return [first, ...rest];
+}
+
+export function toWorkspace(account?: AccountMembership): Workspace | undefined {
+  if (!account) return undefined;
+  if (account.status !== "active") return { status: account.status };
+  return {
+    status: "active",
+    tier: account.tier,
+    dailyQuota: account.limits.requestsPerDay,
+    maxKeys: account.limits.maxActiveKeys,
+    expiryDays: 30,
+  };
 }
 
 export function toKeySnapshot(inventory: ApiKeyInventoryResponse, nowMs = Date.now()): KeySnapshot {

@@ -1,11 +1,12 @@
-import type {
-  AccountSessionResponse,
-  ApiDataEnvelope,
-  ApiErrorEnvelope,
-  HealthResponse,
-} from "@staleco/sdr-api-client";
+import type { ApiDataEnvelope, ApiErrorEnvelope, HealthResponse } from "@staleco/sdr-api-client";
 import { Hono, type MiddlewareHandler } from "hono";
-import { handleCreateKey, handleListKeys, handleRevokeKey, handleUsage } from "./sdr-api";
+import {
+  handleAccountMe,
+  handleCreateKey,
+  handleListKeys,
+  handleRevokeKey,
+  handleUsage,
+} from "./sdr-api";
 import type { BffDependencies, VerifiedSession, VerifySessionFn } from "./types";
 
 const API_SECURITY_HEADERS = {
@@ -70,12 +71,7 @@ export function createBffApp(deps: BffDependencies) {
     app.use(path, requireSession);
   }
 
-  app.get("/api/me", (c) => {
-    const body: ApiDataEnvelope<AccountSessionResponse> = {
-      data: { userId: c.get("userId") },
-    };
-    return c.json(body, 200);
-  });
+  app.get("/api/me", (c) => handleAccountMe(c.req.raw, c.get("userId"), deps.sdrApi));
 
   app.get("/api/keys", (c) => handleListKeys(c.req.raw, c.get("userId"), deps.sdrApi));
   app.post("/api/keys", (c) => handleCreateKey(c.req.raw, c.get("userId"), deps.sdrApi));

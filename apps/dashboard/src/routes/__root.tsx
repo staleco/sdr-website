@@ -4,6 +4,7 @@ import { Link, Outlet, createRootRouteWithContext } from "@tanstack/react-router
 import { DashboardShell } from "../components/DashboardShell";
 import { SessionError, SessionNotice } from "../components/SessionNotice";
 import { buildAccountsSignInUrl } from "../lib/accounts-url";
+import { toWorkspace } from "../lib/dashboard-adapters";
 import { type DashboardRouterContext, requireSession, sessionQuery } from "../lib/session";
 import { RestrictedAccount } from "../settings/RestrictedAccount";
 
@@ -33,7 +34,11 @@ function DashboardRootLayout() {
 
   const email = user.primaryEmailAddress?.emailAddress ?? "";
   const exit = () => signOut({ redirectUrl: buildAccountsSignInUrl() });
-  const restricted = workspace && workspace.status !== "active" ? workspace.status : undefined;
+  const resolvedWorkspace = workspace ?? toWorkspace(identity.data.account);
+  const restricted =
+    resolvedWorkspace && resolvedWorkspace.status !== "active"
+      ? resolvedWorkspace.status
+      : undefined;
   return (
     <DashboardShell
       name={user.fullName || user.username || "Personal workspace"}

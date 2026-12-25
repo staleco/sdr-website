@@ -255,4 +255,40 @@ describe("dashboard BFF SDR_API routes", () => {
       vi.useRealTimers();
     }
   });
+
+  it("enriches GET /api/me via SDR_API and fails closed on unenrolled or unavailable accounts", async () => {
+    const { app, fetch } = setup();
+    const waitlisted = {
+      status: "waitlisted",
+      tier: "free",
+      limits: { maxActiveKeys: 0, requestsPerDay: 0 },
+    };
+    fetch
+      .mockResolvedValueOnce(Response.json({ data: waitlisted }))
+      .mockResolvedValueOnce(new Response(null, { status: 404 }))
+      .mockResolvedValueOnce(Response.json({ data: { status: "unknown" } }))
+      .mockResolvedValueOnce(new Response("internal failure", { status: 500 }));
+
+    const ok = await app.request(`${origin}/api/me`, {
+      headers: { Cookie: "__session=secret", "X-User-Id": "user_spoofed" },
+    });
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get("Cache-Control")).toBe("no-store");
+    await expect(ok.json()).resolves.toEqual({ data: { userId, account: waitlisted } });
+    const headers = new Headers(fetch.mock.calls[0]?.[1]?.headers);
+    expect(headers.get("X-SDR-User-Id")).toBe(userId);
+    expect(headers.has("cookie")).toBe(false);
+    expect(headers.has("x-user-id")).toBe(false);
+
+    const unenrolled = await app.request(`${origin}/api/me`);
+    expect(unenrolled.status).toBe(403);
+    await expect(unenrolled.json()).resolves.toEqual({
+      error: { code: "forbidden", message: "Account enrollment required" },
+    });
+
+    expect((await app.request(`${origin}/api/me`)).status).toBe(502);
+    const bad = await app.request(`${origin}/api/me`);
+    expect(bad.status).toBe(502);
+    expect(await bad.text()).not.toContain("internal failure");
+  });
 });

@@ -48,9 +48,9 @@ async function expectDenied(response: Response) {
   expect(env.SDR_API.fetch).not.toHaveBeenCalled();
 }
 
-it("verifies credentials without query or referral data and returns only the user ID", async () => {
+it("verifies credentials without query or referral data and returns only the user ID when SDR_API is unbound", async () => {
   authenticateRequest.mockResolvedValueOnce(signedIn);
-  const response = await worker.fetch(request(), env);
+  const response = await worker.fetch(request(), { ...env, SDR_API: undefined });
   expect(response.status).toBe(200);
   expect(response.headers.get("Cache-Control")).toBe("no-store");
   await expect(response.json()).resolves.toEqual({ data: { userId } });
@@ -64,10 +64,15 @@ it("verifies credentials without query or referral data and returns only the use
   expect(credentials?.headers.get("cookie")).toBe("__session=synthetic");
   expect(credentials?.headers.has("referer")).toBe(false);
   expect(credentials?.headers.has("x-user-id")).toBe(false);
-  expect(env.SDR_API.fetch).not.toHaveBeenCalled();
 });
 
-it("allows an explicitly active session with matching claims", async () => {
+it("allows an explicitly active session with matching claims and enriches membership via SDR_API", async () => {
+  const account = {
+    status: "active",
+    tier: "free",
+    limits: { maxActiveKeys: 5, requestsPerDay: 1000 },
+  };
+  env.SDR_API.fetch.mockResolvedValueOnce(Response.json({ data: account }));
   authenticateRequest.mockResolvedValueOnce({
     ...signedIn,
     toAuth: () => ({
@@ -76,7 +81,13 @@ it("allows an explicitly active session with matching claims", async () => {
       sessionClaims: { ...claims, sts: "active" },
     }),
   });
-  expect((await worker.fetch(request(), env)).status).toBe(200);
+  const response = await worker.fetch(request(), env);
+  expect(response.status).toBe(200);
+  await expect(response.json()).resolves.toEqual({ data: { userId, account } });
+  expect(env.SDR_API.fetch).toHaveBeenCalledWith(
+    "https://sdr-api.internal/internal/accounts/me",
+    expect.objectContaining({ method: "GET" }),
+  );
 });
 
 it("denies unavailable configuration before invoking Clerk", async () => {

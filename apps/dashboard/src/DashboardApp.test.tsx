@@ -440,3 +440,46 @@ it("renders live keys, mints with one-time reveal, revokes, and switches usage w
   fireEvent.click(screen.getByRole("radio", { name: "24h" }));
   expect(await within(usageMetrics).findByText("50")).toBeVisible();
 });
+
+it("gates non-active GET /api/me accounts before key queries and surfaces active limits in Settings", async () => {
+  wideScreen();
+  history.replaceState(null, "", "/keys");
+  request.mockResolvedValueOnce(
+    Response.json({
+      data: {
+        userId: "user_a",
+        account: {
+          status: "waitlisted",
+          tier: "Free",
+          limits: { maxActiveKeys: 0, requestsPerDay: 0 },
+        },
+      },
+    }),
+  );
+  render(<DashboardApp />);
+  expect(await screen.findByRole("img", { name: "waitlisted" })).toBeVisible();
+  expect(screen.queryByRole("table")).toBeNull();
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(request).toHaveBeenCalledWith("/api/me", expect.anything());
+
+  cleanup();
+  request.mockReset();
+  history.replaceState(null, "", "/settings");
+  clerk.sessions.mockResolvedValueOnce([]);
+  request.mockResolvedValueOnce(
+    Response.json({
+      data: {
+        userId: "user_a",
+        account: {
+          status: "active",
+          tier: "Free",
+          limits: { maxActiveKeys: 5, requestsPerDay: 1000 },
+        },
+      },
+    }),
+  );
+  render(<DashboardApp />);
+  expect(await screen.findByText("1,000 req / day")).toBeVisible();
+  expect(screen.getByText("5 active keys")).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+});

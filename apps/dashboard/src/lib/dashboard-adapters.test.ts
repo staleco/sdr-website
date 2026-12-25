@@ -9,6 +9,7 @@ import {
   toKeySnapshot,
   toOverviewSnapshot,
   toUsageSnapshot,
+  toWorkspace,
 } from "./dashboard-adapters";
 
 const nowMs = Date.parse("2026-12-24T12:00:00Z");
@@ -118,5 +119,29 @@ describe("dashboard adapters", () => {
     expect(overviewSnap.keys).toHaveLength(1);
     expect(overviewSnap.keys[0]?.id).toBe("k_active");
     expect(overviewSnap.surfaces).toEqual({ CLI: 55, MCP: 35, HTTP: 10 });
+  });
+
+  it("maps account membership to Workspace access and limits", () => {
+    expect(toWorkspace(undefined)).toBeUndefined();
+    expect(
+      toWorkspace({
+        status: "waitlisted",
+        tier: "free",
+        limits: { maxActiveKeys: 0, requestsPerDay: 0 },
+      }),
+    ).toEqual({ status: "waitlisted" });
+    expect(
+      toWorkspace({
+        status: "active",
+        tier: "Pro",
+        limits: { maxActiveKeys: 10, requestsPerDay: 5000 },
+      }),
+    ).toEqual({
+      status: "active",
+      tier: "Pro",
+      dailyQuota: 5000,
+      maxKeys: 10,
+      expiryDays: 30,
+    });
   });
 });

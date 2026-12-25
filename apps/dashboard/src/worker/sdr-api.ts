@@ -1,4 +1,5 @@
 import {
+  isAccountMembership,
   isApiKeyInventoryResponse,
   isCreateApiKeyRequest,
   isCreateApiKeyResponse,
@@ -137,6 +138,27 @@ async function callUpstream(
   } finally {
     deadline.cleanup();
   }
+}
+
+export async function handleAccountMe(request: Request, userId: string, sdrApi?: ServiceFetcher) {
+  if (!sdrApi) {
+    return Response.json({ data: { userId } }, { status: 200, headers: NO_STORE });
+  }
+  const response = await callUpstream(sdrApi, request, userId, {
+    method: "GET",
+    path: "/internal/accounts/me",
+    validate: isAccountMembership,
+  });
+  if (response.status === 404) {
+    return failure(403, "forbidden", "Account enrollment required");
+  }
+  if (!response.ok) return response;
+  const payload = await response.json().catch(() => null);
+  const account = unwrapData(payload);
+  if (!isAccountMembership(account)) {
+    return failure(502, "invalid_response", "Invalid backend response");
+  }
+  return Response.json({ data: { userId, account } }, { status: 200, headers: NO_STORE });
 }
 
 export async function handleListKeys(request: Request, userId: string, sdrApi?: ServiceFetcher) {

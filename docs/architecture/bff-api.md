@@ -68,12 +68,31 @@ private waitlist service.
 ### `GET /api/me`
 
 - **Auth:** Required (Clerk session verified server-side via `@clerk/backend`)
-- **Success (`200`):**
+- **Behavior:** When `SDR_API` is unbound (including staging today), returns `{ "userId": "<clerk_user_id>" }` for identity verification only. When `SDR_API` is bound, queries `GET https://sdr-api.internal/internal/accounts/me` with `X-SDR-User-Id` and attaches `account` (`status`, `tier`, `limits`). Fails closed on unenrolled (`404` → `403`), malformed (`502`), or unavailable (`503`) backend responses.
+- **Success (`200`, `SDR_API` unbound):**
 
 ```json
 {
   "data": {
     "userId": "user_test_123"
+  }
+}
+```
+
+- **Success (`200`, `SDR_API` bound):**
+
+```json
+{
+  "data": {
+    "userId": "user_test_123",
+    "account": {
+      "status": "active",
+      "tier": "free",
+      "limits": {
+        "maxActiveKeys": 5,
+        "requestsPerDay": 1000
+      }
+    }
   }
 }
 ```
